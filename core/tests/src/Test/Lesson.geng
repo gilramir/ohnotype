@@ -94,6 +94,22 @@ suite =
                  in
                  [ Array.member "fff" texts, Array.member "fj" texts ]
                 )
+        , check "English: capitals are drilled as capitalised words, not AAA" <| \_ ->
+            let
+                index =
+                    Courses.english.lessons
+                        |> Array.findFirst (\l -> l.id == "capitals")
+                        |> Maybe.map .index
+                        |> Maybe.withDefault -1
+
+                texts =
+                    drillsAt UsQwerty.layout Courses.english index |> Array.map .text
+            in
+            Expect.equal { some = True, noTriples = True, allCapitalised = True }
+                { some = Array.length texts > 10
+                , noTriples = not (Array.member "AAA" texts)
+                , allCapitalised = Array.all (\w -> String.toUpper (String.takeFirst 1 w) == String.takeFirst 1 w && String.toLower (String.dropFirst 1 w) == String.dropFirst 1 w) texts
+                }
         , check "English: the home row review has salad and no e" <| \_ ->
             Expect.equal [ True, False ]
                 (let

@@ -273,7 +273,9 @@ ones before them, that the layout can type. A lesson that brings in nothing
 drills nothing: its practice is words.
 
   - Latin: each new letter three times (`fff`), and two letters, one of
-    them new (`fj`, `jf`), when the lesson brings in only a few.
+    them new (`fj`, `jf`), when the lesson brings in only a few. Capitals of
+    letters already known are drilled as they are used, at the start of a
+    word from the vocabulary (`Cat`), not three times over.
   - Hangul: the syllables a new jamo makes with the jamo brought in so far
     (마, 머), and a new consonant as a final (암).
   - Thai: a new consonant alone and with า, a new mark on each consonant
@@ -302,7 +304,11 @@ drills layout course index =
         texts =
             when course.writing is
                 Latin ->
-                    letterDrills new old
+                    if Array.length new > 0 && Array.all (\s -> isCapitalOf old s) new then
+                        capitalDrills new have course.vocabulary
+
+                    else
+                        letterDrills new old
 
                 Korean ->
                     hangulDrills new have
@@ -314,6 +320,35 @@ drills layout course index =
                     kanaDrills new old
     in
     rank layout lesson texts
+
+
+{-| Whether a symbol is the capital of a letter already known. -}
+isCapitalOf : Array String -> String -> Bool
+isCapitalOf old s =
+    String.toUpper s == s && String.toLower s /= s && Array.member (String.toLower s) old
+
+
+{-| The vocabulary's words that start with a letter whose capital is new,
+capitalised, when the rest of the word can be typed.
+-}
+capitalDrills : Array String -> Array String -> Array String -> Array String
+capitalDrills new have vocabulary =
+    vocabulary
+        |> Array.mapAndKeepJust
+            (\word ->
+                let
+                    capital =
+                        String.toUpper (String.takeFirst 1 word)
+
+                    capitalised =
+                        capital ++ String.dropFirst 1 word
+                in
+                if Array.member capital new && Array.all (\sym -> Array.member sym have) (symbolsOf capitalised) then
+                    Just capitalised
+
+                else
+                    Nothing
+            )
 
 
 letterDrills : Array String -> Array String -> Array String
