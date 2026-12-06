@@ -344,7 +344,12 @@ button:focus-visible {
   transition: transform 0.3s ease-in-out;
 }
 
+/* The ring station's ring reaches out towards the shields; its turret stays
+   the ship's size. */
 .ship .ring {
+  inset: -40%;
+  width: 180%;
+  height: 180%;
   animation: ring-turns 40s linear infinite;
 }
 
