@@ -10,11 +10,8 @@ module Game exposing
     , Status(..)
     , Step
     , accuracy
-    , cornerPoint
-    , position
     , press
     , release
-    , shieldPoint
     , start
     , status
     , stray
@@ -40,7 +37,7 @@ its word to be typed at the round's pace, which goes up with every word shot.
 
 @docs Config, Game, Candidate, Enemy, Effect, Shown, Stats, Cue, Status, Step
 @docs start, tick, press, stray, release
-@docs status, position, cornerPoint, shieldPoint, accuracy, strokesPerMinute
+@docs status, accuracy, strokesPerMinute
 
 -}
 
@@ -558,59 +555,6 @@ release game =
                         e
                 )
                 game.enemies
-    }
-
-
-{-| Where a lane starts, on a square of side 1, `{ x = 0, y = 0 }` at the
-top left.
--}
-cornerPoint : Int -> { x : Float, y : Float }
-cornerPoint lane =
-    { x =
-        if modBy 2 lane == 0 then
-            0.07
-
-        else
-            0.93
-    , y =
-        if lane < 2 then
-            0.07
-
-        else
-            0.93
-    }
-
-
-{-| Where a lane's shield is. -}
-shieldPoint : Int -> { x : Float, y : Float }
-shieldPoint lane =
-    { x =
-        if modBy 2 lane == 0 then
-            0.4
-
-        else
-            0.6
-    , y =
-        if lane < 2 then
-            0.4
-
-        else
-            0.6
-    }
-
-
-{-| Where an enemy is in its lane. -}
-position : { lane : Int, distance : Float } -> { x : Float, y : Float }
-position { lane, distance } =
-    let
-        from =
-            cornerPoint lane
-
-        to =
-            shieldPoint lane
-    in
-    { x = from.x + (to.x - from.x) * distance
-    , y = from.y + (to.y - from.y) * distance
     }
 
 

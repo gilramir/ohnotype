@@ -56,31 +56,33 @@ english =
     , vocabulary = Vocabulary.En.words
     , notes = []
     , lessons =
-        [ introduce "home-fj" "f j"
-        , introduce "home-dk" "d k"
-        , introduce "home-sl" "s l"
-        , introduce "home-a" "a ;"
-        , introduce "home-gh" "g h"
-        , review "review-home" (OnRow Key.HomeRow)
-        , introduce "top-ei" "e i"
-        , introduce "top-ru" "r u"
-        , introduce "top-to" "t o"
-        , introduce "top-yw" "y w"
-        , introduce "top-qp" "q p"
-        , review "review-top" (OnRow Key.TopRow)
-        , introduce "bottom-vm" "v m"
-        , introduce "bottom-cn" "c n"
-        , introduce "bottom-b" "b ,"
-        , introduce "bottom-x" "x ."
-        , introduce "bottom-z" "z /"
-        , review "review-bottom" (OnRow Key.BottomRow)
-        ]
-            ++ handReviews
-            ++ [ introduce "capitals" "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"
-               , introduce "punctuation" "' - ? !"
-               , introduce "numbers" "1 2 3 4 5 6 7 8 9 0"
-               , review "review-numbers" (OnRow Key.NumberRow)
-               ]
+        Array.prepend
+            [ introduce "home-fj" "f j"
+            , introduce "home-dk" "d k"
+            , introduce "home-sl" "s l"
+            , introduce "home-a" "a ;"
+            , introduce "home-gh" "g h"
+            , review "review-home" (OnRow Key.HomeRow)
+            , introduce "top-ei" "e i"
+            , introduce "top-ru" "r u"
+            , introduce "top-to" "t o"
+            , introduce "top-yw" "y w"
+            , introduce "top-qp" "q p"
+            , review "review-top" (OnRow Key.TopRow)
+            , introduce "bottom-vm" "v m"
+            , introduce "bottom-cn" "c n"
+            , introduce "bottom-b" "b ,"
+            , introduce "bottom-x" "x ."
+            , introduce "bottom-z" "z /"
+            , review "review-bottom" (OnRow Key.BottomRow)
+            ]
+            (handReviews
+                ++ [ introduce "capitals" "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"
+                   , introduce "punctuation" "' - ? !"
+                   , introduce "numbers" "1 2 3 4 5 6 7 8 9 0"
+                   , review "review-numbers" (OnRow Key.NumberRow)
+                   ]
+            )
     }
 
 
@@ -94,24 +96,25 @@ korean =
     , vocabulary = Vocabulary.Ko.words
     , notes = [ "notes.ko.syllables" ]
     , lessons =
-        [ introduce "home-1" "ㄹ ㅓ ㅇ ㅏ"
-        , introduce "home-2" "ㄴ ㅣ"
-        , introduce "home-3" "ㅁ ㅎ ㅗ"
-        , review "review-home" (OnRow Key.HomeRow)
-        , introduce "top-1" "ㄱ ㅅ"
-        , introduce "top-2" "ㅂ ㅈ ㄷ"
-        , introduce "bottom-1" "ㅜ ㅡ"
-        , introduce "top-3" "ㅐ ㅔ"
-        , introduce "top-4" "ㅕ ㅑ ㅛ"
-        , review "review-top" (OnRow Key.TopRow)
-        , introduce "bottom-2" "ㅋ ㅌ ㅊ ㅍ"
-        , introduce "bottom-3" "ㅠ"
-        , review "review-bottom" (OnRow Key.BottomRow)
-        , introduce "shift-1" "ㅆ ㄲ"
-        , introduce "shift-2" "ㄸ ㅃ ㅉ"
-        , introduce "shift-3" "ㅒ ㅖ"
-        ]
-            ++ handReviews
+        Array.prepend
+            [ introduce "home-1" "ㄹ ㅓ ㅇ ㅏ"
+            , introduce "home-2" "ㄴ ㅣ"
+            , introduce "home-3" "ㅁ ㅎ ㅗ"
+            , review "review-home" (OnRow Key.HomeRow)
+            , introduce "top-1" "ㄱ ㅅ"
+            , introduce "top-2" "ㅂ ㅈ ㄷ"
+            , introduce "bottom-1" "ㅜ ㅡ"
+            , introduce "top-3" "ㅐ ㅔ"
+            , introduce "top-4" "ㅕ ㅑ ㅛ"
+            , review "review-top" (OnRow Key.TopRow)
+            , introduce "bottom-2" "ㅋ ㅌ ㅊ ㅍ"
+            , introduce "bottom-3" "ㅠ"
+            , review "review-bottom" (OnRow Key.BottomRow)
+            , introduce "shift-1" "ㅆ ㄲ"
+            , introduce "shift-2" "ㄸ ㅃ ㅉ"
+            , introduce "shift-3" "ㅒ ㅖ"
+            ]
+            (handReviews)
     }
 
 
@@ -128,34 +131,46 @@ thai =
     , vocabulary = Vocabulary.Th.words
     , notes = []
     , lessons =
-        [ introduce "home-1" "ก ด า"
-        , introduce "home-2" "ห ส เ"
-        , introduce "home-3" "ฟ ว ง"
-        , introduce "home-tones" "่ ้"
-        , review "review-home" (OnRow Key.HomeRow)
-        , introduce "top-1" "ี ร น ั"
-        , introduce "top-2" "ไ ำ พ ะ"
-        , introduce "top-3" "ย บ ล ๆ"
-        , review "review-top" (OnRow Key.TopRow)
-        , introduce "bottom-1" "อ ิ ท ม"
-        , introduce "bottom-2" "ผ ป แ ื ใ ฝ"
-        , review "review-bottom" (OnRow Key.BottomRow)
-        , introduce "number-1" "ุ ู ึ ค ต"
-        , introduce "number-2" "จ ข ช ภ ถ"
-        , review "review-number" (OnRow Key.NumberRow)
-        , introduce "shift-1" "็ ์ โ ๊ ๋"
-        , introduce "shift-2" "ศ ษ ซ ฉ ณ ญ ธ"
-        , introduce "shift-3" "ฮ ฐ ฆ ฎ ฑ ฒ ฏ ฬ ฤ"
-        ]
-            ++ handReviews
+        Array.prepend
+            [ introduce "home-1" "ก ด า"
+            , introduce "home-2" "ห ส เ"
+            , introduce "home-3" "ฟ ว ง"
+            , introduce "home-tones" "่ ้"
+            , review "review-home" (OnRow Key.HomeRow)
+            , introduce "top-1" "ี ร น ั"
+            , introduce "top-2" "ไ ำ พ ะ"
+            , introduce "top-3" "ย บ ล ๆ"
+            , review "review-top" (OnRow Key.TopRow)
+            , introduce "bottom-1" "อ ิ ท ม"
+            , introduce "bottom-2" "ผ ป แ ื ใ ฝ"
+            , review "review-bottom" (OnRow Key.BottomRow)
+            , introduce "number-1" "ุ ู ึ ค ต"
+            , introduce "number-2" "จ ข ช ภ ถ"
+            , review "review-number" (OnRow Key.NumberRow)
+            , introduce "shift-1" "็ ์ โ ๊ ๋"
+            , introduce "shift-2" "ศ ษ ซ ฉ ณ ญ ธ"
+            , introduce "shift-3" "ฮ ฐ ฆ ฎ ฑ ฒ ฏ ฬ ฤ"
+            ]
+            (handReviews)
     }
 
 
-{-| The rows of the kana table, as hiragana and katakana. -}
-kanaRows : Array { id : String, hiragana : String, katakana : String, notes : Array String }
+type alias KanaRow =
+    { id : String, hiragana : String, katakana : String, notes : Array String }
+
+
+{-| The first row of the kana table, the vowels, which every kana course
+starts with.
+-}
+kanaVowels : KanaRow
+kanaVowels =
+    { id = "a", hiragana = "あいうえお", katakana = "アイウエオー", notes = [] }
+
+
+{-| The other rows of the kana table, as hiragana and katakana. -}
+kanaRows : Array KanaRow
 kanaRows =
-    [ { id = "a", hiragana = "あいうえお", katakana = "アイウエオー", notes = [] }
-    , { id = "ka", hiragana = "かきくけこ", katakana = "カキクケコ", notes = [] }
+    [ { id = "ka", hiragana = "かきくけこ", katakana = "カキクケコ", notes = [] }
     , { id = "sa", hiragana = "さしすせそ", katakana = "サシスセソ", notes = [] }
     , { id = "ta", hiragana = "たちつてと", katakana = "タチツテト", notes = [] }
     , { id = "na", hiragana = "なにぬねの", katakana = "ナニヌネノ", notes = [] }
@@ -173,8 +188,12 @@ kanaRows =
     ]
 
 
-kanaCourse : String -> ({ id : String, hiragana : String, katakana : String, notes : Array String } -> String) -> Array String -> Course
+kanaCourse : String -> (KanaRow -> String) -> Array String -> Course
 kanaCourse courseId pick vocabulary =
+    let
+        lessonOf row =
+            { id = row.id, new = pick row, focus = NewSymbols, notes = row.notes }
+    in
     { id = courseId
     , writing = Japanese
     , reads = Characters
@@ -184,7 +203,8 @@ kanaCourse courseId pick vocabulary =
     , lessons =
         kanaRows
             |> Array.keepIf (\row -> pick row /= "")
-            |> Array.map (\row -> { id = row.id, new = pick row, focus = NewSymbols, notes = row.notes })
+            |> Array.map lessonOf
+            |> Array.pushFirst (lessonOf kanaVowels)
     }
 
 

@@ -164,3 +164,22 @@ run is marked `meant` with one of the reasons in `Reason`: a part that is
 absent, a character the layout cannot type, nothing left to choose, and so
 on. `make checks` runs `geng checks` against `checks-baseline.tsv`, which is
 empty, so a new fallback that is neither proved nor marked fails it.
+
+## Driving it from the keyboard
+
+Everything outside play is a list of actions per screen (`Action` in
+`game/src/Main.geng`) that both draws the buttons and reads the keys. A
+button's translation marks its key with `&`, as menus have long done
+(`&Play again` is P, `もう一度(&P)` puts it after the words), so each language
+picks its own letters; `tools/embed-locales.py` refuses a translation in which
+two buttons on one screen share a letter. The menu also takes a course's
+number, the arrows to choose a lesson, and Enter to start it.
+
+## The board
+
+The board is as wide as the window, between 4:3 and 2.4:1. The enemies come
+from its corners, placed as shares of its width and height, while the ship,
+its shields and everything's size are in `cqmin`, hundredths of its shorter
+side, so they keep their shape. The browser lays it out again when the window
+changes, with no code involved, and the game runs in time rather than pixels,
+so a bigger window is neither easier nor harder.

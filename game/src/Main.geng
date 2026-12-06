@@ -46,7 +46,7 @@ main =
 type alias Model =
     { translations : Translations
     , screen : Screen
-    , course : Course
+    , choice : Choice
     , sound : Bool
     , thaiFont : ThaiFont
     , lastFrame : Maybe Float
@@ -92,9 +92,12 @@ type Msg
     | Blurred
     | Listening Listener
     | PickCourse Course
+    | Select Choice
     | Start Choice
     | Started { choice : Choice, seed : Random.Seed }
+    | Resume
     | ToMenu
+    | ToMenuAt Choice
     | ToggleSound
     | ToggleThaiFont
     | SettingsLoaded String
@@ -112,7 +115,7 @@ init =
     { model =
         { translations = translationsFor "en"
         , screen = Menu
-        , course = Courses.english
+        , choice = { course = Courses.english, lesson = 0 }
         , sound = True
         , thaiFont = Looped
         , lastFrame = Nothing
@@ -246,7 +249,10 @@ update msg model =
             { model = model, command = Command.none }
 
         PickCourse course ->
-            { model = { model | course = course, screen = Menu }, command = Command.none }
+            { model = { model | choice = { course = course, lesson = 0 }, screen = Menu }, command = Command.none }
+
+        Select choice ->
+            { model = { model | choice = choice }, command = Command.none }
 
         Start which ->
             { model = model
@@ -260,8 +266,19 @@ update msg model =
         Started { choice, seed } ->
             startRound choice seed model
 
+        Resume ->
+            when model.screen is
+                Paused round ->
+                    { model = { model | screen = InPlay round, lastFrame = Nothing }, command = Command.none }
+
+                _ ->
+                    { model = model, command = Command.none }
+
         ToMenu ->
             { model = { model | screen = Menu }, command = Command.none }
+
+        ToMenuAt choice ->
+            { model = { model | choice = choice, screen = Menu }, command = Command.none }
 
         ToggleSound ->
             saveSettings { model | sound = not model.sound }
@@ -321,31 +338,279 @@ pressed event model =
                             Layout.NotTyping ->
                                 unchanged
 
-        Paused round ->
-            if event.code == "Space" || event.code == "Enter" then
-                { model = { model | screen = InPlay round, lastFrame = Nothing }, command = Command.none }
-
-            else if event.code == "Escape" then
-                { model = { model | screen = Menu }, command = Command.none }
-
-            else
-                unchanged
+        Paused _ ->
+            act event (pausedActions model) model
 
         Results round ->
-            if event.code == "Enter" then
-                update (Start (nextOf round)) model
-
-            else if event.code == "Space" then
-                update (Start (again round)) model
-
-            else if event.code == "Escape" then
-                { model = { model | screen = Menu }, command = Command.none }
-
-            else
-                unchanged
+            act event (resultActions model round) model
 
         Menu ->
-            unchanged
+            act event (menuActions model) model
+
+
+-- ACTIONS
+
+
+{-| Something a screen offers, as a button and from the keyboard. Each
+screen's list both draws its buttons and reads its keys, so the two cannot
+drift apart.
+
+`label` is translated text in which `&` marks the letter that is the
+action's key, as menus have long done: `&Play again` is P. Each translation
+picks its own letters, and may put one after the words, `もう一度(&P)`;
+`&&` is an `&` of its own. `keys` are other keys that do it, by `code`:
+Enter, Escape, the arrows, the digits.
+-}
+type alias Action =
+    { label : String
+    , keys : Array String
+    , msg : Msg
+    }
+
+
+{-| Do the first action the key is for. -}
+act : KeyDown -> Array Action -> Model -> { model : Model, command : Command Msg }
+act event actions model =
+    when Array.findFirst (isFor event) actions is
+        Just found ->
+            update found.value.msg model
+
+        Nothing ->
+            meant Reason.Input { model = model, command = Command.none }
+
+
+{-| Whether a keydown is for an action: one of its keys, or its letter. The
+letter is read as the player's keyboard makes it, so a German player's Z is
+the key labelled Z; when the keyboard is making letters that are not Latin
+(Hangul, Thai, kana), it is read by the key's place on a US keyboard instead.
+-}
+isFor : KeyDown -> Action -> Bool
+isFor event action =
+    let
+        letter =
+            String.toLower (labelParts action.label).key
+
+        typed =
+            String.toLower event.key
+
+        latin =
+            String.count typed == 1 && String.all Char.isAlpha typed
+    in
+    not (event.ctrl || event.alt || event.meta)
+        && (Array.member event.code action.keys
+                || (letter /= ""
+                        && (typed == letter || (not latin && event.code == "Key" ++ String.toUpper letter))
+                   )
+           )
+
+
+{-| A label cut at its key: `&Play again` is "", "P" and "lay again". A
+label with no `&` is all `before`.
+-}
+labelParts : String -> { before : String, key : String, after : String }
+labelParts text =
+    String.toArray text
+        |> Array.foldl
+            (\c acc ->
+                if acc.marked then
+                    if c == '&' then
+                        addText "&" { acc | marked = False }
+
+                    else if acc.key == "" then
+                        { acc | marked = False, key = String.fromChar c }
+
+                    else
+                        addText (String.fromChar c) { acc | marked = False }
+
+                else if c == '&' then
+                    { acc | marked = True }
+
+                else
+                    addText (String.fromChar c) acc
+            )
+            { before = "", key = "", after = "", marked = False }
+        |> (\acc -> { before = acc.before, key = acc.key, after = acc.after })
+
+
+addText : String -> { r | before : String, key : String, after : String } -> { r | before : String, key : String, after : String }
+addText piece acc =
+    if acc.key == "" then
+        { acc | before = acc.before ++ piece }
+
+    else
+        { acc | after = acc.after ++ piece }
+
+
+{-| A label with its key underlined. -}
+keyedLabel : String -> Array (Html msg)
+keyedLabel text =
+    let
+        parts =
+            labelParts text
+    in
+    if parts.key == "" then
+        [ Html.text parts.before ]
+
+    else
+        [ Html.text parts.before
+        , Html.span [ Attr.class "access" ] [ Html.text parts.key ]
+        , Html.text parts.after
+        ]
+
+
+{-| A label without its key marked, for a screen where letters type. -}
+plainLabel : String -> Array (Html msg)
+plainLabel text =
+    let
+        parts =
+            labelParts text
+    in
+    [ Html.text (parts.before ++ parts.key ++ parts.after) ]
+
+
+actionButton : Action -> Html Msg
+actionButton action =
+    Html.button [ Html.Events.onClick action.msg ] (keyedLabel action.label)
+
+
+pausedActions : Model -> Array Action
+pausedActions model =
+    [ { label = t model "ui.goOn", keys = [ "Escape", "Space", "Enter" ], msg = Resume }
+    , { label = t model "ui.menu", keys = [], msg = ToMenu }
+    ]
+
+
+{-| After a round: the next lesson when it was won and there is one, which
+Enter takes, or the same again, and the menu, which Escape takes, with the
+lesson that comes next chosen in it.
+-}
+resultActions : Model -> Round -> Array Action
+resultActions model round =
+    let
+        onward =
+            Game.status round.game == Won && round.lesson + 1 < Array.length round.course.lessons
+    in
+    Array.flatten
+        [ [ { label = t model "ui.again"
+            , keys =
+                if onward then
+                    []
+
+                else
+                    [ "Enter" ]
+            , msg = Start (again round)
+            }
+          ]
+        , if onward then
+            [ { label = t model "ui.next", keys = [ "Enter" ], msg = Start (nextOf round) } ]
+
+          else
+            []
+        , [ { label = t model "ui.menu", keys = [ "Escape" ], msg = ToMenuAt (nextOf round) } ]
+        ]
+
+
+{-| The menu: the settings by their letters, a course by its number, and the
+lessons by the arrows, as they are laid out (`lessonColumns` across), with
+Enter or Space to start the one chosen.
+-}
+menuActions : Model -> Array Action
+menuActions model =
+    settingsActions model model.choice.course
+        ++ Array.indexedMap
+            (\i c -> { label = t model ("courses." ++ c.id), keys = [ "Digit" ++ String.fromInt (i + 1) ], msg = PickCourse c })
+            Courses.all
+        ++ lessonKeys model.choice
+
+
+lessonKeys : Choice -> Array Action
+lessonKeys choice =
+    let
+        select code lesson =
+            { label = "", keys = [ code ], msg = Select { course = choice.course, lesson = lesson } }
+
+        -- tested before they are added, so that the sums cannot wrap
+        forward code steps =
+            if 0 <= steps && steps < Array.length choice.course.lessons - choice.lesson then
+                [ select code (choice.lesson + steps) ]
+
+            else
+                []
+
+        back code steps =
+            if 0 <= steps && steps <= choice.lesson then
+                [ select code (choice.lesson - steps) ]
+
+            else
+                []
+    in
+    Array.flatten
+        [ [ { label = "", keys = [ "Enter", "Space" ], msg = Start choice } ]
+        , back "ArrowLeft" 1
+        , forward "ArrowRight" 1
+        , back "ArrowUp" lessonColumns
+        , forward "ArrowDown" lessonColumns
+        ]
+
+
+{-| How many lessons the menu shows across, as `.lessons` in the style sheet
+lays them out.
+-}
+lessonColumns : Int
+lessonColumns =
+    4
+
+
+settingsActions : Model -> Course -> Array Action
+settingsActions model course =
+    thaiFontAction model course ++ [ soundAction model ]
+
+
+soundAction : Model -> Action
+soundAction model =
+    { label =
+        if model.sound then
+            t model "ui.soundOn"
+
+        else
+            t model "ui.soundOff"
+    , keys = []
+    , msg = ToggleSound
+    }
+
+
+{-| Switching Thai between looped and loopless letters, for a Thai course. -}
+thaiFontAction : Model -> Course -> Array Action
+thaiFontAction model course =
+    if course.writing == Lesson.Thai then
+        [ { label =
+                when model.thaiFont is
+                    Looped ->
+                        t model "ui.thaiLooped"
+
+                    Loopless ->
+                        t model "ui.thaiLoopless"
+          , keys = []
+          , msg = ToggleThaiFont
+          }
+        ]
+
+    else
+        []
+
+
+{-| The settings' buttons, drawn with a label function: keyed in the menu,
+plain while letters type. The Thai one shows a few letters in its font.
+-}
+viewSettings : (String -> Array (Html Msg)) -> Model -> Course -> Array (Html Msg)
+viewSettings label model course =
+    Array.map
+        (\action ->
+            Html.button [ Attr.class "thai-font", Html.Events.onClick action.msg ]
+                (label action.label ++ [ Html.span [ Attr.lang "th", Attr.class "sample" ] [ Html.text " กขค สวัสดี" ] ])
+        )
+        (thaiFontAction model course)
+        ++ [ (\action -> Html.button [ Attr.class "sound", Html.Events.onClick action.msg ] (label action.label)) (soundAction model) ]
 
 
 {- A Round or Choice matched out of a `Screen` or a `Msg` does not keep its
@@ -375,7 +640,7 @@ startRound choice seed model =
     in
     { model =
         { model
-            | course = course
+            | choice = choice
             , screen = InPlay { course = course, lesson = choice.lesson, game = game }
         }
     , command = Command.none
@@ -480,29 +745,6 @@ view model =
         ]
 
 
-{-| The button that switches Thai between looped and loopless letters,
-showing a few letters in the font it is on. Only for a Thai course.
--}
-thaiFontButton : Model -> Course -> Array (Html Msg)
-thaiFontButton model course =
-    if course.writing == Lesson.Thai then
-        [ Html.button [ Attr.class "thai-font", Html.Events.onClick ToggleThaiFont ]
-            [ Html.text
-                (when model.thaiFont is
-                    Looped ->
-                        t model "ui.thaiLooped"
-
-                    Loopless ->
-                        t model "ui.thaiLoopless"
-                )
-            , Html.span [ Attr.lang "th", Attr.class "sample" ] [ Html.text " กขค สวัสดี" ]
-            ]
-        ]
-
-    else
-        []
-
-
 t : Model -> String -> String
 t model key =
     I18Next.t model.translations key
@@ -553,40 +795,29 @@ onDottedCircle symbol =
             symbol
 
 
-soundButton : Model -> Html Msg
-soundButton model =
-    Html.button [ Attr.class "sound", Html.Events.onClick ToggleSound ]
-        [ Html.text
-            (if model.sound then
-                t model "ui.soundOn"
-
-             else
-                t model "ui.soundOff"
-            )
-        ]
-
-
 viewMenu : Model -> Html Msg
 viewMenu model =
     let
         course =
-            model.course
+            model.choice.course
     in
     Html.div [ Attr.class "menu" ]
         [ Html.header []
             [ Html.h1 [] [ Html.text (t model "ui.title") ]
-            , Html.div [ Attr.class "settings" ] (thaiFontButton model course ++ [ soundButton model ])
+            , Html.div [ Attr.class "settings" ] (viewSettings keyedLabel model course)
             ]
         , Html.p [ Attr.class "tagline" ] [ Html.text (t model "ui.tagline") ]
         , Html.h2 [] [ Html.text (t model "ui.course") ]
         , Html.div [ Attr.class "courses" ]
-            (Array.map
-                (\c ->
+            (Array.indexedMap
+                (\i c ->
                     Html.button
-                        [ Attr.classList [ { name = "course", on = True }, { name = "chosen", on = c.id == model.course.id } ]
+                        [ Attr.classList [ { name = "course", on = True }, { name = "chosen", on = c.id == course.id } ]
                         , Html.Events.onClick (PickCourse c)
                         ]
-                        [ Html.text (t model ("courses." ++ c.id)) ]
+                        [ Html.span [ Attr.class "keycap" ] [ Html.text (String.fromInt (i + 1)) ]
+                        , Html.text (t model ("courses." ++ c.id))
+                        ]
                 )
                 Courses.all
             )
@@ -608,7 +839,11 @@ viewMenu model =
                 (\i lesson ->
                     Html.li []
                         [ Html.button
-                            [ Attr.classList [ { name = "lesson", on = True }, { name = "review", on = lesson.new == "" } ]
+                            [ Attr.classList
+                                [ { name = "lesson", on = True }
+                                , { name = "review", on = lesson.new == "" }
+                                , { name = "selected", on = i == model.choice.lesson }
+                                ]
                             , Html.Events.onClick (Start { course = course, lesson = i })
                             ]
                             [ Html.text (lessonTitle model lesson) ]
@@ -616,17 +851,158 @@ viewMenu model =
                 )
                 course.lessons
             )
+        , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.menuHelp") ]
         ]
 
 
-pct : Float -> String
-pct f =
-    String.fromFloat (toFloat (Math.round (f * 10000)) / 100) ++ "%"
+-- THE BOARD
 
 
-at : { x : Float, y : Float } -> Array (Html.Attribute msg)
-at point =
-    [ Attr.style "left" (pct point.x), Attr.style "top" (pct point.y) ]
+{-| A place on the board, as CSS draws it: `x` and `y` are shares of the
+board's width and height, in percent, and `dx` and `dy` lengths in `cqmin`,
+hundredths of the board's shorter side.
+
+The corners the enemies come from are shares, so they stay in the corners of
+a board of any shape, wide or narrow. The ship and its shields are lengths
+from the middle, so they keep their shape and size, and so do the sprites and
+words, which are sized in `cqmin` too. When the window changes size the
+browser draws it all again from the same numbers: nothing here needs to know
+how big the board is. The game itself works in time, not in pixels (an enemy
+takes as long to reach its shield on any board), so a bigger window is not an
+easier or a harder game.
+
+-}
+type alias Spot =
+    { x : Float
+    , y : Float
+    , dx : Float
+    , dy : Float
+    }
+
+
+middle : Spot
+middle =
+    { x = 50, y = 50, dx = 0, dy = 0 }
+
+
+{-| -1 for a lane on the left, 1 for one on the right. -}
+across : Int -> Float
+across lane =
+    if modBy 2 lane == 0 then
+        -1
+
+    else
+        1
+
+
+{-| -1 for a lane at the top, 1 for one at the bottom. -}
+upOrDown : Int -> Float
+upOrDown lane =
+    if lane < 2 then
+        -1
+
+    else
+        1
+
+
+{-| Where a lane's enemies come from: its corner, far enough in for an enemy
+and its word.
+-}
+cornerSpot : Int -> Spot
+cornerSpot lane =
+    { x = 50 + 50 * across lane
+    , y = 50 + 50 * upOrDown lane
+    , dx = -15 * across lane
+    , dy = -10 * upOrDown lane
+    }
+
+
+shieldSpot : Int -> Spot
+shieldSpot lane =
+    { x = 50, y = 50, dx = 10 * across lane, dy = 10 * upOrDown lane }
+
+
+{-| Where an enemy is: its share of the way from its corner to its shield. -}
+enemySpot : { lane : Int, distance : Float } -> Spot
+enemySpot { lane, distance } =
+    let
+        from =
+            cornerSpot lane
+
+        to =
+            shieldSpot lane
+    in
+    { x = from.x + (to.x - from.x) * distance
+    , y = from.y + (to.y - from.y) * distance
+    , dx = from.dx + (to.dx - from.dx) * distance
+    , dy = from.dy + (to.dy - from.dy) * distance
+    }
+
+
+{-| A share and a length, as one CSS length. -}
+cssLength : Float -> Float -> String
+cssLength share size =
+    "calc(" ++ number share ++ "% + " ++ number size ++ "cqmin)"
+
+
+number : Float -> String
+number f =
+    String.fromFloat (toFloat (Math.round (f * 100)) / 100)
+
+
+at : Spot -> Array (Html.Attribute msg)
+at spot =
+    [ Attr.style "left" (cssLength spot.x spot.dx), Attr.style "top" (cssLength spot.y spot.dy) ]
+
+
+{-| A laser from the ship to an enemy: a box with the ship and the enemy at
+two opposite corners, and a line drawn from corner to corner, which CSS can do
+for a box of any shape (`.laser` in the style sheet), with no angle to work
+out.
+-}
+laserBox : Int -> Spot -> Array (Html.Attribute msg)
+laserBox lane enemy =
+    let
+        left =
+            if across lane < 0 then
+                enemy
+
+            else
+                middle
+
+        right =
+            if across lane < 0 then
+                middle
+
+            else
+                enemy
+
+        top =
+            if upOrDown lane < 0 then
+                enemy
+
+            else
+                middle
+
+        bottom =
+            if upOrDown lane < 0 then
+                middle
+
+            else
+                enemy
+    in
+    [ Attr.style "left" (cssLength left.x left.dx)
+    , Attr.style "top" (cssLength top.y top.dy)
+    , Attr.style "width" (cssLength (right.x - left.x) (right.dx - left.dx))
+    , Attr.style "height" (cssLength (bottom.y - top.y) (bottom.dy - top.dy))
+    , Attr.class
+        (if across lane == upOrDown lane then
+            "laser falling"
+
+         else
+            "laser rising"
+        )
+    ]
 
 
 viewRound : Model -> Round -> Maybe (Html Msg) -> Html Msg
@@ -657,8 +1033,7 @@ viewRound model round overlay =
              , Html.span [] [ Html.text (t model "ui.accuracy" ++ " " ++ percent (Game.accuracy game.stats)) ]
              , Html.span [] [ Html.text (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
              ]
-                ++ thaiFontButton model course
-                ++ [ soundButton model ]
+                ++ viewSettings plainLabel model course
             )
         , Html.div [ Attr.class "arena", Attr.lang (languageOf course) ]
             (Array.flatten
@@ -667,7 +1042,7 @@ viewRound model round overlay =
                          , Attr.alt ""
                          , Attr.classList [ { name = "ship", on = True }, { name = "down", on = not game.shipAlive } ]
                          ]
-                            ++ at { x = 0.5, y = 0.5 }
+                            ++ at middle
                         )
                         []
                   ]
@@ -680,7 +1055,7 @@ viewRound model round overlay =
                             shown =
                                 Typing.view enemy.progress
                         in
-                        [ Html.div ([ Attr.class "typed" ] ++ at { x = 0.5, y = 0.69 })
+                        [ Html.div ([ Attr.class "typed" ] ++ at { middle | dy = 19 })
                             [ Html.span [] [ Html.text shown.committed ]
                             , Html.span [ Attr.class "composing" ] [ Html.text shown.composing ]
                             ]
@@ -728,7 +1103,7 @@ viewShield game lane up =
             , { name = "hit", on = hit }
             ]
          ]
-            ++ at (Game.shieldPoint lane)
+            ++ at (shieldSpot lane)
         )
         []
 
@@ -744,7 +1119,7 @@ viewEnemy game enemy =
     in
     Html.div
         ([ Attr.classList [ { name = "enemy", on = True }, { name = "locked", on = isLocked } ] ]
-            ++ at (Game.position { lane = enemy.lane, distance = enemy.distance })
+            ++ at (enemySpot { lane = enemy.lane, distance = enemy.distance })
         )
         [ Html.img [ Attr.src "img/enemy.svg", Attr.alt "", Attr.class "enemy-ship" ] []
         , Html.div [ Attr.class "word" ]
@@ -769,24 +1144,10 @@ viewEffect game shown =
                 Nothing
 
             else
-                let
-                    to =
-                        Game.position where_
-
-                    dx =
-                        to.x - 0.5
-
-                    dy =
-                        to.y - 0.5
-                in
                 Just
                     (Html.div
-                        ([ Attr.class "laser"
-                         , Attr.style "width" (pct (Math.sqrt (dx * dx + dy * dy)))
-                         , Attr.style "transform" ("rotate(" ++ String.fromFloat (Math.atan2 dy dx * 180 / Math.pi) ++ "deg)")
-                         , Attr.style "opacity" (String.fromFloat (1 - age / 220))
-                         ]
-                            ++ at { x = 0.5, y = 0.5 }
+                        (laserBox where_.lane (enemySpot where_)
+                            ++ [ Attr.style "opacity" (String.fromFloat (1 - age / 220)) ]
                         )
                         []
                     )
@@ -802,7 +1163,7 @@ viewEffect game shown =
                          , Attr.style "transform" ("translate(-50%, -50%) scale(" ++ String.fromFloat (0.4 + age / 300) ++ ")")
                          , Attr.style "opacity" (String.fromFloat (1 - age / 650))
                          ]
-                            ++ at (Game.position where_)
+                            ++ at (enemySpot where_)
                         )
                         []
                     )
@@ -816,7 +1177,7 @@ viewEffect game shown =
                     ([ Attr.class "boom big"
                      , Attr.style "transform" ("translate(-50%, -50%) scale(" ++ String.fromFloat (0.6 + min 1 (age / 400)) ++ ")")
                      ]
-                        ++ at { x = 0.5, y = 0.5 }
+                        ++ at middle
                     )
                     []
                 )
@@ -826,7 +1187,8 @@ viewPaused : Model -> Html Msg
 viewPaused model =
     Html.div [ Attr.class "overlay" ]
         [ Html.h2 [] [ Html.text (t model "ui.paused") ]
-        , Html.p [] [ Html.text (t model "ui.pausedHelp") ]
+        , Html.div [ Attr.class "buttons" ] (Array.map actionButton (pausedActions model))
+        , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.pausedHelp") ]
         ]
 
 
@@ -874,15 +1236,7 @@ viewResults model round =
                         ++ Array.map (\label -> Html.span [ Attr.class "keycap" ] [ Html.text label ]) missed
                     )
                 ]
-            , [ Html.div [ Attr.class "buttons" ]
-                    [ Html.button [ Html.Events.onClick (Start (again round)) ] [ Html.text (t model "ui.again") ]
-                    , if won then
-                        Html.button [ Html.Events.onClick (Start (nextOf round)) ] [ Html.text (t model "ui.next") ]
-
-                      else
-                        Html.text ""
-                    , Html.button [ Html.Events.onClick ToMenu ] [ Html.text (t model "ui.menu") ]
-                    ]
+            , [ Html.div [ Attr.class "buttons" ] (Array.map actionButton (resultActions model round))
               , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.resultsHelp") ]
               ]
             ]

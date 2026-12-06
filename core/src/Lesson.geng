@@ -66,7 +66,7 @@ type alias Course =
     , reads : Reading
     , layout : Maybe Layout
     , vocabulary : Array String
-    , lessons : Array Lesson
+    , lessons : Array Lesson where Array.length lessons > 0
     , notes : Array String
     }
 

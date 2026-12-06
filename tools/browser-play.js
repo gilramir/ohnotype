@@ -86,16 +86,25 @@ async function press(page, ch) {
 async function run(browserType, name, port) {
   const browser = await browserType.launch();
   try {
-  const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+  // VIEWPORT=1600x800: the window's size, to see the board at other shapes
+  const [vw, vh] = (process.env.VIEWPORT || "1100x900").split("x").map(Number);
+  const page = await browser.newPage({ viewport: { width: vw, height: vh } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.waitForSelector(".menu");
   await page.screenshot({ path: `${out}/${name}-menu.png` });
-  await page.locator(".course").nth(courseIndex).click();
-  await page.locator(".lesson").nth(lessonIndex).click();
+  // the menu from the keyboard: the course's number, the arrows (four
+  // lessons across), Enter
+  await page.keyboard.press(`Digit${courseIndex + 1}`);
+  for (let i = 0; i < Math.floor(lessonIndex / 4); i++) await page.keyboard.press("ArrowDown");
+  for (let i = 0; i < lessonIndex % 4; i++) await page.keyboard.press("ArrowRight");
+  const chosen = await page.locator(".lesson.selected").innerText();
+  await page.keyboard.press("Enter");
   await page.waitForSelector(".arena");
+  const title = await page.locator(".lesson-title").innerText();
+  console.log(`${name}: chose "${chosen}" from the keyboard, playing "${title}"`);
   let typedWords = 0, shots = 0;
   const start = Date.now();
   let midShot = false, partShot = false;
@@ -124,6 +133,21 @@ async function run(browserType, name, port) {
   await page.screenshot({ path: `${out}/${name}-results.png` });
   const overlay = (await page.locator(".overlay").count()) ? await page.locator(".overlay").innerText() : "(no overlay)";
   console.log(`${name}: typed ${typedWords} words; overlay: ${overlay.replace(/\n+/g, " | ")}`);
+  // the results by their letters: N for the next lesson, then Escape to
+  // pause it and M for the menu, which has the lesson played chosen
+  if (overlay.includes("Next lesson")) {
+    await page.keyboard.press("KeyN");
+    await page.waitForTimeout(400);
+    const next = await page.locator(".lesson-title").innerText();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${out}/${name}-paused.png` });
+    const paused = await page.locator(".overlay").innerText();
+    await page.keyboard.press("KeyM");
+    await page.waitForTimeout(200);
+    const selected = (await page.locator(".lesson.selected").count()) ? await page.locator(".lesson.selected").innerText() : "(no menu)";
+    console.log(`${name}: N played "${next}"; Escape paused: ${paused.replace(/\n+/g, " | ")}; M went to the menu on "${selected}"`);
+  }
   console.log(`${name}: errors: ${JSON.stringify(errors)}`);
   } finally {
     await browser.close();

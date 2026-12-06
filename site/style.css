@@ -158,9 +158,10 @@ button:focus-visible {
   line-height: 1.5;
 }
 
+/* Four across, as the arrow keys move (lessonColumns in game/src/Main.geng). */
 .lessons {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
   padding: 0;
   list-style: none;
@@ -176,14 +177,45 @@ button:focus-visible {
   background: #16204a;
 }
 
+/* The lesson the arrow keys are on, which Enter starts. */
+.lesson.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 12px #ffd23f44;
+}
+
+/* A button's key, marked with & in its translation. */
+.access {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+.course .keycap {
+  min-width: 0;
+  margin: 0 0.5em 0 0;
+  padding: 0 0.35em;
+  font-size: 0.85em;
+}
+
 /* Playing */
 
+/* The board is as wide as the window, between 4:3 and 2.4:1: past those it
+   keeps its shape and leaves room at the sides, or above and below. Its
+   size comes from the window's alone, so the browser keeps it right as the
+   window changes, and everything on it is placed and sized in cqmin
+   (hundredths of its shorter side) or in shares of it. --chrome is the room
+   the HUD and the help line take. */
 .play {
+  --chrome: 6.2rem;
+  --board-width: min(calc(100vw - 1.2rem), calc((100dvh - var(--chrome)) * 2.4));
+  --board-height: min(calc(100dvh - var(--chrome)), calc((100vw - 1.2rem) * 0.75));
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   padding: 0.6rem;
-  min-height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
 }
 
 .hud {
@@ -191,7 +223,7 @@ button:focus-visible {
   gap: 1.2rem;
   align-items: center;
   flex-wrap: wrap;
-  width: min(84vh, 96vw);
+  width: var(--board-width);
   margin-bottom: 0.5rem;
   color: var(--muted);
 }
@@ -204,15 +236,16 @@ button:focus-visible {
 
 .arena {
   position: relative;
-  width: min(84vh, 96vw);
-  aspect-ratio: 1;
+  width: var(--board-width);
+  height: var(--board-height);
+  flex: none;
   container-type: size;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
   background:
-    linear-gradient(45deg, transparent calc(50% - 1px), rgba(130, 160, 255, 0.1) 50%, transparent calc(50% + 1px)),
-    linear-gradient(-45deg, transparent calc(50% - 1px), rgba(130, 160, 255, 0.1) 50%, transparent calc(50% + 1px)),
+    linear-gradient(to top right, transparent calc(50% - 1px), rgba(130, 160, 255, 0.1) 50%, transparent calc(50% + 1px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1px), rgba(130, 160, 255, 0.1) 50%, transparent calc(50% + 1px)),
     radial-gradient(circle at 50% 50%, #18225099 0%, #0a0e2600 60%);
 }
 
@@ -222,8 +255,8 @@ button:focus-visible {
 }
 
 .ship {
-  width: 14cqw;
-  filter: drop-shadow(0 0 1.2cqw #59d8ff88);
+  width: 14cqmin;
+  filter: drop-shadow(0 0 1.2cqmin #59d8ff88);
   transition: opacity 0.4s;
 }
 
@@ -232,11 +265,11 @@ button:focus-visible {
 }
 
 .shield {
-  width: 13cqw;
-  height: 13cqw;
+  width: 13cqmin;
+  height: 13cqmin;
   border-radius: 50%;
-  border: 0.9cqw solid transparent;
-  filter: drop-shadow(0 0 0.8cqw #59d8ff);
+  border: 0.9cqmin solid transparent;
+  filter: drop-shadow(0 0 0.8cqmin #59d8ff);
 }
 
 .shield-0 {
@@ -266,7 +299,7 @@ button:focus-visible {
 
 .shield.hit {
   opacity: 1;
-  filter: drop-shadow(0 0 2cqw #ff4040);
+  filter: drop-shadow(0 0 2cqmin #ff4040);
   border-color: transparent;
   animation: flash 0.15s steps(2) infinite;
 }
@@ -291,19 +324,19 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.4cqw;
+  gap: 0.4cqmin;
 }
 
 .enemy-ship {
-  width: 7cqw;
-  filter: drop-shadow(0 0 0.8cqw #ff5fb088);
+  width: 7cqmin;
+  filter: drop-shadow(0 0 0.8cqmin #ff5fb088);
 }
 
 .word {
-  font-size: 3.8cqw;
+  font-size: max(15px, 3.8cqmin);
   line-height: 1.2;
-  padding: 0.2cqw 1.1cqw;
-  border-radius: 0.8cqw;
+  padding: 0.2cqmin 1.1cqmin;
+  border-radius: 0.8cqmin;
   background: rgba(5, 8, 24, 0.75);
   border: 1px solid transparent;
   white-space: nowrap;
@@ -311,7 +344,7 @@ button:focus-visible {
 
 .enemy.locked .word {
   border-color: var(--accent);
-  box-shadow: 0 0 1.2cqw #ffd23f66;
+  box-shadow: 0 0 1.2cqmin #ffd23f66;
 }
 
 .word .done {
@@ -324,36 +357,40 @@ button:focus-visible {
   text-underline-offset: 0.3em;
 }
 
-.laser {
-  height: 0.6cqw;
-  transform: translateY(-50%);
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, #ffffff, #7ff6ff);
-  box-shadow: 0 0 1.5cqw #7ff6ff;
-  border-radius: 0.3cqw;
+/* A laser is a box from the ship to the enemy, with a line from corner to
+   corner: a gradient towards a corner has its middle on the other diagonal,
+   whatever the box's shape. "falling" runs from top left to bottom right. */
+.arena > .laser {
+  transform: none;
+  pointer-events: none;
+  filter: drop-shadow(0 0 0.8cqmin #7ff6ff);
 }
 
-.arena > .laser {
-  transform: translateY(-50%);
+.laser.falling {
+  background: linear-gradient(to top right, transparent calc(50% - 0.45cqmin), #7ff6ff calc(50% - 0.2cqmin), #ffffff 50%, #7ff6ff calc(50% + 0.2cqmin), transparent calc(50% + 0.45cqmin));
+}
+
+.laser.rising {
+  background: linear-gradient(to bottom right, transparent calc(50% - 0.45cqmin), #7ff6ff calc(50% - 0.2cqmin), #ffffff 50%, #7ff6ff calc(50% + 0.2cqmin), transparent calc(50% + 0.45cqmin));
 }
 
 .boom {
-  width: 10cqw;
-  height: 10cqw;
+  width: 10cqmin;
+  height: 10cqmin;
   border-radius: 50%;
   background: radial-gradient(circle, #ffffff 0%, #ffe28a 22%, #ff8a1f 45%, #ff2d2d88 62%, transparent 72%);
   pointer-events: none;
 }
 
 .boom.big {
-  width: 34cqw;
-  height: 34cqw;
+  width: 34cqmin;
+  height: 34cqmin;
 }
 
 .typed {
-  font-size: 5cqw;
-  padding: 0.3cqw 1.4cqw;
-  border-radius: 1cqw;
+  font-size: max(17px, 5cqmin);
+  padding: 0.3cqmin 1.4cqmin;
+  border-radius: 1cqmin;
   background: rgba(5, 8, 24, 0.7);
   white-space: nowrap;
 }
@@ -367,27 +404,27 @@ button:focus-visible {
 .overlay {
   left: 50%;
   top: 50%;
-  min-width: 62cqw;
-  padding: 3cqw 4cqw;
+  min-width: 62cqmin;
+  padding: 3cqmin 4cqmin;
   text-align: center;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 2cqw;
-  font-size: 2.8cqw;
+  border-radius: 2cqmin;
+  font-size: max(14px, 2.8cqmin);
 }
 
 .overlay h2 {
-  margin: 0 0 2cqw;
+  margin: 0 0 2cqmin;
   color: var(--accent);
-  font-size: 5cqw;
+  font-size: 5cqmin;
 }
 
 .overlay dl {
   display: grid;
   grid-template-columns: auto auto;
-  gap: 0.6cqw 2.5cqw;
+  gap: 0.6cqmin 2.5cqmin;
   justify-content: center;
-  margin: 0 0 2cqw;
+  margin: 0 0 2cqmin;
 }
 
 .overlay dt {
@@ -413,9 +450,9 @@ button:focus-visible {
 
 .buttons {
   display: flex;
-  gap: 1.2cqw;
+  gap: 1.2cqmin;
   justify-content: center;
-  margin-top: 2cqw;
+  margin-top: 2cqmin;
 }
 
 .help {
