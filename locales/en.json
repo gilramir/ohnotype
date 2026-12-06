@@ -40,7 +40,7 @@
     "keyboardMissed": "keys missed this round"
   },
   "courses": {
-    "en-us": "English (US keyboard)",
+    "en-us": "English (US QWERTY)",
     "ko-dubeolsik": "Korean (두벌식)",
     "th-kedmanee": "Thai (Kedmanee)",
     "ja-hiragana": "Japanese: hiragana",

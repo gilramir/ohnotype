@@ -165,6 +165,12 @@ absent, a character the layout cannot type, nothing left to choose, and so
 on. `make checks` runs `geng checks` against `checks-baseline.tsv`, which is
 empty, so a new fallback that is neither proved nor marked fails it.
 
+A first keystroke picks a word only for the moment: until its second, a key
+that does not go on with it but starts another word on the screen moves to
+that one, the first back to its start, with no miss. A player hunting for one
+word who touched another's first key by chance is not held to it; after the
+second keystroke the word is theirs until it is shot or let go with Backspace.
+
 ## Driving it from the keyboard
 
 Everything outside play is a list of actions per screen (`Action` in
@@ -178,8 +184,8 @@ number, the arrows to choose a lesson, and Enter to start it.
 ## Seeing the keyboard
 
 A course that teaches a keyboard shows it two ways. Under the board, the
-on-screen keyboard (a setting, on unless turned off, on the menu and the pause
-screen) lights the key to press next in the word being typed, and the Shift
+on-screen keyboard (a setting, on unless turned off, with the other settings
+above the board, on the menu and on the pause screen) lights the key to press next in the word being typed, and the Shift
 to hold with it on the other hand, as touch typists are taught; with no word
 begun, it marks in cyan the keys that start the words on the screen. The board
 gives up the height it takes. And the Keyboard button (K) on the menu, the

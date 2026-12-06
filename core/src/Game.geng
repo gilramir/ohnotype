@@ -123,6 +123,7 @@ type alias Game =
     , seed : Random.Seed
     , enemies : Array Enemy
     , locked : Maybe Int
+    , tentative : Bool
     , shields : Array Bool
     , shipAlive : Bool
     , nextId : Int
@@ -178,6 +179,7 @@ start config =
     , seed = config.seed
     , enemies = []
     , locked = Nothing
+    , tentative = False
     , shields = [ True, True, True, True ]
     , shipAlive = True
     , nextId = 0
@@ -415,6 +417,11 @@ startsAlike layout a b =
 {-| A keystroke. With no enemy picked it picks the one whose word starts with
 it, the nearest if more than one could; with one picked it goes to that one.
 A keystroke that fits nothing is a miss.
+
+A pick is tentative until its word's second keystroke: a keystroke that does
+not go on with the word but starts another's moves to that one, the first
+word back to its start, with no miss. A player hunting for one word who
+touched another's first key by chance is not held to it.
 -}
 press : Keystroke -> Game -> Step
 press stroke game =
@@ -428,26 +435,55 @@ press stroke game =
                     |> Maybe.andThen (\lockedId -> Array.findFirst (\e -> e.id == lockedId) game.enemies)
                     |> Maybe.map .value
 
+            -- the nearest enemy, other than the one picked, whose word starts with the keystroke
+            fresh =
+                game.enemies
+                    |> Array.keepIf (\e -> Just e.id /= game.locked)
+                    |> Array.sortBy (\e -> 0 - e.distance)
+                    |> Array.mapAndKeepJust
+                        (\e ->
+                            when Typing.press game.layout stroke (Typing.start e.progress.target) is
+                                Missed ->
+                                    Nothing
+
+                                outcome ->
+                                    Just { enemy = e, outcome = outcome, picked = True }
+                        )
+                    |> Array.first
+
             chosen =
                 when locked is
                     Just enemy ->
-                        Just { enemy = enemy, outcome = Typing.press game.layout stroke enemy.progress }
+                        when Typing.press game.layout stroke enemy.progress is
+                            Missed ->
+                                when fresh is
+                                    Just other ->
+                                        if game.tentative then
+                                            Just other
+
+                                        else
+                                            Just { enemy = enemy, outcome = Missed, picked = False }
+
+                                    Nothing ->
+                                        meant Reason.NoneLeft (Just { enemy = enemy, outcome = Missed, picked = False })
+
+                            outcome ->
+                                Just { enemy = enemy, outcome = outcome, picked = False }
 
                     Nothing ->
-                        meant Reason.Absent
-                            (game.enemies
-                                |> Array.sortBy (\e -> 0 - e.distance)
-                                |> Array.mapAndKeepJust
-                                    (\e ->
-                                        when Typing.press game.layout stroke e.progress is
-                                            Missed ->
-                                                Nothing
+                        meant Reason.Absent fresh
 
-                                            outcome ->
-                                                Just { enemy = e, outcome = outcome }
-                                    )
-                                |> Array.first
-                            )
+            -- the enemy let go of when another is picked, its word back to the start
+            unpicked =
+                Array.map
+                    (\e ->
+                        if game.locked == Just e.id then
+                            { e | progress = Typing.start e.progress.target }
+
+                        else
+                            e
+                    )
+                    game.enemies
         in
         when chosen is
             Nothing ->
@@ -459,7 +495,7 @@ press stroke game =
                         { game = miss Nothing game, cues = [ KeyWrong ] }
                     )
 
-            Just { enemy, outcome } ->
+            Just { enemy, outcome, picked } ->
                 when outcome is
                     Missed ->
                         { game = miss (Typing.expected enemy.progress) game, cues = [ KeyWrong ] }
@@ -476,8 +512,14 @@ press stroke game =
                                             else
                                                 e
                                         )
-                                        game.enemies
+                                        (if picked then
+                                            unpicked
+
+                                         else
+                                            game.enemies
+                                        )
                                 , locked = Just enemy.id
+                                , tentative = picked
                                 , stats = addStroke game.stats
                             }
                         , cues = [ KeyRight ]
@@ -490,8 +532,9 @@ press stroke game =
 
                             after =
                                 { game
-                                    | enemies = Array.keepIf (\e -> e.id /= enemy.id) game.enemies
+                                    | enemies = Array.keepIf (\e -> e.id /= enemy.id) unpicked
                                     , locked = Nothing
+                                    , tentative = False
                                     , stats = { stats | words = stats.words + 1 }
                                     , pace = game.pace + 1.5
                                     , effects =

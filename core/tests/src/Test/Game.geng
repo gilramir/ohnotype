@@ -42,13 +42,13 @@ suite =
                     newGame [ "cat" ] 1
             in
             Expect.equal Lost (Game.status (run 60000 { game | shields = [ False, False, False, False ] }))
-        , check "the first keystroke picks the enemy, and the rest go to it" <| \_ ->
+        , check "the first keystroke picks the enemy, and after the second the rest go to it" <| \_ ->
             let
                 game =
                     run 5000 (newGame [ "cat", "dog" ] 2)
 
                 afterD =
-                    (Game.press (key KeyD) game).game
+                    (typeText "do" game).game
 
                 afterC =
                     (Game.press (key KeyC) afterD).game
@@ -58,6 +58,33 @@ suite =
                 , misses = afterC.stats.misses
                 , lockedOnDog = Array.any (\e -> Just e.id == afterC.locked && e.progress.target.word == "dog") afterC.enemies
                 }
+        , check "a keystroke that starts another word moves a pick of one keystroke to it, with no miss" <| \_ ->
+            let
+                game =
+                    run 5000 (newGame [ "cat", "dog" ] 2)
+
+                moved =
+                    (typeText "dc" game).game
+
+                dog =
+                    Array.findFirst (\e -> e.progress.target.word == "dog") moved.enemies |> Maybe.map (\found -> found.value.progress.stroke)
+
+                shot =
+                    typeText "at" moved
+            in
+            Expect.equal { misses = 0, lockedOnCat = True, dogFromStart = Just 0, words = 1, missesAfter = 0 }
+                { misses = moved.stats.misses
+                , lockedOnCat = Array.any (\e -> Just e.id == moved.locked && e.progress.target.word == "cat") moved.enemies
+                , dogFromStart = dog
+                , words = shot.game.stats.words
+                , missesAfter = shot.game.stats.misses
+                }
+        , check "a keystroke that fits no word is still a miss for a pick of one keystroke" <| \_ ->
+            let
+                game =
+                    run 5000 (newGame [ "cat", "dog" ] 2)
+            in
+            Expect.equal 1 (typeText "dx" game).game.stats.misses
         , check "a missed keystroke records the keystroke that was wanted" <| \_ ->
             let
                 game =

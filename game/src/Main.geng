@@ -832,7 +832,7 @@ viewSettings label model course =
         (thaiFontAction model course)
         ++ Array.map
             (\action -> Html.button [ Attr.class "sound", Html.Events.onClick action.msg ] (label action.label))
-            [ soundAction model, musicAction model ]
+            (keysAction model course ++ [ soundAction model, musicAction model ])
 
 
 {- A Round or Choice matched out of a `Screen` or a `Msg` does not keep its

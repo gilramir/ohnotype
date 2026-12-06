@@ -747,3 +747,18 @@ button:focus-visible {
 .osk .next .upper {
   color: #3a2a10;
 }
+
+/* The bar over the board: its settings compact, so they keep to one line. */
+.hud {
+  gap: 0.9rem;
+  white-space: nowrap;
+}
+
+.hud button {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.hud .thai-font .sample {
+  display: none;
+}
