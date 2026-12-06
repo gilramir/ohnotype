@@ -806,7 +806,7 @@ button:focus-visible {
   padding-top: 1rem;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.87rem;
   line-height: 1.5;
 }
 
@@ -1012,4 +1012,32 @@ button:focus-visible {
 
 .menu .topbar .display-language {
   font-size: 0.85rem;
+}
+
+/* The round's enemies as pips, before "N to go": hollow still to come,
+   bright on the screen, dim when gone. */
+.pips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 16rem;
+  vertical-align: middle;
+}
+
+.pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid #ff7ac0;
+  box-sizing: border-box;
+}
+
+.pip.here {
+  background: #ff7ac0;
+  box-shadow: 0 0 5px #ff7ac0;
+}
+
+.pip.gone {
+  border-color: #3a3f66;
+  background: #3a3f66;
 }

@@ -2227,6 +2227,7 @@ viewRound model round overlay =
         [ Html.header [ Attr.class "hud" ]
             ([ Html.span [ Attr.class "lesson-title", Attr.lang (languageOf course) ]
                 [ Html.text (lessonTitle model lesson) ]
+             , viewPips game
              , Html.span [] [ Html.text (tr model "ui.toGo" "n" (String.fromInt remaining)) ]
              , Html.span [] [ Html.text (t model "ui.accuracy" ++ " " ++ percent (Game.accuracy game.stats)) ]
              , Html.span [] [ Html.text (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
@@ -2321,6 +2322,30 @@ withLinks model key links =
 type Part
     = Plain String
     | Linked { placeholder : String, text : String, href : String }
+
+
+{-| The round's enemies as a row of pips, read at a glance while typing:
+dim for the ones gone (shot, or come to a shield), bright for the ones on
+the screen, hollow for the ones still to come.
+-}
+viewPips : Game -> Html Msg
+viewPips game =
+    let
+        gone =
+            game.spawned - Array.length game.enemies
+
+        pip index =
+            Html.span
+                [ Attr.classList
+                    [ { name = "pip", on = True }
+                    , { name = "gone", on = index < gone }
+                    , { name = "here", on = gone <= index && index < game.spawned }
+                    ]
+                ]
+                []
+    in
+    Html.span [ Attr.class "pips", Attr.attribute "aria-hidden" "true" ]
+        (Array.map pip (Array.range 0 (game.count - 1)))
 
 
 percent : Float -> String
