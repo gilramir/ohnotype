@@ -40,6 +40,9 @@ browser-test: site
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/en 0 5
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ko 1 13 slow
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ja 3 0 slow
+	mkdir -p $(BUILD)/screens/zh $(BUILD)/screens/zh-tones
+	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/zh 4 0 slow
+	CHINESE=tones PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/zh-tones 4 6 slow
 	mkdir -p $(BUILD)/screens/ja-de
 	KEYBOARD=de PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ja-de 3 10 slow
 

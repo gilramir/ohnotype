@@ -8,6 +8,7 @@ import Test.Kana
 import Test.Key
 import Test.Layout
 import Test.Lesson
+import Test.Pinyin
 import Test.Runner.UnitNode.Program as Program
 import Test.Typing
 
@@ -27,6 +28,7 @@ main =
                         , Test.Kana.suite
                         , Test.Typing.suite
                         , Test.Lesson.suite
+                        , Test.Pinyin.suite
                         , Test.Game.suite
                         ]
                     }

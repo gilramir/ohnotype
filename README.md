@@ -93,14 +93,26 @@ vowel `nn` is ん plus a な-row kana, so きんえん is `kin'en`. A word-final
 needs `nn`, since an IME shows `ほn` until something settles it. Katakana is typed like hiragana, and ー with `-`. Kanji is not
 taught.
 
+**Chinese is typed in pinyin**, as a pinyin input method does, on the same
+Latin letters: the player sees 学校 and types `xuexiao`, or `xue2xiao4` in the
+course with tones. Since a character's reading depends on its word (好 is hǎo
+in 你好 and hào in 爱好), each word carries its pinyin (`Pinyin`):
+`学校|xue2 xiao4`, with `v` for ü (`nv3`, 女), no number for a neutral tone
+(which may also be typed as 5: `ma1ma` or `ma1ma5`), `/` between a
+character's readings in the same word (`shei2/shui2`, 谁), and `r` for the 儿
+that ends a syllable (`na3r`, 哪儿). A typed syllable shows its letters and
+then its character. The tones are the dictionary's, before tone sandhi
+(`yi1`, `bu4`). The characters are tagged `zh-Hans`, so they are drawn in
+their simplified forms rather than as Japanese ones.
+
 Layouts so far: US QWERTY, Korean 두벌식, Thai Kedmanee. Layouts are Geng
 source, so the type checker and the tests cover them.
 
 ## Lessons
 
 The menu lists **languages**, then each language's **courses**: English on US
-QWERTY, Korean on 두벌식, Thai on Kedmanee, and Japanese as hiragana, katakana,
-or both. A course (`Courses`) is a list of lessons in **units** (`Lesson.inUnit`:
+QWERTY, Korean on 두벌식, Thai on Kedmanee, Japanese as hiragana, katakana,
+or both, and Simplified Chinese in pinyin, with or without tones. A course (`Courses`) is a list of lessons in **units** (`Lesson.inUnit`:
 the home row, the top row, Shift and punctuation…), which the menu shows one
 at a time, so a course can grow long. Each lesson brings in a few new
 symbols: keys' characters for English and Thai, jamo for Korean, kana for
@@ -108,10 +120,16 @@ Japanese. The keyboard courses go the way touch typing is taught, the home row
 first, with a review of each row and of each hand. The Japanese courses go by
 the rows of the kana table (あ, か, さ…) instead: hiragana, katakana, and a mixed
 course that brings in both forms of each row together and adds short phrases
-such as パンをたべる.
+such as パンをたべる. The Chinese courses go by topic, the words of HSK 1
+(`Vocabulary.Zh`) a group at a time (numbers, people, greetings, time…), each
+lesson bringing in the characters of its words that are new, with a review
+halfway and one at the end. A new word shows its pinyin under it, with its
+tone marks even in the course typed without tones; the reviews leave the
+player to read it.
 
 A lesson's practice (`Lesson`) is **drills**, made up from its new symbols
 (`fff`, `fj`, 마, กิ, かき, きゃ; capitals and punctuation as they are used,
+none for Chinese, whose characters are read by their words;
 `Cat`, `cat?`, `dog!`, `cat's`, `red-hot`), and **words** from the course's vocabulary,
 kept to the ones its symbols can type and ranked by how much they use the
 lesson's **focus**: its new symbols, or a row, hand or finger for a review.

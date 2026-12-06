@@ -1,5 +1,7 @@
 module Courses exposing
     ( all
+    , chinesePinyin
+    , chineseTones
     , english
     , japaneseHiragana
     , japaneseKatakana
@@ -16,9 +18,12 @@ courses go by the rows of the kana table instead (あ, か, さ…), as romaji
 keys have little to do with which kana a learner knows, and read the
 characters the player's own keyboard makes, as a Japanese input method does; one course is
 hiragana, one katakana, and one brings in both forms of each row together.
+The Chinese courses go by topic, HSK 1's words a group at a time, and are
+typed in pinyin, with or without tone numbers.
 
 @docs all, english, korean, thai
 @docs japaneseHiragana, japaneseKatakana, japaneseMixed
+@docs chinesePinyin, chineseTones
 
 -}
 
@@ -27,16 +32,19 @@ import Keyboard.Layout.KoDubeolsik as KoDubeolsik
 import Keyboard.Layout.ThKedmanee as ThKedmanee
 import Keyboard.Layout.UsQwerty as UsQwerty
 import Lesson exposing (Course, Focus(..), Lesson, Reading(..), Writing(..), inUnit, introduce, review)
+import Pinyin
+import Set
 import Vocabulary.En
 import Vocabulary.Ja
 import Vocabulary.Ko
 import Vocabulary.Th
+import Vocabulary.Zh
 
 
 {-| Every course, in the order a menu lists them. -}
 all : Array Course
 all =
-    [ english, korean, thai, japaneseHiragana, japaneseKatakana, japaneseMixed ]
+    [ english, korean, thai, japaneseHiragana, japaneseKatakana, japaneseMixed, chinesePinyin, chineseTones ]
 
 
 handReviews : Array Lesson
@@ -260,3 +268,68 @@ japaneseMixed =
     kanaCourse "ja-mixed"
         (\row -> row.hiragana ++ " " ++ row.katakana)
         (Vocabulary.Ja.phrases ++ Vocabulary.Ja.hiragana ++ Vocabulary.Ja.katakana)
+
+
+{-| A Chinese course: a lesson for each topic of HSK 1, bringing in the
+characters of its words that are new, with a review halfway and one at the
+end. `spell` makes a word as the course types it (with its tones or not).
+-}
+chineseCourse : String -> (String -> String) -> Array String -> Course
+chineseCourse courseId spell notes =
+    let
+        unit lesson =
+            { lesson | unit = "hsk1" }
+
+        topicLessons =
+            Array.foldl
+                (\topic acc ->
+                    let
+                        fresh =
+                            topic.words
+                                |> Array.mapAndFlatten (\w -> Pinyin.characters w |> String.toArray |> Array.map String.fromChar)
+                                |> Array.foldl
+                                    (\c found ->
+                                        if Set.member c acc.seen || Array.member c found then
+                                            found
+
+                                        else
+                                            Array.pushLast c found
+                                    )
+                                    []
+                    in
+                    { seen = Array.foldl Set.set acc.seen fresh
+                    , lessons = Array.pushLast (unit (introduce ("zh-" ++ topic.id) (String.join " " fresh))) acc.lessons
+                    }
+                )
+                { seen = Set.empty, lessons = [] }
+                Vocabulary.Zh.topics
+                |> .lessons
+
+        halfway =
+            unit (review "zh-review-half" NewSymbols)
+    in
+    { id = courseId
+    , language = "zh"
+    , writing = Chinese
+    , reads = Characters
+    , layout = Nothing
+    , vocabulary = Array.mapAndFlatten .words Vocabulary.Zh.topics |> Array.map spell
+    , notes = notes
+    , lessons =
+        Array.pushLast (unit (review "zh-review-all" NewSymbols))
+            (Array.takeFirst 4 topicLessons ++ [ halfway ] ++ Array.dropFirst 4 topicLessons)
+    }
+
+
+{-| Simplified Chinese, typed in pinyin without tones: 学校 is xuexiao. -}
+chinesePinyin : Course
+chinesePinyin =
+    chineseCourse "zh-pinyin" Pinyin.toneless [ "notes.zh.pinyin" ]
+
+
+{-| Simplified Chinese, typed in pinyin with a tone number after each
+syllable: 学校 is xue2xiao4.
+-}
+chineseTones : Course
+chineseTones =
+    chineseCourse "zh-tones" identity [ "notes.zh.pinyin", "notes.zh.tones" ]

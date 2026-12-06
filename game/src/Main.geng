@@ -1713,13 +1713,23 @@ picks the right fonts.
 -}
 languageOf : Course -> String
 languageOf course =
-    course.language
+    if course.language == "zh" then
+        -- so the characters are drawn in their simplified forms
+        "zh-Hans"
+
+    else
+        course.language
 
 
 lessonTitle : Model -> Lesson -> String
 lessonTitle model lesson =
-    if lesson.new == "" then
-        t model ("lessons." ++ lesson.id)
+    let
+        named =
+            t model ("lessons." ++ lesson.id)
+    in
+    -- a lesson with a name of its own (a review, a Chinese topic) goes by it
+    if lesson.new == "" || named /= "lessons." ++ lesson.id then
+        named
 
     else
         tr model
@@ -1746,6 +1756,18 @@ onDottedCircle symbol =
 
         _ ->
             symbol
+
+
+{-| A small flag for a language spoken mainly in one country: none for
+English, spoken in many.
+-}
+viewFlag : String -> Array (Html Msg)
+viewFlag language =
+    if Array.member language [ "ko", "th", "ja", "zh" ] then
+        [ Html.img [ Attr.src ("img/flags/" ++ language ++ ".svg"), Attr.alt "", Attr.class "flag" ] [] ]
+
+    else
+        []
 
 
 viewMenu : Model -> Html Msg
@@ -1784,9 +1806,10 @@ viewMenu model =
                         [ Attr.classList [ { name = "course", on = True }, { name = "chosen", on = language == course.language } ]
                         , Html.Events.onClick (PickLanguage language)
                         ]
-                        [ Html.span [ Attr.class "keycap" ] [ Html.text (String.fromInt (i + 1)) ]
-                        , Html.text (t model ("languages." ++ language))
-                        ]
+                        ([ Html.span [ Attr.class "keycap" ] [ Html.text (String.fromInt (i + 1)) ] ]
+                            ++ viewFlag language
+                            ++ [ Html.text (t model ("languages." ++ language)) ]
+                        )
                 )
                 languages
             )
@@ -2486,7 +2509,7 @@ viewEnemy game enemy =
          ]
             ++ at (enemySpot { lane = enemy.lane, distance = enemy.distance })
         )
-        [ Html.img
+        ([ Html.img
             ([ Attr.src look.sprite, Attr.alt "", Attr.class ("enemy-ship " ++ look.kind) ]
                 ++ (if look.kind == "dart" then
                         [ Attr.style "transform" ("rotate(" ++ String.fromInt (heading enemy.lane) ++ "deg)") ]
@@ -2496,14 +2519,28 @@ viewEnemy game enemy =
                    )
             )
             []
-        , Html.div [ Attr.class "word" ]
+         , Html.div [ Attr.class "word" ]
             [ Html.span [ Attr.class "done" ] [ Html.text shown.done ]
             , Html.span
                 [ Attr.classList [ { name = "current", on = isLocked } ] ]
                 [ Html.text shown.current ]
             , Html.span [] [ Html.text shown.rest ]
             ]
-        ]
+         ]
+            ++ viewHint enemy
+        )
+
+
+{-| How a word reads, under it, while it is new: a Chinese word's pinyin,
+for a word with a character the lesson brings in. Reviews show none.
+-}
+viewHint : Game.Enemy -> Array (Html Msg)
+viewHint enemy =
+    if enemy.progress.target.hint /= "" && enemy.emphasis > 0 then
+        [ Html.div [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text enemy.progress.target.hint ] ]
+
+    else
+        []
 
 
 viewEffect : Game -> Game.Shown -> Maybe (Html Msg)
@@ -2851,7 +2888,7 @@ viewResults model round =
                     , Html.dd [] [ Html.text (String.fromInt stats.words) ]
                     , Html.dt [] [ Html.text (t model "ui.accuracy") ]
                     , Html.dd [] [ Html.text (percent (Game.accuracy stats)) ]
-                    , Html.dt [] [ Html.text (t model "ui.speed") ]
+                    , Html.dt [] [ Html.text (t model "ui.pace") ]
                     , Html.dd [] [ Html.text (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute stats)))) ]
                     ]
               ]

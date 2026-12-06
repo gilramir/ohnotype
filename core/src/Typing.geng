@@ -19,14 +19,16 @@ the player is.
 
 A word is cut into **units**, the pieces the player sees fill in: a grapheme
 of alphabetic text (so a Thai consonant with its vowel and tone marks is one
-unit), a Hangul syllable, a kana or a kana with a small kana (きゃ). Each unit
+unit), a Hangul syllable, a kana or a kana with a small kana (きゃ), a
+Chinese character. Each unit
 has one or more **spellings**, the keystroke sequences that type it (し is
 `shi`, `si` or `ci`), and each spelling says what the unit looks like after
 each of its keystrokes, so a half-typed 왔 can be drawn as 와 and a half-typed
 しゃ as `sh`.
 
-Kana are typed in romaji on the letters of whatever layout the player has, so
-a word with kana in it needs a layout with Latin letters.
+Kana are typed in romaji, and Chinese characters in pinyin (a word carries
+its pinyin: `Pinyin`), on the letters of whatever layout the player has, so a
+word with either in it needs a layout with Latin letters.
 
 The player never types into a text field: every keystroke is compared with the
 ones the spellings still in play expect, and a wrong one is a miss and changes
@@ -41,6 +43,7 @@ nothing.
 import Hangul
 import Kana
 import Keyboard.Layout as Layout exposing (Keystroke, Layout)
+import Pinyin
 import Reason
 
 
@@ -63,11 +66,13 @@ type alias Unit =
 
 
 {-| A word, ready to type. It always has at least one unit: an empty word is
-not a target.
+not a target. `hint` is how it reads, for a word whose reading is not in its
+letters (Chinese: its pinyin, `xuéxiào`), and empty for others.
 -}
 type alias Target =
     { word : String
     , units : Array Unit where Array.length units > 0
+    , hint : String
     }
 
 
@@ -75,7 +80,94 @@ type alias Target =
 (none, for an empty word).
 -}
 target : Layout -> String -> Result (Array String) Target
-target layout word =
+target layout entry =
+    let
+        chinese =
+            Pinyin.reading entry
+
+        word =
+            when chinese is
+                Just r ->
+                    String.join "" r.characters
+
+                Nothing ->
+                    meant Reason.NotOfKind entry
+
+        units =
+            when chinese is
+                Just r ->
+                    Array.map2 (hanUnit layout r.toned) r.characters r.syllables
+                        |> collect
+
+                Nothing ->
+                    meant Reason.NotOfKind (otherUnits layout word)
+    in
+    Result.andThen
+        (\us ->
+            if Array.length us == 0 then
+                Err []
+
+            else
+                Ok
+                    { word = word
+                    , units = us
+                    , hint =
+                        when chinese is
+                            Just r ->
+                                Pinyin.hint r
+
+                            Nothing ->
+                                meant Reason.NotOfKind ""
+                    }
+        )
+        units
+
+
+{-| A Chinese character, typed as any of its readings: each letter of the
+pinyin shows as typed, and the character once the syllable is done.
+-}
+hanUnit : Layout -> Bool -> String -> Array String -> Result (Array String) Unit
+hanUnit layout toned character readings =
+    let
+        typeable =
+            readings
+                |> Array.mapAndFlatten (Pinyin.spellings toned)
+                |> Array.mapAndKeepJust
+                    (\pinyin ->
+                        let
+                            letters =
+                                String.toArray pinyin |> Array.map String.fromChar
+
+                            count =
+                                Array.length letters
+                        in
+                        sequencesFor layout letters
+                            |> Maybe.map
+                                (\strokes ->
+                                    spelled strokes
+                                        (Array.indexedMap
+                                            (\i _ ->
+                                                if i + 1 == count then
+                                                    character
+
+                                                else
+                                                    String.takeFirst (i + 1) pinyin
+                                            )
+                                            letters
+                                        )
+                                )
+                    )
+    in
+    if Array.length typeable == 0 then
+        Err [ character ]
+
+    else
+        Ok { text = character, spellings = typeable }
+
+
+{-| The units of a word that is not Chinese. -}
+otherUnits : Layout -> String -> Result (Array String) (Array Unit)
+otherUnits layout word =
     let
         units =
             if String.any Kana.isKana word then
@@ -102,15 +194,7 @@ target layout word =
                 Array.map (unitFor layout) pieces
                     |> collect
     in
-    Result.andThen
-        (\us ->
-            if Array.length us == 0 then
-                Err []
-
-            else
-                Ok { word = word, units = us }
-        )
-        units
+    units
 
 
 {-| All the values, or all the characters that were missing. -}

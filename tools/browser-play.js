@@ -42,7 +42,16 @@ Object.keys(rows).forEach((p) => (ko[p[0]] = { code: "Key" + p[1], shift: false 
 Object.assign(ko, { "ㅃ": { code: "KeyQ", shift: true }, "ㅉ": { code: "KeyW", shift: true }, "ㄸ": { code: "KeyE", shift: true }, "ㄲ": { code: "KeyR", shift: true }, "ㅆ": { code: "KeyT", shift: true }, "ㅒ": { code: "KeyO", shift: true }, "ㅖ": { code: "KeyP", shift: true } });
 const L = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", V = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ", T = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
 const split = { "ㅘ":"ㅗㅏ","ㅙ":"ㅗㅐ","ㅚ":"ㅗㅣ","ㅝ":"ㅜㅓ","ㅞ":"ㅜㅔ","ㅟ":"ㅜㅣ","ㅢ":"ㅡㅣ","ㄳ":"ㄱㅅ","ㄵ":"ㄴㅈ","ㄶ":"ㄴㅎ","ㄺ":"ㄹㄱ","ㄻ":"ㄹㅁ","ㄼ":"ㄹㅂ","ㄽ":"ㄹㅅ","ㄾ":"ㄹㅌ","ㄿ":"ㄹㅍ","ㅀ":"ㄹㅎ","ㅄ":"ㅂㅅ" };
+// Chinese: each word's pinyin, from the vocabulary's source (the first
+// reading of each syllable); CHINESE=tones keeps the tone numbers.
+const zh = {};
+const tones = process.env.CHINESE === "tones";
+for (const m of fs.readFileSync(path.join(__dirname, "../core/src/Vocabulary/Zh.geng"), "utf8").matchAll(/"([^"|]+)\|([^"]+)"/g)) {
+  const pinyin = m[2].split(" ").map((s) => s.split("/")[0]).join("");
+  zh[m[1]] = tones ? pinyin : pinyin.replace(/[0-9]/g, "");
+}
 function keysFor(word) {
+  if (zh[word]) return [...zh[word]].map((c) => us[c]);
   const keys = [];
   for (const ch of word) {
     const c = ch.codePointAt(0);
@@ -99,6 +108,8 @@ async function run(browserType, name, port) {
   // the courses given are each their language's first), ↓ once for each
   // lesson, through the units, then Enter
   await page.keyboard.press(`Digit${courseIndex + 1}`);
+  // the same number again is the language's next course
+  if (tones) await page.keyboard.press(`Digit${courseIndex + 1}`);
   for (let i = 0; i < lessonIndex; i++) await page.keyboard.press("ArrowDown");
   const chosen = await page.locator(".lesson.selected").innerText();
   await page.keyboard.press("Enter");

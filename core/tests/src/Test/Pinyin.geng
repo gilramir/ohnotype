@@ -1,0 +1,164 @@
+module Test.Pinyin exposing (suite)
+
+import Courses
+import Expect
+import Keyboard.Layout as Layout exposing (Keystroke)
+import Keyboard.Layout.UsQwerty as UsQwerty
+import Lesson
+import Pinyin
+import Test.Runner.UnitNode as U
+import Test.Support exposing (check)
+import Typing exposing (Outcome(..))
+
+
+suite : U.Suite
+suite =
+    Test.Support.suite "Pinyin"
+        [ check "a word with its pinyin is read; other text is not" <| \_ ->
+            Expect.equal
+                [ Just { characters = [ "学", "校" ], syllables = [ [ "xue2" ], [ "xiao4" ] ], toned = True }
+                , Nothing
+                , Nothing
+                , Nothing
+                ]
+                [ Pinyin.reading "学校|xue2 xiao4", Pinyin.reading "cat|", Pinyin.reading "学校", Pinyin.reading "学校|xue2" ]
+        , check "tone marks: on a, else e, else the o of ou, else the last vowel" <| \_ ->
+            Expect.equal [ "xué", "xiào", "nǚ", "liù", "duì", "hòu", "guó", "ma", "r", "shéi" ]
+                (Array.map Pinyin.marked [ "xue2", "xiao4", "nv3", "liu4", "dui4", "hou4", "guo2", "ma", "r", "shei2" ])
+        , check "a word's hint runs its syllables together, the r of 儿 too" <| \_ ->
+            Expect.equal [ Ok "xuéxiào", Ok "nǎr", Ok "zěnmeyàng" ]
+                (Array.map (\w -> Typing.target UsQwerty.layout w |> Result.map .hint) [ "学校|xue2 xiao4", "哪儿|na3 r", "怎么样|zen3 me yang4" ])
+        , check "a word typed without tones still shows them in its hint" <| \_ ->
+            Expect.equal (Ok "xuéxiào") (Typing.target UsQwerty.layout (Pinyin.toneless "学校|xue2 xiao4") |> Result.map .hint)
+        , check "without tones, a number is a miss" <| \_ ->
+            Expect.equal "missed at 3" (run (Pinyin.toneless "学校|xue2 xiao4") "xue2xiao4")
+        , check "the word shown is its characters, a unit each" <| \_ ->
+            Expect.equal (Ok { word = "学校", units = [ "学", "校" ] })
+                (Typing.target UsQwerty.layout "学校|xue2 xiao4" |> Result.map (\t -> { word = t.word, units = Array.map .text t.units }))
+        , check "a syllable shows its letters as typed, then its character" <| \_ ->
+            Expect.equal (Ok [ "x", "xu", "xue", "学" ])
+                (Typing.target UsQwerty.layout "学|xue2" |> Result.map (\t -> Array.mapAndFlatten (\u -> Array.get 0 u.spellings |> Maybe.map .stages |> Maybe.withDefault []) t.units))
+        , check "with tones: xue2xiao4, and leaving a tone out is a miss" <| \_ ->
+            Expect.equal [ "completed", "missed at 3" ] [ run "学校|xue2 xiao4" "xue2xiao4", run "学校|xue2 xiao4" "xuexiao" ]
+        , check "without tones: xuexiao" <| \_ ->
+            Expect.equal "completed" (run (Pinyin.toneless "学校|xue2 xiao4") "xuexiao")
+        , check "a neutral tone is typed with no number, or 5" <| \_ ->
+            Expect.equal [ "completed", "completed", "completed" ]
+                [ run "怎么样|zen3 me yang4" "zen3meyang4", run "怎么样|zen3 me yang4" "zen3me5yang4", run "妈妈|ma1 ma" "ma1ma" ]
+        , check "ü is v, and a character read two ways takes either" <| \_ ->
+            Expect.equal [ "completed", "completed", "completed" ] [ run "女儿|nv3 er2" "nv3er2", run "谁|shei2/shui2" "shei2", run "谁|shei2/shui2" "shui2" ]
+        , check "儿 ending a syllable is r: na3r" <| \_ ->
+            Expect.equal "completed" (run "哪儿|na3 r" "na3r")
+        , check "every word of both courses is read and can be typed" <| \_ ->
+            Expect.equal { unread = [], untypeable = [] }
+                { unread = Array.keepIf (\w -> Pinyin.reading w == Nothing) (Courses.chineseTones.vocabulary ++ Courses.chinesePinyin.vocabulary)
+                , untypeable = Array.keepIf (\w -> isErr (Typing.target UsQwerty.layout w)) (Courses.chineseTones.vocabulary ++ Courses.chinesePinyin.vocabulary)
+                }
+        , check "every syllable is letters and a tone of 1 to 4, or none" <| \_ ->
+            Expect.equal []
+                (Courses.chineseTones.vocabulary
+                    |> Array.mapAndFlatten (\w -> Pinyin.reading w |> Maybe.map (\r -> Array.flatten r.syllables) |> Maybe.withDefault [ w ])
+                    |> Array.keepIf (\s -> not (wellFormed s))
+                )
+        , check "HSK 1: 150 words or more, none twice" <| \_ ->
+            let
+                words =
+                    Array.map Pinyin.characters Courses.chineseTones.vocabulary
+            in
+            Expect.equal { enough = True, twice = [] }
+                { enough = Array.length words >= 150
+                , twice = Array.indexedMap (\i w -> { i = i, w = w }) words |> Array.keepIf (\x -> Array.member x.w (Array.takeFirst x.i words)) |> Array.map .w
+                }
+        , check "every lesson has words, the ones with new characters first" <| \_ ->
+            let
+                course =
+                    Courses.chineseTones
+            in
+            Expect.equal []
+                (Array.indexedMap
+                    (\i lesson ->
+                        { id = lesson.id
+                        , count =
+                            if 0 <= i && i < Array.length course.lessons then
+                                Array.length (Lesson.words UsQwerty.layout course i)
+
+                            else
+                                0
+                        }
+                    )
+                    course.lessons
+                    |> Array.keepIf (\l -> l.count < 12)
+                )
+        ]
+
+
+wellFormed : String -> Bool
+wellFormed s =
+    let
+        letters =
+            String.keepIf (\c -> not (Char.isDigit c)) s
+
+        digits =
+            String.keepIf Char.isDigit s
+    in
+    String.all (\c -> c >= 'a' && c <= 'z') letters
+        && String.count letters > 0
+        && (digits == "" || (String.count digits == 1 && String.endsWith digits s && String.contains digits "1234"))
+
+
+isErr : Result e a -> Bool
+isErr r =
+    when r is
+        Err _ ->
+            True
+
+        Ok _ ->
+            False
+
+
+keysOf : String -> Array Keystroke
+keysOf romaji =
+    String.toArray romaji
+        |> Array.mapAndFlatten (\c -> Layout.sequenceFor UsQwerty.layout (String.fromChar c) |> Maybe.withDefault [])
+
+
+type State
+    = Going { count : Int, progress : Typing.Progress }
+    | Done String
+
+
+{-| Type pinyin at a word on US QWERTY and say how it ended. -}
+run : String -> String -> String
+run word pinyin =
+    when Typing.target UsQwerty.layout word is
+        Err _ ->
+            "untypeable"
+
+        Ok t ->
+            Array.foldl
+                (\key state ->
+                    when state is
+                        Going going ->
+                            when Typing.press UsQwerty.layout key going.progress is
+                                Advanced next ->
+                                    Going { count = going.count + 1, progress = next }
+
+                                Completed ->
+                                    Done "completed"
+
+                                Missed ->
+                                    Done ("missed at " ++ String.fromInt going.count)
+
+                        Done _ ->
+                            state
+                )
+                (Going { count = 0, progress = Typing.start t })
+                (keysOf pinyin)
+                |> (\state ->
+                        when state is
+                            Done s ->
+                                s
+
+                            Going _ ->
+                                "unfinished"
+                   )

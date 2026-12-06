@@ -21,7 +21,8 @@ module Lesson exposing
 
 A course is a list of lessons in order. Each lesson brings in some new
 **symbols**, the things a learner adds to what they can type: characters of
-the layout for English and Thai, jamo for Korean, kana for Japanese. A lesson
+the layout for English and Thai, jamo for Korean, kana for Japanese,
+characters for Chinese. A lesson
 can use every symbol brought in so far.
 
 Each lesson has a **focus**, what its practice leans on: the new symbols, or
@@ -45,6 +46,7 @@ import Kana
 import Keyboard.Key as Key
 import Keyboard.Layout exposing (Layout)
 import Math
+import Pinyin
 import Reason
 import Set exposing (Set)
 import Typing
@@ -56,6 +58,7 @@ type Writing
     | Korean
     | Thai
     | Japanese
+    | Chinese
 
 
 {-| A course: its lessons in order, and the vocabulary its words come from,
@@ -189,11 +192,12 @@ unlocked course index =
 
 
 {-| The symbols a word is made of: its characters, but a Hangul syllable as
-the jamo typed for it, so 왔 is ㅇ, ㅗ, ㅏ and ㅆ.
+the jamo typed for it, so 왔 is ㅇ, ㅗ, ㅏ and ㅆ, and a Chinese word with its
+pinyin (`学校|xue2 xiao4`) its characters alone.
 -}
 symbolsOf : String -> Array String
 symbolsOf word =
-    String.toArray word
+    String.toArray (Pinyin.characters word)
         |> Array.mapAndFlatten
             (\c ->
                 when Hangul.typingStages c is
@@ -334,6 +338,8 @@ drills nothing: its practice is words.
     (かき, かあ), a small kana
     after the kana it goes with (きゃ), っ between two of the same kana
     (かっか), ー and ん after a kana.
+  - Chinese: none. A character's reading depends on its word, so a lesson
+    practises the words its new characters are in.
 
 -}
 drills : Layout -> (course : Course) -> (index : Int where 0 <= index && index < Array.length course.lessons) -> Array Item
@@ -371,6 +377,10 @@ drills layout course index =
 
                 Japanese ->
                     kanaDrills new old
+
+                -- a character alone is a syllable with no word to say how it reads
+                Chinese ->
+                    []
     in
     rank layout lesson texts
 

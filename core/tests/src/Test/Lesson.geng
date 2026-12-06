@@ -38,13 +38,24 @@ suite =
                                 |> Array.map (\w -> course.id ++ ": " ++ w)
                         )
                 )
-        , check "every course: every new symbol is typeable on its layout" <| \_ ->
+        , check "every course: every new symbol is typeable on its layout (a Chinese character, in a word)" <| \_ ->
             Expect.equal []
                 (Courses.all
                     |> Array.mapAndFlatten
                         (\course ->
+                            let
+                                typeable symbol =
+                                    when course.writing is
+                                        Lesson.Chinese ->
+                                            Array.any
+                                                (\word -> Array.member symbol (Lesson.symbolsOf word) && not (isErr (Typing.target (layoutOf course) word)))
+                                                course.vocabulary
+
+                                        _ ->
+                                            not (isErr (Typing.target (layoutOf course) symbol))
+                            in
                             Array.mapAndFlatten (\l -> String.toArray l.new |> Array.keepIf (\c -> c /= ' ') |> Array.map String.fromChar) course.lessons
-                                |> Array.keepIf (\s -> isErr (Typing.target (layoutOf course) s))
+                                |> Array.keepIf (\s -> not (typeable s))
                                 |> Array.map (\s -> course.id ++ ": " ++ s)
                         )
                 )

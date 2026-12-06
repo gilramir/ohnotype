@@ -1,0 +1,234 @@
+module Pinyin exposing
+    ( Reading
+    , characters
+    , hint
+    , isHan
+    , marked
+    , reading
+    , spellings
+    , toneless
+    )
+
+{-| Chinese words and their pinyin, for typing Chinese as a pinyin input
+method does: the player sees the characters and types their pinyin.
+
+A word carries its pinyin with it, as a character can be read more than one
+way (好 is hǎo in 你好 and hào in 爱好): `学校|xue2 xiao4`, its characters,
+a bar, and a syllable for each character. A syllable is written in letters
+with its tone as a number after it, `v` for ü (`nv3` for 女, as a pinyin
+input method types it) and no number for the neutral tone (`ma` in 妈妈); a
+character read more than one way in the same word has its readings joined by
+`/` (`shei2/shui2` for 谁). The 儿 that makes a syllable end in r (哪儿,
+nǎr) is the syllable `r`. A course typed without tones has the numbers
+left out of its typing, but not of its hint, by a double bar
+(`toneless`: `学校||xue2 xiao4`).
+
+@docs Reading, reading, characters, toneless, isHan
+@docs spellings, marked, hint
+
+-}
+
+import Reason
+
+
+{-| A word's characters, the readings of each (at least one), and whether
+its tones are typed.
+-}
+type alias Reading =
+    { characters : Array String
+    , syllables : Array (Array String)
+    , toned : Bool
+    }
+
+
+{-| Whether a character is a Chinese character (CJK Unified Ideographs and
+their first extension).
+-}
+isHan : Char -> Bool
+isHan c =
+    let
+        code =
+            Char.toCode c
+    in
+    (code >= 0x4E00 && code <= 0x9FFF) || (code >= 0x3400 && code <= 0x4DBF)
+
+
+{-| A word with its pinyin, read: `Nothing` for text that is not one (no
+bar, no Chinese characters, or not a syllable for each character).
+-}
+reading : String -> Maybe Reading
+reading entry =
+    let
+        parts =
+            when String.split "|" entry is
+                [ written, pinyin ] ->
+                    Just { written = written, pinyin = pinyin, toned = True }
+
+                [ written, "", pinyin ] ->
+                    Just { written = written, pinyin = pinyin, toned = False }
+
+                _ ->
+                    Nothing
+    in
+    when parts is
+        Just { written, pinyin, toned } ->
+            let
+                chars =
+                    String.toArray written |> Array.map String.fromChar
+
+                syllables =
+                    String.split " " pinyin
+                        |> Array.keepIf (\s -> s /= "")
+                        |> Array.map (String.split "/")
+            in
+            if
+                Array.length chars > 0
+                    && String.all isHan written
+                    && Array.length chars == Array.length syllables
+            then
+                Just { characters = chars, syllables = syllables, toned = toned }
+
+            else
+                Nothing
+
+        -- not a word with its pinyin: English, Korean, a drill
+        Nothing ->
+            meant Reason.NotOfKind Nothing
+
+
+{-| The characters of a word with its pinyin, and of any other text, its
+characters as they are.
+-}
+characters : String -> String
+characters entry =
+    when reading entry is
+        Just r ->
+            String.join "" r.characters
+
+        Nothing ->
+            meant Reason.NotOfKind entry
+
+
+{-| A word typed without its tones: `学校||xue2 xiao4`, typed xuexiao. -}
+toneless : String -> String
+toneless entry =
+    String.replace "|" "||" entry
+
+
+{-| The ways to type a syllable, the usual one first. Without tones, its
+letters. With them, as written, and a neutral tone also with a 5 after it
+(`ma` or `ma5`), as some learners type it; the r of 儿 has no tone.
+-}
+spellings : Bool -> String -> Array String
+spellings toned syllable =
+    if not toned then
+        [ String.keepIf (\c -> not (Char.isDigit c)) syllable ]
+
+    else if String.any Char.isDigit syllable || syllable == "r" then
+        [ syllable ]
+
+    else
+        [ syllable, syllable ++ "5" ]
+
+
+{-| A syllable as pinyin is printed, with its tone mark: `xue2` is xué,
+`nv3` is nǚ, `ma` is ma. The mark goes on a, or else e, or else the o of ou,
+or else the last vowel.
+-}
+marked : String -> String
+marked syllable =
+    let
+        letters =
+            String.keepIf (\c -> not (Char.isDigit c)) syllable
+                |> String.replace "v" "ü"
+
+        tone =
+            String.keepIf Char.isDigit syllable
+                |> String.toInt
+                |> Maybe.withDefault (meant Reason.Absent 0)
+
+        place =
+            if String.contains "a" letters then
+                Just 'a'
+
+            else if String.contains "e" letters then
+                Just 'e'
+
+            else if String.contains "ou" letters then
+                Just 'o'
+
+            else
+                String.toArray letters
+                    |> Array.keepIf (\c -> String.contains (String.fromChar c) "iouü")
+                    |> Array.last
+    in
+    when place is
+        Just vowel ->
+            if tone >= 1 && tone <= 4 then
+                markFirst vowel (withMark vowel tone) letters
+
+            else
+                letters
+
+        Nothing ->
+            meant Reason.Absent letters
+
+
+{-| The vowel with tone mark 1 to 4. -}
+withMark : Char -> Int -> String
+withMark vowel tone =
+    let
+        marks =
+            when vowel is
+                'a' ->
+                    "āáǎà"
+
+                'e' ->
+                    "ēéěè"
+
+                'i' ->
+                    "īíǐì"
+
+                'o' ->
+                    "ōóǒò"
+
+                'u' ->
+                    "ūúǔù"
+
+                'ü' ->
+                    "ǖǘǚǜ"
+
+                _ ->
+                    String.fromChar vowel |> String.repeat 4
+    in
+    String.slice (tone - 1) tone marks
+
+
+{-| The text with the first of a character replaced. In `xiu`, the mark goes
+on the last vowel, u, which is also the first u.
+-}
+markFirst : Char -> String -> String -> String
+markFirst vowel replacement text =
+    when String.split (String.fromChar vowel) text is
+        [ only ] ->
+            only
+
+        parts ->
+            let
+                before =
+                    Array.first parts |> Maybe.withDefault (meant Reason.Absent "")
+
+                after =
+                    Array.dropFirst 1 parts |> String.join (String.fromChar vowel)
+            in
+            before ++ replacement ++ after
+
+
+{-| A word's pinyin as it is printed, its syllables run together with their
+marks, the first reading of each: `xuéxiào`, `nǎr`.
+-}
+hint : Reading -> String
+hint r =
+    r.syllables
+        |> Array.map (\readings -> Array.first readings |> Maybe.map marked |> Maybe.withDefault (meant Reason.Absent ""))
+        |> String.join ""

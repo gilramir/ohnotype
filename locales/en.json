@@ -70,7 +70,8 @@
     "roundsPlayed": "Rounds played: {{n}}",
     "nothingYet": "Nothing played yet",
     "typingLanguage": "Typing language",
-    "seeKeyboard": "See &keyboard"
+    "seeKeyboard": "See &keyboard",
+    "pace": "Speed"
   },
   "courses": {
     "en-us": "US QWERTY",
@@ -78,7 +79,9 @@
     "th-kedmanee": "Kedmanee (เกษมณี)",
     "ja-hiragana": "Hiragana",
     "ja-katakana": "Katakana",
-    "ja-mixed": "Hiragana and katakana"
+    "ja-mixed": "Hiragana and katakana",
+    "zh-pinyin": "Pinyin",
+    "zh-tones": "Pinyin with tones"
   },
   "lessons": {
     "new": "New: {{symbols}}",
@@ -88,7 +91,17 @@
     "review-number": "Review: the number row",
     "review-numbers": "Review: the number row",
     "review-left": "Review: the left hand",
-    "review-right": "Review: the right hand"
+    "review-right": "Review: the right hand",
+    "zh-numbers": "Numbers and counting",
+    "zh-people": "People",
+    "zh-greetings": "Greetings and little words",
+    "zh-time": "Time",
+    "zh-review-half": "Review: the first four",
+    "zh-food": "Food and shopping",
+    "zh-places": "Places",
+    "zh-doing": "Doing things",
+    "zh-things": "Things and weather",
+    "zh-review-all": "Review: all of HSK 1"
   },
   "notes": {
     "ko": {
@@ -98,13 +111,18 @@
       "romaji": "Type Japanese in romaji, on your own keyboard, as you would with a Japanese input method: ka for か, ki for き, and so on. The common spellings all work: shi or si for し, chi or ti for ち, tsu or tu for つ, fu or hu for ふ. If your computer's keyboard is set to one that does not type Latin letters, switch it to one that does.",
       "nn": "ん takes some care. Before most consonants a single n is enough: kanji for かんじ, onna for おんな. At the end of a word, type nn: nihonn for にほん, honn for ほん. Before a vowel, type n' (ten'in for てんいん), because nn followed by a vowel reads as ん and a kana of the な row; if ' is a dead key on your keyboard, type xn instead. Before y, type nn or n'.",
       "smallTsu": "A small っ doubles the consonant after it: kitte for きって, matcha or maccha for まっちゃ. On its own it is xtu or ltu."
+    },
+    "zh": {
+      "pinyin": "Type each word's pinyin on your own keyboard, as you would with a Chinese input method: xuexiao for 学校. Type ü as v: nv for 女. A new word shows its pinyin under it until the review lessons, which leave you to read it. If your computer's keyboard is set to one that does not type Latin letters, switch it to one that does.",
+      "tones": "Type the tone as a number after each syllable: xue2xiao4 for 学校. A neutral tone has no number (ma1ma for 妈妈), or 5 if you like. The tones are the dictionary's, before they change in speech: yi1 for 一, bu4 for 不."
     }
   },
   "languages": {
     "en": "English",
     "ko": "Korean (한국어)",
     "th": "Thai (ไทย)",
-    "ja": "Japanese (日本語)"
+    "ja": "Japanese (日本語)",
+    "zh": "Chinese (中文)"
   },
   "units": {
     "home": "The home row",
@@ -116,7 +134,8 @@
     "shift": "Letters with Shift",
     "kana": "The kana",
     "voiced": "゛ and ゜",
-    "small": "Small kana"
+    "small": "Small kana",
+    "hsk1": "HSK 1"
   },
   "speeds": {
     "verySlow": "very slow",
