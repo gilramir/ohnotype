@@ -984,8 +984,9 @@ viewMenu model =
     in
     Html.div [ Attr.class "menu" ]
         [ Html.header []
-            [ Html.h1 [] [ Html.text (t model "ui.title") ]
-            , Html.div [ Attr.class "settings" ] (viewSettings keyedLabel model course)
+            [ Html.div [ Attr.class "settings" ] (viewSettings keyedLabel model course)
+            , Html.h1 []
+                [ Html.img [ Attr.src "img/logo.jpg", Attr.alt (t model "ui.title"), Attr.class "logo" ] [] ]
             ]
         , Html.p [ Attr.class "tagline" ] [ Html.text (t model "ui.tagline") ]
         , Html.h2 [] [ Html.text (t model "ui.course") ]

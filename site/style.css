@@ -103,10 +103,30 @@ button:focus-visible {
   padding: 1.5rem 1rem 3rem;
 }
 
+/* The menu's header: the settings at the top right, then the logo, centred.
+   The logo's own dark sky fades into the page's at its edges. */
 .menu header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.menu header .settings {
+  align-self: flex-end;
+}
+
+.menu h1 {
+  display: flex;
+  justify-content: center;
+}
+
+.menu .logo {
+  display: block;
+  width: min(100%, 40rem);
+  height: auto;
+  margin: -2rem 0 -3rem;
+  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+  mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
 }
 
 .settings {
@@ -629,4 +649,8 @@ button:focus-visible {
 
 .menu .tools {
   margin-top: 0.8rem;
+}
+
+.menu .tagline {
+  text-align: center;
 }
