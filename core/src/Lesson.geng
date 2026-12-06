@@ -3,6 +3,7 @@ module Lesson exposing
     , Focus(..)
     , Item
     , Lesson
+    , Reading(..)
     , Writing(..)
     , drills
     , introduce
@@ -28,7 +29,7 @@ not words: `fff`, `fj`, 마, กิ, かき. **Words** come from the course's
 vocabulary, a hand-picked list of basic words, kept to those the lesson's
 symbols can type and ranked by how much they use the focus.
 
-@docs Course, Writing, Lesson, Focus
+@docs Course, Writing, Reading, Lesson, Focus
 @docs introduce, review, wordList
 @docs unlocked, symbolsOf
 @docs Item, words, drills
@@ -61,11 +62,24 @@ layout with Latin letters the player has.
 type alias Course =
     { id : String
     , writing : Writing
+    , reads : Reading
     , layout : Maybe Layout
     , vocabulary : Array String
     , lessons : Array Lesson
     , notes : Array String
     }
+
+
+{-| How a course reads the keyboard. A course that teaches a keyboard reads
+each key's **place** (`Keyboard.Layout.fromKeyDown`): the place is the lesson,
+and the player's own keyboard settings do not matter. A course that teaches an
+input method over the player's own keyboard, as romaji does, reads the
+**character** each key makes (`Keyboard.Layout.fromCharacter`), as an input
+method does, whatever the keyboard's layout.
+-}
+type Reading
+    = Places
+    | Characters
 
 
 {-| What a lesson's practice leans on. -}

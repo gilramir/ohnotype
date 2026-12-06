@@ -132,9 +132,22 @@ suite =
                 )
         , check "Korean: symbols of 왔 are its jamo" <| \_ ->
             Expect.equal [ "ㅇ", "ㅗ", "ㅏ", "ㅆ" ] (Lesson.symbolsOf "왔")
-        , check "Thai: the first lesson drills ก่า" <| \_ ->
-            Expect.equal True
-                (Lesson.drills (layoutOf Courses.thai) Courses.thai 0 |> Array.any (\item -> item.text == "ก่า"))
+        , check "Thai: the first three lessons have no tone marks, in drills or words" <| \_ ->
+            Expect.equal []
+                ([ 0, 1, 2 ]
+                    |> Array.mapAndFlatten
+                        (\i ->
+                            Lesson.drills (layoutOf Courses.thai) Courses.thai i
+                                ++ Lesson.words (layoutOf Courses.thai) Courses.thai i
+                        )
+                    |> Array.map .text
+                    |> Array.keepIf (String.any (\c -> String.contains (String.fromChar c) "่้๊๋"))
+                )
+        , check "Thai: the tone lesson drills ก่า and has ห้า" <| \_ ->
+            Expect.equal [ True, True ]
+                [ Lesson.drills (layoutOf Courses.thai) Courses.thai 3 |> Array.any (\item -> item.text == "ก่า")
+                , Lesson.words (layoutOf Courses.thai) Courses.thai 3 |> Array.any (\item -> item.text == "ห้า")
+                ]
         , check "Japanese: small kana drill after the kana they go with" <| \_ ->
             Expect.equal [ True, False ]
                 (let

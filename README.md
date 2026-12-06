@@ -19,6 +19,7 @@ successor to Gren and Elm.
 | `game/` | the browser program: menu, play screen, results |
 | `site/` | the static files around it: page, styles, SVG sprites |
 | `locales/` | the game's text, one i18next JSON file per language, for gren-i18next |
+| `docs/` | notes, among them what the game would like from Geng (`geng-wishlist.md`) |
 | `tools/` | `embed-locales.py` builds the translations into the game; `browser-play.js` plays it in real browsers |
 
 ## Building
@@ -134,6 +135,17 @@ draws it in HTML, with the ship and enemies as SVG images. It reads keydowns
 through `web/`'s `Keys`, not `Browser.Events`, so that it can call
 `preventDefault` (Space, `/` and Backspace keep their browser meanings
 otherwise), read AltGr, and drop a held key's repeats.
+
+A course reads the keyboard in one of two ways (`Lesson.Reading`). One that
+teaches a keyboard (English on US QWERTY, 두벌식, Kedmanee) reads each key's
+place, so the player's own keyboard settings don't matter. One that teaches an
+input method (romaji) reads the character the player's own keyboard makes, as
+a Japanese IME does: a German player types `z` with the key labelled Z.
+
+Thai is drawn with looped letters (Sarabun) by default, as learners read them
+most easily; the player can switch to loopless ones (Noto Sans Thai). Both
+fonts are served from `site/fonts` under the SIL Open Font License. Settings
+(sound, Thai letters) are kept in `localStorage` through `web/`'s `Storage`.
 
 The translations are built into `game.js` (`tools/embed-locales.py`), as the
 browser package has no HTTP yet.

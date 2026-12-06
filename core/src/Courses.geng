@@ -13,7 +13,8 @@ module Courses exposing
 Keyboard courses bring keys in a few at a time, the home row first, as touch
 typing is taught, with a review of each row once it is done. The Japanese
 courses go by the rows of the kana table instead (あ, か, さ…), as romaji
-keys have little to do with which kana a learner knows; one course is
+keys have little to do with which kana a learner knows, and read the
+characters the player's own keyboard makes, as a Japanese input method does; one course is
 hiragana, one katakana, and one brings in both forms of each row together.
 
 @docs all, english, korean, thai
@@ -25,7 +26,7 @@ import Keyboard.Key as Key
 import Keyboard.Layout.KoDubeolsik as KoDubeolsik
 import Keyboard.Layout.ThKedmanee as ThKedmanee
 import Keyboard.Layout.UsQwerty as UsQwerty
-import Lesson exposing (Course, Focus(..), Lesson, Writing(..), introduce, review)
+import Lesson exposing (Course, Focus(..), Lesson, Reading(..), Writing(..), introduce, review)
 import Vocabulary.En
 import Vocabulary.Ja
 import Vocabulary.Ko
@@ -50,6 +51,7 @@ english : Course
 english =
     { id = "en-us"
     , writing = Latin
+    , reads = Places
     , layout = Just UsQwerty.layout
     , vocabulary = Vocabulary.En.words
     , notes = []
@@ -87,6 +89,7 @@ korean : Course
 korean =
     { id = "ko-dubeolsik"
     , writing = Korean
+    , reads = Places
     , layout = Just KoDubeolsik.layout
     , vocabulary = Vocabulary.Ko.words
     , notes = [ "notes.ko.syllables" ]
@@ -112,18 +115,23 @@ korean =
     }
 
 
-{-| Thai on Kedmanee. -}
+{-| Thai on Kedmanee. The first lessons have no tone marks; mai ek and mai
+tho, on the home row, come once its letters are known, and mai tri and mai
+chattawa with the other Shift marks.
+-}
 thai : Course
 thai =
     { id = "th-kedmanee"
     , writing = Thai
+    , reads = Places
     , layout = Just ThKedmanee.layout
     , vocabulary = Vocabulary.Th.words
     , notes = []
     , lessons =
-        [ introduce "home-1" "ก ด า ่"
-        , introduce "home-2" "ห ส เ ้"
+        [ introduce "home-1" "ก ด า"
+        , introduce "home-2" "ห ส เ"
         , introduce "home-3" "ฟ ว ง"
+        , introduce "home-tones" "่ ้"
         , review "review-home" (OnRow Key.HomeRow)
         , introduce "top-1" "ี ร น ั"
         , introduce "top-2" "ไ ำ พ ะ"
@@ -169,6 +177,7 @@ kanaCourse : String -> ({ id : String, hiragana : String, katakana : String, not
 kanaCourse courseId pick vocabulary =
     { id = courseId
     , writing = Japanese
+    , reads = Characters
     , layout = Nothing
     , vocabulary = vocabulary
     , notes = [ "notes.ja.romaji" ]

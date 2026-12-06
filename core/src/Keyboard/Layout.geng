@@ -7,7 +7,9 @@ module Keyboard.Layout exposing
     , Level(..)
     , Output(..)
     , Script(..)
+    , Typed(..)
     , define
+    , fromCharacter
     , fromKeyDown
     , id
     , keystrokes
@@ -28,6 +30,7 @@ also gives `€` with AltGr. An entry may leave a level empty with `∅`, and
 `dead:^` makes the key at that level a dead key whose accent is `^`.
 
 @docs Layout, Script, Level, Keystroke, Output, KeyDown, fromKeyDown
+@docs Typed, fromCharacter
 @docs Definition, DeadKey, define
 @docs id, name, script
 @docs output, sequenceFor, same, keystrokes
@@ -333,11 +336,12 @@ keystrokes (Layout l) =
     Dict.keys l.outputs
 
 
-{-| What the game reads from a `keydown` event: `code`, `shiftKey`,
+{-| What the game reads from a `keydown` event: `code`, `key`, `shiftKey`,
 `getModifierState("AltGraph")`, and `ctrlKey`, `altKey` and `metaKey`.
 -}
 type alias KeyDown =
     { code : String
+    , key : String
     , shift : Bool
     , altGraph : Bool
     , ctrl : Bool
@@ -382,3 +386,46 @@ fromKeyDown event =
                             Base
                     }
                 )
+
+
+{-| What a keydown typed, read by its character. -}
+type Typed
+    = Typed Keystroke
+    | Untypeable
+    | NotTyping
+
+
+{-| The keystroke a `keydown` types, read by the character the player's own
+keyboard makes (`key`) rather than by the key's place (`code`), and given as
+the keystroke that types that character on this layout.
+
+That is how an input method reads the keyboard, and what a course of romaji
+needs: a German player types `z` with the key labelled Z, whatever its place,
+and the course sees the `z` of the layout it is written against (US QWERTY).
+A course that teaches a keyboard reads places instead, with `fromKeyDown`.
+
+Letters count in either case, as romaji input methods take them: `K` is `k`.
+
+  - `Typed`: a character the layout types with one keystroke.
+  - `Untypeable`: a character it does not (an `ö`): a keystroke all the same,
+    and a miss.
+  - `NotTyping`: a modifier on its own, a shortcut, a dead key waiting for
+    its letter, or any other key that makes no character. Ignore it.
+
+-}
+fromCharacter : Layout -> KeyDown -> Typed
+fromCharacter layout event =
+    if not event.altGraph && (event.ctrl || event.meta || event.alt) then
+        NotTyping
+
+    else if String.count event.key /= 1 then
+        -- "Shift", "Dead", "Enter", "Process" and the like
+        NotTyping
+
+    else
+        when sequenceFor layout (String.toLower event.key) is
+            Just [ stroke ] ->
+                Typed stroke
+
+            _ ->
+                Untypeable

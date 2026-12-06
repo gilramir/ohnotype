@@ -206,7 +206,7 @@ viewAfter layout word keys =
 
 noMods : Layout.KeyDown
 noMods =
-    { code = "", shift = False, altGraph = False, ctrl = False, alt = False, meta = False }
+    { code = "", key = "", shift = False, altGraph = False, ctrl = False, alt = False, meta = False }
 
 
 press : String -> Layout.KeyDown

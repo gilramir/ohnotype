@@ -16,7 +16,7 @@ function onKeyDown(tagger, source, succeed, fail) {
     if (e.repeat) {
       return;
     }
-    source.emit(tagger(e.code, e.shiftKey, altGraph, e.ctrlKey, e.altKey, e.metaKey));
+    source.emit(tagger(e.code, e.key, e.shiftKey, altGraph, e.ctrlKey, e.altKey, e.metaKey));
   }
   document.addEventListener("keydown", handle);
   succeed({

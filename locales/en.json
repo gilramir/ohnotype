@@ -21,7 +21,9 @@
     "again": "Play again",
     "next": "Next lesson",
     "menu": "Menu",
-    "resultsHelp": "Enter to go on, Escape for the menu."
+    "resultsHelp": "Enter to go on, Escape for the menu.",
+    "thaiLooped": "Thai letters: with loops",
+    "thaiLoopless": "Thai letters: without loops"
   },
   "courses": {
     "en-us": "English (US keyboard)",
@@ -46,8 +48,8 @@
       "syllables": "Type each syllable one letter at a time, as on a Korean keyboard. The syllable builds as you type, the way a Korean input method shows it: after ㄱ ㅏ ㄴ you see 간, and when the next vowel comes the ㄴ moves on to start the next syllable."
     },
     "ja": {
-      "romaji": "Type Japanese in romaji: ka for か, ki for き, and so on. The common spellings all work: shi or si for し, chi or ti for ち, tsu or tu for つ, fu or hu for ふ.",
-      "nn": "ん takes some care. Before most consonants a single n is enough: kanji for かんじ, onna for おんな. At the end of a word, type nn: nihonn for にほん, honn for ほん. Before a vowel, type n' (ten'in for てんいん), because nn followed by a vowel reads as ん and a kana of the な row. Before y, type nn or n'.",
+      "romaji": "Type Japanese in romaji, on your own keyboard, as you would with a Japanese input method: ka for か, ki for き, and so on. The common spellings all work: shi or si for し, chi or ti for ち, tsu or tu for つ, fu or hu for ふ. If your computer's keyboard is set to one that does not type Latin letters, switch it to one that does.",
+      "nn": "ん takes some care. Before most consonants a single n is enough: kanji for かんじ, onna for おんな. At the end of a word, type nn: nihonn for にほん, honn for ほん. Before a vowel, type n' (ten'in for てんいん), because nn followed by a vowel reads as ん and a kana of the な row; if ' is a dead key on your keyboard, type xn instead. Before y, type nn or n'.",
       "smallTsu": "A small っ doubles the consonant after it: kitte for きって, matcha or maccha for まっちゃ. On its own it is xtu or ltu."
     }
   }

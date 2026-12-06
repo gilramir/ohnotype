@@ -32,7 +32,7 @@ $(SITE)/index.html: $(shell find site -type f)
 	cp -r site/. $(SITE)/
 
 # Play rounds in real browsers with geng-lang's Playwright: English, Korean
-# with Shift inside syllables, Japanese. Screenshots go to build/screens.
+# with Shift inside syllables, Japanese, and Japanese from a German keyboard. Screenshots go to build/screens.
 PLAYWRIGHT ?= $(GENG_LANG)/harness/browser-runner/node_modules/playwright
 
 browser-test: site
@@ -40,6 +40,8 @@ browser-test: site
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/en 0 5
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ko 1 13 slow
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ja 3 0 slow
+	mkdir -p $(BUILD)/screens/ja-de
+	KEYBOARD=de PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ja-de 3 10 slow
 
 # Serve the site to the LAN, on every address, IPv4 and IPv6 alike.
 PORT ?= 8000

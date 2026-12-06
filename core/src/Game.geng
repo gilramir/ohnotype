@@ -17,6 +17,7 @@ module Game exposing
     , shieldPoint
     , start
     , status
+    , stray
     , strokesPerMinute
     , tick
     )
@@ -38,7 +39,7 @@ keystroke always says which one is meant. Each enemy flies slowly enough for
 its word to be typed at the round's pace, which goes up with every word shot.
 
 @docs Config, Game, Candidate, Enemy, Effect, Shown, Stats, Cue, Status, Step
-@docs start, tick, press, release
+@docs start, tick, press, stray, release
 @docs status, position, cornerPoint, shieldPoint, accuracy, strokesPerMinute
 
 -}
@@ -521,6 +522,18 @@ miss wanted game =
                             stats.missed
             }
     }
+
+
+{-| A keystroke that types nothing the layout knows, such as an `ö` in a
+romaji course: a miss, when there is anything on the screen to miss.
+-}
+stray : Game -> Step
+stray game =
+    if status game /= Playing || Array.isEmpty game.enemies then
+        { game = game, cues = [] }
+
+    else
+        { game = miss Nothing game, cues = [ KeyWrong ] }
 
 
 {-| Let go of the enemy picked, its word back to the start, so the next

@@ -24,6 +24,7 @@ import Locales
 import Math
 import Random
 import Sound
+import Storage
 import Task
 import Typing
 
@@ -46,8 +47,18 @@ type alias Model =
     , screen : Screen
     , course : Int
     , sound : Bool
+    , thaiFont : ThaiFont
     , lastFrame : Maybe Float
     }
+
+
+{-| How Thai is drawn. Looped letters (with the small loops at their heads,
+as in Sarabun) are what learners read most easily, and the default; loopless
+ones (Noto Sans Thai) are what much of the modern web uses.
+-}
+type ThaiFont
+    = Looped
+    | Loopless
 
 
 type Screen
@@ -75,6 +86,8 @@ type Msg
     | Started { course : Int, lesson : Int, seed : Random.Seed }
     | ToMenu
     | ToggleSound
+    | ToggleThaiFont
+    | SettingsLoaded String
     | Played
 
 
@@ -91,6 +104,7 @@ init =
         , screen = Menu
         , course = 0
         , sound = True
+        , thaiFont = Looped
         , lastFrame = Nothing
         }
     , command =
@@ -98,7 +112,70 @@ init =
             [ Command.listen (Keys.onKeyDown KeyPressed) Listening
             , Command.listen (Keys.onBlur Blurred) Listening
             , Command.listen (Browser.Events.onAnimationFrame Frame) Listening
+            , Command.perform (Storage.get settingsKey |> Task.map SettingsLoaded)
             ]
+    }
+
+
+-- SETTINGS
+
+
+settingsKey : String
+settingsKey =
+    "ohnotype.settings"
+
+
+{-| The settings as stored: `sound=on;thai=looped`. -}
+encodeSettings : Model -> String
+encodeSettings model =
+    "sound="
+        ++ (if model.sound then
+                "on"
+
+            else
+                "off"
+           )
+        ++ ";thai="
+        ++ (when model.thaiFont is
+                Looped ->
+                    "looped"
+
+                Loopless ->
+                    "loopless"
+           )
+
+
+{-| Stored settings over the model's; what is missing or unknown is left as
+it was.
+-}
+decodeSettings : String -> Model -> Model
+decodeSettings stored model =
+    String.split ";" stored
+        |> Array.foldl
+            (\pair m ->
+                when String.split "=" pair is
+                    [ "sound", "on" ] ->
+                        { m | sound = True }
+
+                    [ "sound", "off" ] ->
+                        { m | sound = False }
+
+                    [ "thai", "looped" ] ->
+                        { m | thaiFont = Looped }
+
+                    [ "thai", "loopless" ] ->
+                        { m | thaiFont = Loopless }
+
+                    _ ->
+                        m
+            )
+            model
+
+
+saveSettings : Model -> { model : Model, command : Command Msg }
+saveSettings model =
+    { model = model
+    , command = Command.perform (Storage.set settingsKey (encodeSettings model) |> Task.map (\_ -> Played))
     }
 
 
@@ -204,7 +281,22 @@ update msg model =
             { model = { model | screen = Menu }, command = Command.none }
 
         ToggleSound ->
-            { model = { model | sound = not model.sound }, command = Command.none }
+            saveSettings { model | sound = not model.sound }
+
+        ToggleThaiFont ->
+            saveSettings
+                { model
+                    | thaiFont =
+                        when model.thaiFont is
+                            Looped ->
+                                Loopless
+
+                            Loopless ->
+                                Looped
+                }
+
+        SettingsLoaded stored ->
+            { model = decodeSettings stored model, command = Command.none }
 
         Played ->
             { model = model, command = Command.none }
@@ -225,13 +317,30 @@ pressed event model =
                 { model = { model | screen = InPlay { round | game = Game.release round.game } }, command = Command.none }
 
             else
-                when Layout.fromKeyDown event is
-                    Just stroke ->
-                        afterStep model round (Game.press stroke round.game)
+                let
+                    course =
+                        courseAt round.course
+                in
+                when course.reads is
+                    Lesson.Places ->
+                        when Layout.fromKeyDown event is
+                            Just stroke ->
+                                afterStep model round (Game.press stroke round.game)
 
-                    -- a modifier on its own, or a shortcut: not a keystroke, and not a miss
-                    Nothing ->
-                        unchanged
+                            -- a modifier on its own, or a shortcut: not a keystroke, and not a miss
+                            Nothing ->
+                                unchanged
+
+                    Lesson.Characters ->
+                        when Layout.fromCharacter round.game.layout event is
+                            Layout.Typed stroke ->
+                                afterStep model round (Game.press stroke round.game)
+
+                            Layout.Untypeable ->
+                                afterStep model round (Game.stray round.game)
+
+                            Layout.NotTyping ->
+                                unchanged
 
         Paused round ->
             if event.code == "Space" || event.code == "Enter" then
@@ -325,18 +434,52 @@ soundOf cue =
 
 view : Model -> Html Msg
 view model =
-    when model.screen is
-        Menu ->
-            viewMenu model
+    Html.div
+        [ Attr.class
+            (when model.thaiFont is
+                Looped ->
+                    "thai-looped"
 
-        InPlay round ->
-            viewRound model round Nothing
+                Loopless ->
+                    "thai-loopless"
+            )
+        ]
+        [ when model.screen is
+            Menu ->
+                viewMenu model
 
-        Paused round ->
-            viewRound model round (Just (viewPaused model))
+            InPlay round ->
+                viewRound model round Nothing
 
-        Results round ->
-            viewRound model round (Just (viewResults model round))
+            Paused round ->
+                viewRound model round (Just (viewPaused model))
+
+            Results round ->
+                viewRound model round (Just (viewResults model round))
+        ]
+
+
+{-| The button that switches Thai between looped and loopless letters,
+showing a few letters in the font it is on. Only for a Thai course.
+-}
+thaiFontButton : Model -> Course -> Array (Html Msg)
+thaiFontButton model course =
+    if course.writing == Lesson.Thai then
+        [ Html.button [ Attr.class "thai-font", Html.Events.onClick ToggleThaiFont ]
+            [ Html.text
+                (when model.thaiFont is
+                    Looped ->
+                        t model "ui.thaiLooped"
+
+                    Loopless ->
+                        t model "ui.thaiLoopless"
+                )
+            , Html.span [ Attr.lang "th", Attr.class "sample" ] [ Html.text " กขค สวัสดี" ]
+            ]
+        ]
+
+    else
+        []
 
 
 t : Model -> String -> String
@@ -363,7 +506,30 @@ lessonTitle model lesson =
         t model ("lessons." ++ lesson.id)
 
     else
-        tr model "lessons.new" "symbols" lesson.new
+        tr model
+            "lessons.new"
+            "symbols"
+            (String.split " " lesson.new
+                |> Array.map onDottedCircle
+                |> String.join " "
+            )
+
+
+{-| A Thai vowel or tone mark that sits above or below its letter, shown on
+a dotted circle (◌่) as Thai is taught, rather than on nothing.
+-}
+onDottedCircle : String -> String
+onDottedCircle symbol =
+    when String.toArray symbol |> Array.map Char.toCode is
+        [ code ] ->
+            if code == 0x0E31 || (code >= 0x0E34 && code <= 0x0E3A) || (code >= 0x0E47 && code <= 0x0E4E) then
+                "◌" ++ symbol
+
+            else
+                symbol
+
+        _ ->
+            symbol
 
 
 soundButton : Model -> Html Msg
@@ -388,7 +554,7 @@ viewMenu model =
     Html.div [ Attr.class "menu" ]
         [ Html.header []
             [ Html.h1 [] [ Html.text (t model "ui.title") ]
-            , soundButton model
+            , Html.div [ Attr.class "settings" ] (thaiFontButton model course ++ [ soundButton model ])
             ]
         , Html.p [ Attr.class "tagline" ] [ Html.text (t model "ui.tagline") ]
         , Html.h2 [] [ Html.text (t model "ui.course") ]
@@ -404,7 +570,17 @@ viewMenu model =
                 Courses.all
             )
         , Html.div [ Attr.class "notes" ]
-            (Array.map (\key -> Html.p [] [ Html.text (t model key) ]) (course.notes ++ [ "ui.keyboardNote" ]))
+            (Array.map (\key -> Html.p [] [ Html.text (t model key) ])
+                (course.notes
+                    ++ (when course.reads is
+                            Lesson.Places ->
+                                [ "ui.keyboardNote" ]
+
+                            Lesson.Characters ->
+                                []
+                       )
+                )
+            )
         , Html.h2 [] [ Html.text (t model "ui.lessons") ]
         , Html.ol [ Attr.class "lessons", Attr.lang (languageOf course) ]
             (Array.indexedMap
@@ -454,13 +630,15 @@ viewRound model round overlay =
     in
     Html.div [ Attr.class "play" ]
         [ Html.header [ Attr.class "hud" ]
-            [ Html.span [ Attr.class "lesson-title", Attr.lang (languageOf course) ]
+            ([ Html.span [ Attr.class "lesson-title", Attr.lang (languageOf course) ]
                 [ Html.text (Maybe.map (lessonTitle model) lesson |> Maybe.withDefault "") ]
-            , Html.span [] [ Html.text (tr model "ui.toGo" "n" (String.fromInt remaining)) ]
-            , Html.span [] [ Html.text (t model "ui.accuracy" ++ " " ++ percent (Game.accuracy game.stats)) ]
-            , Html.span [] [ Html.text (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
-            , soundButton model
-            ]
+             , Html.span [] [ Html.text (tr model "ui.toGo" "n" (String.fromInt remaining)) ]
+             , Html.span [] [ Html.text (t model "ui.accuracy" ++ " " ++ percent (Game.accuracy game.stats)) ]
+             , Html.span [] [ Html.text (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
+             ]
+                ++ thaiFontButton model course
+                ++ [ soundButton model ]
+            )
         , Html.div [ Attr.class "arena", Attr.lang (languageOf course) ]
             (Array.flatten
                 [ [ Html.img

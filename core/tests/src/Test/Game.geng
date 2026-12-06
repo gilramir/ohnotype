@@ -66,6 +66,11 @@ suite =
             Expect.equal [ key KeyA ] (typeText "cx" game).game.stats.missed
         , check "a keystroke with nothing on the screen is not a miss" <| \_ ->
             Expect.equal 0 (Game.press (key KeyX) (newGame [ "cat" ] 1)).game.stats.misses
+        , check "a stray keystroke is a miss only with something on the screen" <| \_ ->
+            Expect.equal [ 0, 1 ]
+                [ (Game.stray (newGame [ "cat" ] 1)).game.stats.misses
+                , (Game.stray (run 1000 (newGame [ "cat" ] 1))).game.stats.misses
+                ]
         , check "release lets go, and the word starts over" <| \_ ->
             let
                 game =

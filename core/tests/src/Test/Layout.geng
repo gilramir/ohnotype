@@ -36,6 +36,27 @@ suite =
                 , Layout.fromKeyDown { down | code = "KeyC", meta = True }
                 , Layout.fromKeyDown { down | code = "KeyC", alt = True }
                 ]
+        , check "fromCharacter: a German Z, at the place of KeyY, is KeyZ" <| \_ ->
+            Expect.equal (Layout.Typed { key = KeyZ, level = Base })
+                (Layout.fromCharacter UsQwerty.layout { down | code = "KeyY", key = "z" })
+        , check "fromCharacter: a German -, at the place of Slash, is Minus" <| \_ ->
+            Expect.equal (Layout.Typed { key = Minus, level = Base })
+                (Layout.fromCharacter UsQwerty.layout { down | code = "Slash", key = "-" })
+        , check "fromCharacter: letters count in either case" <| \_ ->
+            Expect.equal (Layout.Typed { key = KeyK, level = Base })
+                (Layout.fromCharacter UsQwerty.layout { down | code = "KeyK", key = "K", shift = True })
+        , check "fromCharacter: an apostrophe from Shift+# on a German keyboard" <| \_ ->
+            Expect.equal (Layout.Typed { key = Quote, level = Base })
+                (Layout.fromCharacter UsQwerty.layout { down | code = "Backslash", key = "'", shift = True })
+        , check "fromCharacter: ö is a keystroke the layout cannot type" <| \_ ->
+            Expect.equal Layout.Untypeable (Layout.fromCharacter UsQwerty.layout { down | code = "Semicolon", key = "ö" })
+        , check "fromCharacter: modifiers, dead keys and shortcuts type nothing" <| \_ ->
+            Expect.equal [ Layout.NotTyping, Layout.NotTyping, Layout.NotTyping, Layout.NotTyping ]
+                [ Layout.fromCharacter UsQwerty.layout { down | code = "ShiftLeft", key = "Shift", shift = True }
+                , Layout.fromCharacter UsQwerty.layout { down | code = "Equal", key = "Dead" }
+                , Layout.fromCharacter UsQwerty.layout { down | code = "KeyC", key = "c", ctrl = True }
+                , Layout.fromCharacter UsQwerty.layout { down | code = "Enter", key = "Enter" }
+                ]
         , check "US: 47 keys at two levels, and Space" <| \_ ->
             Expect.equal 95 (Array.length (Layout.keystrokes UsQwerty.layout))
         , check "US: every printable ASCII character is typeable" <| \_ ->
@@ -149,4 +170,4 @@ homeRowText layout =
 
 down : Layout.KeyDown
 down =
-    { code = "", shift = False, altGraph = False, ctrl = False, alt = False, meta = False }
+    { code = "", key = "", shift = False, altGraph = False, ctrl = False, alt = False, meta = False }

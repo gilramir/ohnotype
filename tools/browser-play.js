@@ -32,6 +32,7 @@ const server = http.createServer((req, res) => {
 const us = {};
 "abcdefghijklmnopqrstuvwxyz".split("").forEach((c) => { us[c] = { code: "Key" + c.toUpperCase(), shift: false }; us[c.toUpperCase()] = { code: "Key" + c.toUpperCase(), shift: true }; });
 "1234567890".split("").forEach((c) => (us[c] = { code: "Digit" + c, shift: false }));
+"abcdefghijklmnopqrstuvwxyz".split("").forEach((c) => (us[c].char = c));
 Object.assign(us, { "'": { code: "Quote", shift: false }, "-": { code: "Minus", shift: false }, "?": { code: "Slash", shift: true }, "!": { code: "Digit1", shift: true }, ";": { code: "Semicolon", shift: false }, ",": { code: "Comma", shift: false }, ".": { code: "Period", shift: false }, "/": { code: "Slash", shift: false } });
 
 // 두벌식: jamo -> key
@@ -55,9 +56,22 @@ function keysFor(word) {
   if (keys.some((k) => !k)) throw new Error("no keys for " + word);
   return keys;
 }
-const kana = { "あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko" };
+const kana = {"あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho","ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"di","づ":"du","で":"de","ど":"do","ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","や":"ya","ゆ":"yu","よ":"yo","わ":"wa","を":"wo","ん":"nn"};
+
+// KEYBOARD=de: keydowns as a German QWERTZ keyboard makes them, the place
+// (code) and the character (key) apart: Z is where US has Y, - where US has /.
+const german = process.env.KEYBOARD === "de";
+const germanPlace = { y: "KeyZ", z: "KeyY", "-": "Slash" };
 
 async function pressKey(page, k) {
+  if (german && k.char !== undefined) {
+    const code = germanPlace[k.char] || k.code;
+    await page.evaluate(
+      ([code, key]) => document.dispatchEvent(new KeyboardEvent("keydown", { code, key, bubbles: true })),
+      [code, k.char],
+    );
+    return;
+  }
   if (k.shift) { await page.keyboard.down("Shift"); await page.waitForTimeout(30); }
   await page.keyboard.press(k.code);
   if (k.shift) await page.keyboard.up("Shift");
@@ -71,6 +85,7 @@ async function press(page, ch) {
 
 async function run(browserType, name, port) {
   const browser = await browserType.launch();
+  try {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -110,14 +125,24 @@ async function run(browserType, name, port) {
   const overlay = (await page.locator(".overlay").count()) ? await page.locator(".overlay").innerText() : "(no overlay)";
   console.log(`${name}: typed ${typedWords} words; overlay: ${overlay.replace(/\n+/g, " | ")}`);
   console.log(`${name}: errors: ${JSON.stringify(errors)}`);
-  await browser.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+async function runClosing(browserType, name, port) {
+  try {
+    await run(browserType, name, port);
+  } catch (e) {
+    console.log(`${name}: FAILED ${e}`);
+  }
 }
 
 server.listen(0, "127.0.0.1", async () => {
   const port = server.address().port;
   try {
-    if (only !== "firefox") await run(chromium, "chromium", port);
-    if (only !== "chromium") await run(firefox, "firefox", port);
+    if (only !== "firefox") await runClosing(chromium, "chromium", port);
+    if (only !== "chromium") await runClosing(firefox, "firefox", port);
   } catch (e) {
     console.log("FAILED", e);
   }

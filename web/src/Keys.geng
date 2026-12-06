@@ -15,8 +15,10 @@ listens itself:
   - It drops the keydowns of a key held down (`repeat`), which would
     otherwise come as a stream of misses.
 
-Every other keydown comes through, modifiers among them: turning one into a
-keystroke, or into nothing, is `Keyboard.Layout.fromKeyDown`'s job.
+Every other keydown comes through, modifiers among them, with both its place
+(`code`) and its character (`key`): turning one into a keystroke, or into
+nothing, is `Keyboard.Layout.fromKeyDown`'s job, or `fromCharacter`'s for a
+course read by characters.
 
 @docs onKeyDown, onBlur
 
@@ -33,8 +35,8 @@ import Task exposing (Task)
 onKeyDown : (KeyDown -> msg) -> Source msg -> Task x Listener
 onKeyDown tagger source =
     onKeyDownExtern
-        (\code shift altGraph ctrl alt meta ->
-            tagger { code = code, shift = shift, altGraph = altGraph, ctrl = ctrl, alt = alt, meta = meta }
+        (\code key shift altGraph ctrl alt meta ->
+            tagger { code = code, key = key, shift = shift, altGraph = altGraph, ctrl = ctrl, alt = alt, meta = meta }
         )
         source
         |> Task.map remover
@@ -56,7 +58,7 @@ remover handle =
 
 
 @extern(js, "Keys", "onKeyDown")
-onKeyDownExtern : (String -> Bool -> Bool -> Bool -> Bool -> Bool -> msg) -> Source msg -> Task x Handle
+onKeyDownExtern : (String -> String -> Bool -> Bool -> Bool -> Bool -> Bool -> msg) -> Source msg -> Task x Handle
 
 
 @extern(js, "Keys", "onBlur")
