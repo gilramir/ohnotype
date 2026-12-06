@@ -1,10 +1,10 @@
-module Sound exposing (Sound(..), play)
+module Sound exposing (Sound(..), music, play)
 
 {-| The game's sounds, made on the spot with the Web Audio API, so the site
 has no sound files to load. A sound that cannot play (no Web Audio, or a page
 the player has not touched yet) is silence, never an error.
 
-@docs Sound, play
+@docs Sound, play, music
 
 -}
 
@@ -46,7 +46,19 @@ play sound =
         )
 
 
+{-| Start or stop the music: a loop made on the spot, like the sounds. It
+goes on where it stopped, fading in and out.
+-}
+music : Bool -> Task x {}
+music on =
+    musicExtern on
+
+
 -- EXTERNS
+
+
+@extern(js, "Sound", "music")
+musicExtern : Bool -> Task x {}
 
 
 @extern(js, "Sound", "play")

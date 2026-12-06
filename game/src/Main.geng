@@ -48,8 +48,10 @@ type alias Model =
     , screen : Screen
     , choice : Choice
     , sound : Bool
+    , music : Bool
     , thaiFont : ThaiFont
     , lastFrame : Maybe Float
+    , now : Float
     }
 
 
@@ -66,6 +68,7 @@ type Screen
     = Menu
     | InPlay Round
     | Paused Round
+    | Damaged { round : Round, at : Float }
     | Results Round
 
 
@@ -99,6 +102,7 @@ type Msg
     | ToMenu
     | ToMenuAt Choice
     | ToggleSound
+    | ToggleMusic
     | ToggleThaiFont
     | SettingsLoaded String
     | Played
@@ -117,8 +121,10 @@ init =
         , screen = Menu
         , choice = { course = Courses.english, lesson = 0 }
         , sound = True
+        , music = True
         , thaiFont = Looped
         , lastFrame = Nothing
+        , now = 0
         }
     , command =
         Command.batch
@@ -138,16 +144,13 @@ settingsKey =
     "ohnotype.settings"
 
 
-{-| The settings as stored: `sound=on;thai=looped`. -}
+{-| The settings as stored: `sound=on;music=on;thai=looped`. -}
 encodeSettings : Model -> String
 encodeSettings model =
     "sound="
-        ++ (if model.sound then
-                "on"
-
-            else
-                "off"
-           )
+        ++ onOff model.sound
+        ++ ";music="
+        ++ onOff model.music
         ++ ";thai="
         ++ (when model.thaiFont is
                 Looped ->
@@ -173,6 +176,12 @@ decodeSettings stored model =
                     [ "sound", "off" ] ->
                         { m | sound = False }
 
+                    [ "music", "on" ] ->
+                        { m | music = True }
+
+                    [ "music", "off" ] ->
+                        { m | music = False }
+
                     [ "thai", "looped" ] ->
                         { m | thaiFont = Looped }
 
@@ -183,6 +192,15 @@ decodeSettings stored model =
                         m
             )
             model
+
+
+onOff : Bool -> String
+onOff on =
+    if on then
+        "on"
+
+    else
+        "off"
 
 
 saveSettings : Model -> { model : Model, command : Command Msg }
@@ -208,8 +226,41 @@ layoutOf course =
 -- UPDATE
 
 
+{-| What a message does, and the music started or stopped to match: it
+plays while a round is being played, and stops for a pause, a lost shield,
+the results and the menu.
+-}
 update : Msg -> Model -> { model : Model, command : Command Msg }
 update msg model =
+    let
+        result =
+            react msg model
+    in
+    { result | command = Command.batch [ result.command, musicFor model result.model ] }
+
+
+musicFor : Model -> Model -> Command Msg
+musicFor before after =
+    let
+        playing m =
+            m.music
+                && (when m.screen is
+                        InPlay _ ->
+                            True
+
+                        _ ->
+                            False
+                   )
+    in
+    if playing before == playing after then
+        Command.none
+
+    else
+        Command.perform (Sound.music (playing after) |> Task.map (\_ -> Played))
+
+
+react : Msg -> Model -> { model : Model, command : Command Msg }
+react msg model =
     when msg is
         Frame time ->
             let
@@ -222,7 +273,7 @@ update msg model =
                             meant Reason.Absent 0
 
                 framed =
-                    { model | lastFrame = Just time }
+                    { model | lastFrame = Just time, now = time }
             in
             when model.screen is
                 InPlay round ->
@@ -271,6 +322,9 @@ update msg model =
                 Paused round ->
                     { model = { model | screen = InPlay round, lastFrame = Nothing }, command = Command.none }
 
+                Damaged damaged ->
+                    { model = { model | screen = InPlay damaged.round, lastFrame = Nothing }, command = Command.none }
+
                 _ ->
                     { model = model, command = Command.none }
 
@@ -282,6 +336,9 @@ update msg model =
 
         ToggleSound ->
             saveSettings { model | sound = not model.sound }
+
+        ToggleMusic ->
+            saveSettings { model | music = not model.music }
 
         ToggleThaiFont ->
             saveSettings
@@ -341,6 +398,14 @@ pressed event model =
         Paused _ ->
             act event (pausedActions model) model
 
+        -- keys typed in a hurry as the shield went are not meant for its buttons
+        Damaged damaged ->
+            if model.now - damaged.at < damagedCalm then
+                unchanged
+
+            else
+                act event (damagedActions model damaged.round) model
+
         Results round ->
             act event (resultActions model round) model
 
@@ -373,7 +438,7 @@ act : KeyDown -> Array Action -> Model -> { model : Model, command : Command Msg
 act event actions model =
     when Array.findFirst (isFor event) actions is
         Just found ->
-            update found.value.msg model
+            react found.value.msg model
 
         Nothing ->
             meant Reason.Input { model = model, command = Command.none }
@@ -473,6 +538,22 @@ actionButton action =
     Html.button [ Html.Events.onClick action.msg ] (keyedLabel action.label)
 
 
+{-| How long a lost shield's pause takes no keys, in milliseconds. -}
+damagedCalm : Float
+damagedCalm =
+    750
+
+
+{-| After a shield is lost the round waits, for a breath: go on, or quit to
+the menu with the same lesson chosen.
+-}
+damagedActions : Model -> Round -> Array Action
+damagedActions model round =
+    [ { label = t model "ui.goOn", keys = [ "Escape", "Space", "Enter" ], msg = Resume }
+    , { label = t model "ui.quit", keys = [], msg = ToMenuAt (again round) }
+    ]
+
+
 pausedActions : Model -> Array Action
 pausedActions model =
     [ { label = t model "ui.goOn", keys = [ "Escape", "Space", "Enter" ], msg = Resume }
@@ -563,7 +644,20 @@ lessonColumns =
 
 settingsActions : Model -> Course -> Array Action
 settingsActions model course =
-    thaiFontAction model course ++ [ soundAction model ]
+    thaiFontAction model course ++ [ soundAction model, musicAction model ]
+
+
+musicAction : Model -> Action
+musicAction model =
+    { label =
+        if model.music then
+            t model "ui.musicOn"
+
+        else
+            t model "ui.musicOff"
+    , keys = []
+    , msg = ToggleMusic
+    }
 
 
 soundAction : Model -> Action
@@ -610,7 +704,9 @@ viewSettings label model course =
                 (label action.label ++ [ Html.span [ Attr.lang "th", Attr.class "sample" ] [ Html.text " กขค สวัสดี" ] ])
         )
         (thaiFontAction model course)
-        ++ [ (\action -> Html.button [ Attr.class "sound", Html.Events.onClick action.msg ] (label action.label)) (soundAction model) ]
+        ++ Array.map
+            (\action -> Html.button [ Attr.class "sound", Html.Events.onClick action.msg ] (label action.label))
+            [ soundAction model, musicAction model ]
 
 
 {- A Round or Choice matched out of a `Screen` or a `Msg` does not keep its
@@ -678,11 +774,14 @@ afterStep model round step =
     { model =
         { model
             | screen =
-                if Game.status step.game == Playing then
-                    InPlay next
+                if Game.status step.game /= Playing then
+                    Results next
+
+                else if Array.member ShieldLost step.cues then
+                    Damaged { round = next, at = model.now }
 
                 else
-                    Results next
+                    InPlay next
         }
     , command =
         if model.sound then
@@ -739,6 +838,9 @@ view model =
 
             Paused round ->
                 viewRound model round (Just (viewPaused model))
+
+            Damaged damaged ->
+                viewRound model damaged.round (Just (viewDamaged model damaged))
 
             Results round ->
                 viewRound model round (Just (viewResults model round))
@@ -1181,6 +1283,26 @@ viewEffect game shown =
                     )
                     []
                 )
+
+
+viewDamaged : Model -> { round : Round, at : Float } -> Html Msg
+viewDamaged model damaged =
+    let
+        left =
+            Array.keepIf identity damaged.round.game.shields |> Array.length
+    in
+    Html.div [ Attr.class "overlay damaged" ]
+        [ Html.h2 [] [ Html.text (t model "ui.shieldDown") ]
+        , Html.p [] [ Html.text (tr model "ui.shieldsLeft" "n" (String.fromInt left)) ]
+        , Html.div
+            [ Attr.classList
+                [ { name = "buttons", on = True }
+                , { name = "calming", on = model.now - damaged.at < damagedCalm }
+                ]
+            ]
+            (Array.map actionButton (damagedActions model damaged.round))
+        , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.damagedHelp") ]
+        ]
 
 
 viewPaused : Model -> Html Msg

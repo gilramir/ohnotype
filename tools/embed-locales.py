@@ -13,6 +13,7 @@ screen, listed in SCREENS, must each have one key and no two the same, in
 every language. A translation that breaks that is refused, naming the screen.
 """
 
+import itertools
 import json
 import pathlib
 import sys
@@ -23,16 +24,14 @@ def geng_string(text):
 
 
 # The buttons each screen shows together, by translation key: what
-# game/src/Main.geng puts in pausedActions, resultActions and menuActions.
-# The sound and Thai buttons show one of two labels, so each pair is listed
-# with each other.
+# game/src/Main.geng puts in its actions for each screen. A button that shows
+# one of several labels (sound on or off) is a list of them, and every
+# choice of them is checked.
 SCREENS = {
     "paused": ["ui.goOn", "ui.menu"],
+    "shield down": ["ui.goOn", "ui.quit"],
     "results": ["ui.again", "ui.next", "ui.menu"],
-    "menu, sound on, Thai looped": ["ui.soundOn", "ui.thaiLooped"],
-    "menu, sound on, Thai loopless": ["ui.soundOn", "ui.thaiLoopless"],
-    "menu, sound off, Thai looped": ["ui.soundOff", "ui.thaiLooped"],
-    "menu, sound off, Thai loopless": ["ui.soundOff", "ui.thaiLoopless"],
+    "menu": [["ui.soundOn", "ui.soundOff"], ["ui.musicOn", "ui.musicOff"], ["ui.thaiLooped", "ui.thaiLoopless"]],
 }
 
 
@@ -58,20 +57,28 @@ def access_keys(label):
 
 def check_keys(language, translations):
     problems = []
-    for screen, labels in SCREENS.items():
-        seen = {}
-        for key in labels:
-            label = lookup(translations, key)
-            if not isinstance(label, str):
-                problems.append(f"{language}: {key} is missing")
-                continue
-            marked = access_keys(label)
-            if len(marked) != 1:
-                problems.append(f"{language}: {key} ({label!r}) should mark one key with &, and marks {len(marked)}")
-                continue
-            if marked[0] in seen:
-                problems.append(f"{language}: on the {screen} screen, {key} and {seen[marked[0]]} both use {marked[0]!r}")
-            seen[marked[0]] = key
+    for screen, buttons in SCREENS.items():
+        choices = [b if isinstance(b, list) else [b] for b in buttons]
+        for labels in set(itertools.product(*choices)):
+            problems.extend(check_screen(language, translations, screen, labels))
+    return sorted(set(problems))
+
+
+def check_screen(language, translations, screen, labels):
+    problems = []
+    seen = {}
+    for key in labels:
+        label = lookup(translations, key)
+        if not isinstance(label, str):
+            problems.append(f"{language}: {key} is missing")
+            continue
+        marked = access_keys(label)
+        if len(marked) != 1:
+            problems.append(f"{language}: {key} ({label!r}) should mark one key with &, and marks {len(marked)}")
+            continue
+        if marked[0] in seen:
+            problems.append(f"{language}: on the {screen} screen, {key} and {seen[marked[0]]} both use {marked[0]!r}")
+        seen[marked[0]] = key
     return problems
 
 

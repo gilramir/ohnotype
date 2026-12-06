@@ -25,7 +25,13 @@
     "thaiLooped": "&Thai letters: with loops",
     "thaiLoopless": "&Thai letters: without loops",
     "goOn": "&Go on",
-    "menuHelp": "From the keyboard: the arrows choose a lesson and Enter starts it, a course's number chooses it, and a button's underlined letter presses it."
+    "menuHelp": "From the keyboard: the arrows choose a lesson and Enter starts it, a course's number chooses it, and a button's underlined letter presses it.",
+    "musicOn": "&Music: on",
+    "musicOff": "&Music: off",
+    "quit": "&Quit",
+    "shieldDown": "Shield down!",
+    "shieldsLeft": "Shields left: {{n}}",
+    "damagedHelp": "Take a breath. Press a button's underlined letter; Escape, Space or Enter go on."
   },
   "courses": {
     "en-us": "English (US keyboard)",

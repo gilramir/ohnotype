@@ -183,3 +183,19 @@ its shields and everything's size are in `cqmin`, hundredths of its shorter
 side, so they keep their shape. The browser lays it out again when the window
 changes, with no code involved, and the game runs in time rather than pixels,
 so a bigger window is neither easier nor harder.
+
+## Breathing room, sound and stars
+
+When a shield is lost the round waits, as MasterType's did: "Shield down!",
+with Go on and Quit. For its first ¾ second it takes no keys, so letters typed
+in a hurry as the shield went do not press its buttons.
+
+The sounds and the music are made on the spot with Web Audio (`web/`'s
+`Sound`), so the site has no sound files: the laser is two detuned
+oscillators diving through a sweeping resonant filter, and the music an
+eight-bar loop in A minor that plays while a round is played. Sound and music
+each have a setting, kept with the others.
+
+The stars behind the page are `site/stars.js`, a canvas apart from the game: a
+slow flight through a field of stars, still for a player whose system asks
+for less motion.
