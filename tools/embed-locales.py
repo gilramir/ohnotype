@@ -32,7 +32,9 @@ SCREENS = {
     "shield down": ["ui.goOn", "ui.quit", "ui.keyboard"],
     "results": ["ui.again", "ui.next", "ui.menu", "ui.keyboard"],
     "keyboard": ["ui.close"],
-    "menu": [["ui.soundOn", "ui.soundOff"], ["ui.musicOn", "ui.musicOff"], ["ui.thaiLooped", "ui.thaiLoopless"], ["ui.keysOn", "ui.keysOff"], "ui.keyboard"],
+    "players": ["ui.newPlayer", "ui.rename", "ui.delete", "ui.close"],
+    "delete player": ["ui.delete", "ui.keep"],
+    "menu": ["ui.player", ["ui.soundOn", "ui.soundOff"], ["ui.musicOn", "ui.musicOff"], ["ui.thaiLooped", "ui.thaiLoopless"], ["ui.keysOn", "ui.keysOff"], "ui.keyboard"],
 }
 
 

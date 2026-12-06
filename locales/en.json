@@ -25,10 +25,9 @@
     "thaiLooped": "&Thai letters: with loops",
     "thaiLoopless": "&Thai letters: without loops",
     "goOn": "&Go on",
-    "creditsSource": "The source code for Oh No! Type! is on {{link}}.",
-    "creditsGeng": "It is written in {{link}}.",
-    "creditsMasterType": "It is inspired by the wonderful 1981 game {{link}} by Bruce Zweig. The author learned touch typing thanks to many hours in front of MasterType on the Apple ][+.",
-    "menuHelp": "From the keyboard: the arrows choose a lesson and Enter starts it, a course's number chooses it, and a button's underlined letter presses it.",
+    "creditsSource": "The source code for Oh No! Type! is on {{github}}, and it is written in {{geng}}.",
+    "creditsMasterType": "It is inspired by the wonderful 1981 game {{mastertype}} by Bruce Zweig, by which this author learned touch typing on the Apple ]⁠[⁠+.",
+    "menuHelp": "From the keyboard: a language's number chooses it, ← and → a unit, ↑ and ↓ a lesson, and Enter starts it; a button's underlined letter presses it.",
     "musicOn": "&Music: on",
     "musicOff": "&Music: off",
     "quit": "&Quit",
@@ -40,15 +39,36 @@
     "keysOff": "&On-screen keyboard: off",
     "close": "&Close",
     "keyboardNew": "this lesson's new keys",
-    "keyboardMissed": "keys missed this round"
+    "keyboardMissed": "keys missed this round",
+    "language": "Language",
+    "courseAgain": "Press the language's number again for its next course.",
+    "player": "&Player: {{name}}",
+    "noName": "no name yet",
+    "whoIsPlaying": "Who is playing?",
+    "newPlayer": "&New player",
+    "rename": "&Rename",
+    "delete": "&Delete",
+    "keep": "&Keep",
+    "save": "Save",
+    "cancel": "Cancel",
+    "newPlayerTitle": "Type your name",
+    "renameTitle": "Type the new name",
+    "namePlaceholder": "Your name",
+    "nameEmpty": "Type a name first.",
+    "nameTaken": "Someone here has that name already.",
+    "deleteAsk": "Delete {{name}} and everything they have played?",
+    "clearedCount": "Lessons cleared: {{n}}",
+    "playersHelp": "↑ and ↓ pick a player, and Enter plays as them. Each player keeps their own record on this computer.",
+    "perMinuteShort": "{{n}} a minute",
+    "tried": "not cleared yet"
   },
   "courses": {
-    "en-us": "English (US QWERTY)",
-    "ko-dubeolsik": "Korean (두벌식)",
-    "th-kedmanee": "Thai (Kedmanee)",
-    "ja-hiragana": "Japanese: hiragana",
-    "ja-katakana": "Japanese: katakana",
-    "ja-mixed": "Japanese: hiragana and katakana"
+    "en-us": "US QWERTY",
+    "ko-dubeolsik": "두벌식 (Dubeolsik)",
+    "th-kedmanee": "Kedmanee (เกษมณี)",
+    "ja-hiragana": "Hiragana",
+    "ja-katakana": "Katakana",
+    "ja-mixed": "Hiragana and katakana"
   },
   "lessons": {
     "new": "New: {{symbols}}",
@@ -69,5 +89,23 @@
       "nn": "ん takes some care. Before most consonants a single n is enough: kanji for かんじ, onna for おんな. At the end of a word, type nn: nihonn for にほん, honn for ほん. Before a vowel, type n' (ten'in for てんいん), because nn followed by a vowel reads as ん and a kana of the な row; if ' is a dead key on your keyboard, type xn instead. Before y, type nn or n'.",
       "smallTsu": "A small っ doubles the consonant after it: kitte for きって, matcha or maccha for まっちゃ. On its own it is xtu or ltu."
     }
+  },
+  "languages": {
+    "en": "English",
+    "ko": "Korean (한국어)",
+    "th": "Thai (ไทย)",
+    "ja": "Japanese (日本語)"
+  },
+  "units": {
+    "home": "The home row",
+    "top": "The top row",
+    "bottom": "The bottom row",
+    "number": "The number row",
+    "hands": "Both hands",
+    "shifted": "Shift, punctuation and numbers",
+    "shift": "Letters with Shift",
+    "kana": "The kana",
+    "voiced": "゛ and ゜",
+    "small": "Small kana"
   }
 }

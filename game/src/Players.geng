@@ -1,0 +1,305 @@
+module Players exposing
+    ( Player
+    , Players
+    , Record
+    , add
+    , all
+    , blank
+    , decode
+    , encode
+    , lastLesson
+    , played
+    , recordFor
+    , remove
+    , rename
+    , storageKey
+    , switchTo
+    , taken
+    )
+
+{-| The players on this browser, each with their own record, for a home
+where people share a computer.
+
+There is always a player: at first one with no name, whose record the first
+name typed takes over, so nothing played before then is lost. The player last
+chosen is the one the game opens with, so a player alone at the computer
+never needs to choose. Names are not passwords: anyone at the computer can
+choose any player.
+
+All of it is kept in the browser's storage under one key, as JSON:
+
+    { "current": "Mina",
+      "players": [ { "name": "Mina", "settings": "sound=on;…",
+                     "course": "en-us", "lessons": { "en-us": "home-dk" },
+                     "records": { "en-us/home-fj": { "plays": 3, "cleared": true,
+                                                    "accuracy": 0.97, "pace": 142 } } } ] }
+
+@docs Players, Player, Record, blank, storageKey, encode, decode
+@docs all, switchTo, add, rename, remove, taken
+@docs played, recordFor, lastLesson
+
+-}
+
+import Dict exposing (Dict)
+import Json.Decode as Decode exposing (Decoder)
+import Json.Encode as Encode
+import Reason
+
+
+{-| The player playing, and the others. -}
+type alias Players =
+    { current : Player
+    , others : Array Player
+    }
+
+
+{-| A player: their name (`""` for the one with none yet), their settings as
+the game writes them, the course they last chose, the lesson they last played
+in each course (by its id), and their record in each lesson they have played,
+by `course/lesson`.
+-}
+type alias Player =
+    { name : String
+    , settings : String
+    , course : String
+    , lessons : Dict String String
+    , records : Dict String Record
+    }
+
+
+{-| A player's record in a lesson: how many rounds they played, whether they
+have won one, and their best accuracy (0 to 1) and speed (keystrokes a
+minute) in a round they won.
+-}
+type alias Record =
+    { plays : Int
+    , cleared : Bool
+    , accuracy : Float
+    , pace : Int
+    }
+
+
+{-| A player with no name and no record. -}
+blank : Player
+blank =
+    { name = "", settings = "", course = "", lessons = Dict.empty, records = Dict.empty }
+
+
+storageKey : String
+storageKey =
+    "ohnotype.players"
+
+
+-- STORING
+
+
+encode : Players -> String
+encode players =
+    Encode.encode 0
+        (Encode.object
+            [ { key = "current", value = Encode.string players.current.name }
+            , { key = "players", value = Encode.array encodePlayer (all players) }
+            ]
+        )
+
+
+encodePlayer : Player -> Encode.Value
+encodePlayer player =
+    Encode.object
+        [ { key = "name", value = Encode.string player.name }
+        , { key = "settings", value = Encode.string player.settings }
+        , { key = "course", value = Encode.string player.course }
+        , { key = "lessons", value = Encode.dict identity Encode.string player.lessons }
+        , { key = "records", value = Encode.dict identity encodeRecord player.records }
+        ]
+
+
+encodeRecord : Record -> Encode.Value
+encodeRecord r =
+    Encode.object
+        [ { key = "plays", value = Encode.int r.plays }
+        , { key = "cleared", value = Encode.bool r.cleared }
+        , { key = "accuracy", value = Encode.float r.accuracy }
+        , { key = "pace", value = Encode.int r.pace }
+        ]
+
+
+{-| The players as stored, or `Nothing` when nothing is, or what is cannot be
+read.
+-}
+decode : String -> Maybe Players
+decode stored =
+    when Decode.decodeString decoder stored is
+        Ok players ->
+            Just players
+
+        Err _ ->
+            meant Reason.Stored Nothing
+
+
+decoder : Decoder Players
+decoder =
+    Decode.map2
+        (\current everyone ->
+            when Array.findFirst (\p -> p.name == current) everyone is
+                Just found ->
+                    { current = found.value, others = Array.keepIf (\p -> p.name /= current) everyone }
+
+                Nothing ->
+                    meant Reason.Stored
+                        (when Array.first everyone is
+                            Just first ->
+                                { current = first, others = Array.keepIf (\p -> p.name /= first.name) everyone }
+
+                            Nothing ->
+                                meant Reason.Stored { current = blank, others = [] }
+                        )
+        )
+        (Decode.field "current" Decode.string)
+        (Decode.field "players" (Decode.array playerDecoder))
+
+
+playerDecoder : Decoder Player
+playerDecoder =
+    Decode.map5
+        (\name settings course lessons records ->
+            { name = name, settings = settings, course = course, lessons = lessons, records = records }
+        )
+        (Decode.field "name" Decode.string)
+        (Decode.field "settings" Decode.string)
+        (Decode.field "course" Decode.string)
+        (Decode.field "lessons" (Decode.dict Decode.string))
+        (Decode.field "records" (Decode.dict recordDecoder))
+
+
+recordDecoder : Decoder Record
+recordDecoder =
+    Decode.map4
+        (\plays cleared accuracy pace -> { plays = plays, cleared = cleared, accuracy = accuracy, pace = pace })
+        (Decode.field "plays" Decode.int)
+        (Decode.field "cleared" Decode.bool)
+        (Decode.field "accuracy" Decode.float)
+        (Decode.field "pace" Decode.int)
+
+
+-- WHO IS PLAYING
+
+
+{-| Every player, by name, the one with no name first. -}
+all : Players -> Array Player
+all players =
+    Array.pushFirst players.current players.others
+        |> Array.sortBy (\p -> String.toLower p.name)
+
+
+{-| Whether a name is a player's already, capitals aside. -}
+taken : String -> Players -> Bool
+taken name players =
+    Array.any (\p -> String.toLower p.name == String.toLower name) (all players)
+
+
+{-| Play as the player with this name. -}
+switchTo : String -> Players -> Players
+switchTo name players =
+    when Array.findFirst (\p -> p.name == name) players.others is
+        Just found ->
+            { current = found.value
+            , others = Array.pushLast players.current (Array.keepIf (\p -> p.name /= name) players.others)
+            }
+
+        Nothing ->
+            meant Reason.Absent players
+
+
+{-| A new player, who plays from now on, with the settings of the one before.
+When the one playing has no name, the name is theirs instead, with their
+record: what was played before any name was typed is kept.
+-}
+add : String -> Players -> Players
+add name players =
+    if players.current.name == "" then
+        rename "" name players
+
+    else
+        { current = { blank | name = name, settings = players.current.settings }
+        , others = Array.pushLast players.current players.others
+        }
+
+
+rename : String -> String -> Players -> Players
+rename from to players =
+    let
+        renamed p =
+            if p.name == from then
+                { p | name = to }
+
+            else
+                p
+    in
+    { current = renamed players.current, others = Array.map renamed players.others }
+
+
+{-| Take a player and their record away. When it is the one playing, the next
+by name plays, or a new player with no name when none is left.
+-}
+remove : String -> Players -> Players
+remove name players =
+    if players.current.name == name then
+        when Array.first (Array.sortBy (\p -> String.toLower p.name) players.others) is
+            Just next ->
+                { current = next, others = Array.keepIf (\p -> p.name /= next.name) players.others }
+
+            Nothing ->
+                meant Reason.NoneLeft { current = { blank | settings = players.current.settings }, others = [] }
+
+    else
+        { players | others = Array.keepIf (\p -> p.name /= name) players.others }
+
+
+-- RECORDS
+
+
+recordKey : String -> String -> String
+recordKey courseId lessonId =
+    courseId ++ "/" ++ lessonId
+
+
+{-| A player's record in a lesson of a course, if they have played it. -}
+recordFor : String -> String -> Player -> Maybe Record
+recordFor courseId lessonId player =
+    Dict.get (recordKey courseId lessonId) player.records
+
+
+{-| The lesson a player last played in a course, by its id. -}
+lastLesson : String -> Player -> Maybe String
+lastLesson courseId player =
+    Dict.get courseId player.lessons
+
+
+{-| A round played: counted, and its accuracy and speed kept when it was won
+and they are the player's best in the lesson.
+-}
+played : { course : String, lesson : String, won : Bool, accuracy : Float, pace : Int } -> Player -> Player
+played round player =
+    let
+        before =
+            Maybe.withDefault (meant Reason.Absent { plays = 0, cleared = False, accuracy = 0, pace = 0 }) (recordFor round.course round.lesson player)
+
+        after =
+            { plays = before.plays + 1
+            , cleared = before.cleared || round.won
+            , accuracy =
+                if round.won then
+                    max before.accuracy round.accuracy
+
+                else
+                    before.accuracy
+            , pace =
+                if round.won then
+                    max before.pace round.pace
+
+                else
+                    before.pace
+            }
+    in
+    { player | records = Dict.set (recordKey round.course round.lesson) after player.records }

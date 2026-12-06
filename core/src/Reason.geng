@@ -23,3 +23,5 @@ type Reason
       Table
     | {-| a key the player pressed that the game has no use for, which is neither a keystroke nor a miss -}
       Input
+    | {-| what the browser kept for the player is missing or cannot be read, as on a first visit -}
+      Stored

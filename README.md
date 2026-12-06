@@ -98,7 +98,11 @@ source, so the type checker and the tests cover them.
 
 ## Lessons
 
-A course (`Courses`) is a list of lessons. Each lesson brings in a few new
+The menu lists **languages**, then each language's **courses**: English on US
+QWERTY, Korean on 두벌식, Thai on Kedmanee, and Japanese as hiragana, katakana,
+or both. A course (`Courses`) is a list of lessons in **units** (`Lesson.inUnit`:
+the home row, the top row, Shift and punctuation…), which the menu shows one
+at a time, so a course can grow long. Each lesson brings in a few new
 symbols: keys' characters for English and Thai, jamo for Korean, kana for
 Japanese. The keyboard courses go the way touch typing is taught, the home row
 first, with a review of each row and of each hand. The Japanese courses go by
@@ -178,8 +182,24 @@ Everything outside play is a list of actions per screen (`Action` in
 button's translation marks its key with `&`, as menus have long done
 (`&Play again` is P, `もう一度(&P)` puts it after the words), so each language
 picks its own letters; `tools/embed-locales.py` refuses a translation in which
-two buttons on one screen share a letter. The menu also takes a course's
-number, the arrows to choose a lesson, and Enter to start it.
+two buttons on one screen share a letter. The menu also takes a language's
+number (pressed again, the language's next course), ← and → for a unit, ↑
+and ↓ for a lesson, and Enter to start it.
+
+## Players and progress
+
+People who share a computer each keep their own record (`game/src/Players.geng`).
+The player's name is at the top of the menu, and P opens the list of players
+on this browser: ↑ and ↓ and Enter play as one, and there are buttons to
+add, rename and delete players. Nothing has to be set up: the game opens as
+a player with no name, the first name typed takes over that player's record,
+and the game opens as whoever played last. Each player keeps their settings,
+the lesson they were on in each course, and their record in each lesson:
+rounds played, whether one was won, and their best accuracy and speed. The
+menu shows that record beside each lesson, a ✓ on each lesson cleared, and
+how many of each unit's lessons are cleared. Everything is stored in the
+browser under `ohnotype.players`, as JSON; the settings kept before there were
+players become the nameless player's. Names are not passwords.
 
 ## Seeing the keyboard
 

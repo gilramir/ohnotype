@@ -61,6 +61,10 @@
   box-sizing: border-box;
 }
 
+html {
+  background: #090c1f;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -192,17 +196,42 @@ button:focus-visible {
 }
 
 /* Four across, as the arrow keys move (lessonColumns in game/src/Main.geng). */
+/* A unit's lessons, one under another, each with the player's best. */
 .lessons {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
   padding: 0;
+  margin: 0.8rem 0 0;
   list-style: none;
 }
 
 .lesson {
   width: 100%;
   text-align: left;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.lesson .mark {
+  width: 1.2em;
+  color: #6fe08a;
+  font-weight: 700;
+}
+
+.lesson .title {
+  flex: 1;
+}
+
+.lesson .best {
+  color: var(--muted);
+  font-size: 0.85em;
+  font-style: normal;
+}
+
+.lesson.cleared .best {
+  color: #9fe8b0;
 }
 
 .lesson.review {
@@ -787,4 +816,121 @@ button:focus-visible {
 
 .credits a {
   color: var(--accent);
+}
+
+/* The menu's top line: the player at the left, the settings at the right. */
+.menu .topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.menu .player {
+  white-space: nowrap;
+}
+
+/* A language's courses, under the languages. */
+.subcourses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.subcourses .label {
+  color: var(--muted);
+  margin-right: 0.3rem;
+}
+
+.subcourse.chosen {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.subcourses .hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* A course's units, as tabs: ← and → go through them. */
+.units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.unit .count {
+  margin-left: 0.6em;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.unit.chosen {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #2a240c;
+}
+
+.unit.done .count {
+  color: #6fe08a;
+}
+
+/* The players' panel. */
+.overlay.players {
+  min-width: min(28rem, 90vw);
+}
+
+.player-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.8rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-align: left;
+}
+
+.player-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.player-list li.current .name::after {
+  content: " ●";
+  color: #6fe08a;
+}
+
+.player-list li.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.player-list .detail {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.name-field {
+  font: inherit;
+  font-size: 1.3rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.8rem 0 0.4rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--accent);
+  background: #0d1333;
+  color: var(--ink);
+}
+
+.overlay .problem {
+  color: #ff8a8a;
+  margin: 0.3rem 0;
 }

@@ -8,6 +8,13 @@ var TYPING =
 
 function onKeyDown(tagger, source, succeed, fail) {
   function handle(e) {
+    var target = e.target;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+      // the field keeps its keys; Enter and Escape still answer it
+      if (e.isComposing || (e.code !== "Enter" && e.code !== "NumpadEnter" && e.code !== "Escape")) {
+        return;
+      }
+    }
     var altGraph = typeof e.getModifierState === "function" && e.getModifierState("AltGraph");
     var chord = !altGraph && (e.ctrlKey || e.altKey || e.metaKey);
     if (TYPING.test(e.code) && !chord) {
@@ -40,5 +47,16 @@ function onBlur(msg, source, succeed, fail) {
 
 function remove(handle, succeed, fail) {
   handle.stop();
+  succeed({});
+}
+
+function focus(id, succeed, fail) {
+  // after the next frame, when the element the view asked for is drawn
+  window.requestAnimationFrame(function () {
+    var element = document.getElementById(id);
+    if (element) {
+      element.focus();
+    }
+  });
   succeed({});
 }

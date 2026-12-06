@@ -9,6 +9,7 @@ import Browser
 import Browser.Events
 import Command exposing (Command, Listener)
 import Courses
+import Dict
 import Game exposing (Cue(..), Effect(..), Game, Status(..))
 import Html exposing (Html)
 import Html.Attributes as Attr
@@ -22,6 +23,7 @@ import Keys
 import Lesson exposing (Course, Focus(..), Lesson)
 import Locales
 import Math
+import Players exposing (Player, Players)
 import Random
 import Reason
 import Sound
@@ -54,6 +56,30 @@ type alias Model =
     , lastFrame : Maybe Float
     , now : Float
     , keyboardShown : Bool
+    , players : Players
+    , panel : Panel
+    }
+
+
+{-| The players' panel over the menu: choosing who plays (the one picked, by
+its place in `Players.all`), typing a
+name (a new player's, or a new one for a player), or asking before a player
+and their record are taken away.
+-}
+type Panel
+    = NoPanel
+    | Choosing Int
+    | Naming Naming
+    | Deleting String
+
+
+{-| A name being typed: for a new player, or for the player `renaming`;
+`problem` is the key of what is wrong with it, or `""`.
+-}
+type alias Naming =
+    { name : String
+    , renaming : Maybe String
+    , problem : String
     }
 
 
@@ -96,6 +122,7 @@ type Msg
     | KeyPressed KeyDown
     | Blurred
     | Listening Listener
+    | PickLanguage String
     | PickCourse Course
     | Select Choice
     | Start Choice
@@ -108,7 +135,12 @@ type Msg
     | ShowKeyboard Bool
     | ToggleThaiFont
     | ToggleKeys
-    | SettingsLoaded String
+    | Loaded { players : String, settings : String }
+    | SetPanel Panel
+    | TypedName String
+    | SubmitName
+    | ChoosePlayer String
+    | DeletePlayer String
     | Played
 
 
@@ -131,13 +163,18 @@ init =
         , lastFrame = Nothing
         , now = 0
         , keyboardShown = False
+        , players = { current = Players.blank, others = [] }
+        , panel = NoPanel
         }
     , command =
         Command.batch
             [ Command.listen (Keys.onKeyDown KeyPressed) Listening
             , Command.listen (Keys.onBlur Blurred) Listening
             , Command.listen (Browser.Events.onAnimationFrame Frame) Listening
-            , Command.perform (Storage.get settingsKey |> Task.map SettingsLoaded)
+            , Command.perform
+                (Storage.get Players.storageKey
+                    |> Task.andThen (\stored -> Storage.get settingsKey |> Task.map (\settings -> Loaded { players = stored, settings = settings }))
+                )
             ]
     }
 
@@ -145,6 +182,9 @@ init =
 -- SETTINGS
 
 
+{-| Where the settings were kept before there were players: read once, for
+a player with no name, when there are none yet.
+-}
 settingsKey : String
 settingsKey =
     "ohnotype.settings"
@@ -217,11 +257,158 @@ onOff on =
         "off"
 
 
+{-| The settings, as the player's, stored. -}
 saveSettings : Model -> { model : Model, command : Command Msg }
 saveSettings model =
+    let
+        players =
+            model.players
+
+        current =
+            players.current
+    in
+    savePlayers { model | players = { players | current = { current | settings = encodeSettings model } } }
+
+
+savePlayers : Model -> { model : Model, command : Command Msg }
+savePlayers model =
     { model = model
-    , command = Command.perform (Storage.set settingsKey (encodeSettings model) |> Task.map (\_ -> Played))
+    , command = Command.perform (Storage.set Players.storageKey (Players.encode model.players) |> Task.map (\_ -> Played))
     }
+
+
+{-| Play as the players' current one: their settings, and the course and
+lesson they last chose.
+-}
+applyPlayers : Players -> Model -> Model
+applyPlayers players model =
+    let
+        player =
+            players.current
+
+        settled =
+            decodeSettings player.settings { model | sound = True, music = True, thaiFont = Looped, keysShown = True }
+
+        course =
+            Courses.all
+                |> Array.findFirst (\c -> c.id == player.course)
+                |> Maybe.map .value
+                |> Maybe.withDefault (meant Reason.Absent Courses.english)
+    in
+    { settled | players = players, choice = choiceFor player course }
+
+
+{-| A course's lesson a player comes back to: the one they last played, or
+the first.
+-}
+choiceFor : Player -> Course -> Choice
+choiceFor player course =
+    Players.lastLesson course.id player
+        |> Maybe.andThen (\lessonId -> Array.findFirst (\l -> l.id == lessonId) course.lessons)
+        |> Maybe.andThen (\found -> choiceAt course found.index)
+        |> Maybe.withDefault (meant Reason.Absent { course = course, lesson = 0 })
+
+
+{-| A lesson of a course by its place, if the course has one there. -}
+choiceAt : Course -> Int -> Maybe Choice
+choiceAt course index =
+    if 0 <= index && index < Array.length course.lessons then
+        Just { course = course, lesson = index }
+
+    else
+        Nothing
+
+
+{-| The languages the courses teach, in the order they are listed. -}
+languages : Array String
+languages =
+    Array.foldl
+        (\c acc ->
+            if Array.member c.language acc then
+                acc
+
+            else
+                Array.pushLast c.language acc
+        )
+        []
+        Courses.all
+
+
+coursesIn : String -> Array Course
+coursesIn language =
+    Array.keepIf (\c -> c.language == language) Courses.all
+
+
+{-| A language's course, when its number is pressed: the next of its courses
+when it is the language chosen already, round to the first, and otherwise
+the one the player last chose in it, or its first.
+-}
+languageChoice : String -> Model -> Choice
+languageChoice language model =
+    let
+        inLanguage =
+            coursesIn language
+
+        current =
+            model.choice.course
+
+        wanted =
+            if current.language == language then
+                Array.findFirst (\c -> c.id == current.id) inLanguage
+                    |> Maybe.andThen (\found -> Array.get (found.index + 1) inLanguage)
+
+            else
+                Array.findFirst (\c -> c.id == model.players.current.course) inLanguage
+                    |> Maybe.map .value
+
+        -- past the language's last course, its first
+        course =
+            (when wanted is
+                Just c ->
+                    Just c
+
+                Nothing ->
+                    meant Reason.NoneLeft (Array.first inLanguage)
+            )
+                |> Maybe.withDefault (meant Reason.Absent current)
+    in
+    choiceFor model.players.current course
+
+
+{-| Where a unit is entered: its first lesson the player has not cleared, or
+its first.
+-}
+unitStart : Player -> Course -> Lesson.Unit -> Int
+unitStart player course unit =
+    Array.range unit.first (unit.first + unit.count - 1)
+        |> Array.findFirst (\i -> not (isCleared player course i))
+        |> Maybe.map .value
+        |> Maybe.withDefault (meant Reason.NoneLeft unit.first)
+
+
+isCleared : Player -> Course -> Int -> Bool
+isCleared player course index =
+    Array.get index course.lessons
+        |> Maybe.andThen (\lesson -> Players.recordFor course.id lesson.id player)
+        |> Maybe.map .cleared
+        |> Maybe.withDefault (meant Reason.Absent False)
+
+
+{-| The unit a lesson is in, by its place among the course's units. -}
+unitOf : Choice -> Maybe { index : Int, value : Lesson.Unit }
+unitOf choice =
+    Lesson.units choice.course
+        |> Array.findFirst (\u -> u.first <= choice.lesson && choice.lesson < u.first + u.count)
+
+
+{-| What a player is called on the screen. -}
+playerName : Model -> Player -> String
+playerName model player =
+    if player.name == "" then
+        t model "ui.noName"
+
+    else
+        player.name
 
 
 translationsFor : String -> Translations
@@ -247,8 +434,25 @@ the results and the menu.
 update : Msg -> Model -> { model : Model, command : Command Msg }
 update msg model =
     let
-        result =
+        reacted =
             react msg model
+
+        -- a round just ended goes in the player's record
+        result =
+            when reacted.model.screen is
+                Results round ->
+                    if screenName model.screen /= "results" then
+                        let
+                            recorded =
+                                recordRound round reacted.model
+                        in
+                        { model = recorded.model, command = Command.batch [ reacted.command, recorded.command ] }
+
+                    else
+                        reacted
+
+                _ ->
+                    reacted
 
         after =
             result.model
@@ -262,6 +466,36 @@ update msg model =
             after
     , command = Command.batch [ result.command, musicFor model result.model ]
     }
+
+
+{-| A round, won or lost, in the player's record. -}
+recordRound : Round -> Model -> { model : Model, command : Command Msg }
+recordRound round model =
+    let
+        lesson =
+            Array.getProven round.lesson round.course.lessons
+
+        players =
+            model.players
+
+        stats =
+            round.game.stats
+    in
+    savePlayers
+        { model
+            | players =
+                { players
+                    | current =
+                        Players.played
+                            { course = round.course.id
+                            , lesson = lesson.id
+                            , won = Game.status round.game == Won
+                            , accuracy = Game.accuracy stats
+                            , pace = Math.round (Game.strokesPerMinute stats)
+                            }
+                            players.current
+                }
+        }
 
 
 screenName : Screen -> String
@@ -343,11 +577,14 @@ react msg model =
         Listening _ ->
             { model = model, command = Command.none }
 
+        PickLanguage language ->
+            remember (languageChoice language model) { model | screen = Menu }
+
         PickCourse course ->
-            { model = { model | choice = { course = course, lesson = 0 }, screen = Menu }, command = Command.none }
+            remember (choiceFor model.players.current course) { model | screen = Menu }
 
         Select choice ->
-            { model = { model | choice = choice }, command = Command.none }
+            remember choice model
 
         Start which ->
             { model = model
@@ -402,11 +639,84 @@ react msg model =
         ToggleKeys ->
             saveSettings { model | keysShown = not model.keysShown }
 
-        SettingsLoaded stored ->
-            { model = decodeSettings stored model, command = Command.none }
+        Loaded stored ->
+            let
+                blank =
+                    Players.blank
+
+                players =
+                    Players.decode stored.players
+                        |> Maybe.withDefault (meant Reason.Absent { current = { blank | settings = stored.settings }, others = [] })
+            in
+            { model = applyPlayers players model, command = Command.none }
+
+        SetPanel panel ->
+            { model = { model | panel = panel }
+            , command =
+                when panel is
+                    Naming _ ->
+                        Command.perform (Keys.focus "player-name" |> Task.map (\_ -> Played))
+
+                    _ ->
+                        Command.none
+            }
+
+        TypedName name ->
+            when model.panel is
+                Naming naming ->
+                    { model = { model | panel = Naming { naming | name = name, problem = "" } }, command = Command.none }
+
+                _ ->
+                    { model = model, command = Command.none }
+
+        SubmitName ->
+            when model.panel is
+                Naming naming ->
+                    submitName naming model
+
+                _ ->
+                    { model = model, command = Command.none }
+
+        ChoosePlayer name ->
+            savePlayers (applyPlayers (Players.switchTo name model.players) { model | panel = NoPanel })
+
+        DeletePlayer name ->
+            savePlayers (applyPlayers (Players.remove name model.players) { model | panel = Choosing 0 })
 
         Played ->
             { model = model, command = Command.none }
+
+
+{-| A name typed for a player, when there is one and no other player has it. -}
+submitName : Naming -> Model -> { model : Model, command : Command Msg }
+submitName naming model =
+    let
+        name =
+            String.trim naming.name
+
+        sameName =
+            Maybe.map String.toLower naming.renaming == Just (String.toLower name)
+
+        refuse problem =
+            { model = { model | panel = Naming { naming | problem = problem } }, command = Command.none }
+    in
+    if name == "" then
+        refuse "ui.nameEmpty"
+
+    else if Players.taken name model.players && not sameName then
+        refuse "ui.nameTaken"
+
+    else
+        let
+            players =
+                when naming.renaming is
+                    Just from ->
+                        Players.rename from name model.players
+
+                    Nothing ->
+                        meant Reason.Absent (Players.add name model.players)
+        in
+        savePlayers { model | players = players, panel = NoPanel }
 
 
 pressed : KeyDown -> Model -> { model : Model, command : Command Msg }
@@ -683,56 +993,161 @@ resultActions model round =
         ]
 
 
-{-| The menu: the settings by their letters, a course by its number, and the
-lessons by the arrows, as they are laid out (`lessonColumns` across), with
-Enter or Space to start the one chosen.
--}
+{-| The menu, or the players' panel when it is open. -}
 menuActions : Model -> Array Action
 menuActions model =
-    settingsActions model model.choice.course
+    when model.panel is
+        NoPanel ->
+            mainMenuActions model
+
+        Choosing selected ->
+            choosingActions model selected
+
+        Naming _ ->
+            namingActions model
+
+        Deleting name ->
+            deletingActions model name
+
+
+{-| The menu: the player and the settings by their letters, a language by
+its number (again, for its next course), a unit by ← and →, a lesson by ↑
+and ↓, and Enter or Space to start it.
+-}
+mainMenuActions : Model -> Array Action
+mainMenuActions model =
+    [ playerAction model ]
+        ++ settingsActions model model.choice.course
         ++ keyboardAction model model.choice.course
         ++ Array.indexedMap
-            (\i c -> { label = t model ("courses." ++ c.id), keys = [ "Digit" ++ String.fromInt (i + 1) ], msg = PickCourse c })
-            Courses.all
-        ++ lessonKeys model.choice
+            (\i language -> { label = t model ("languages." ++ language), keys = [ "Digit" ++ String.fromInt (i + 1) ], msg = PickLanguage language })
+            languages
+        ++ lessonKeys model
 
 
-lessonKeys : Choice -> Array Action
-lessonKeys choice =
+playerAction : Model -> Action
+playerAction model =
+    { label = tr model "ui.player" "name" (playerName model model.players.current)
+    , keys = []
+    , msg =
+        SetPanel
+            (Choosing
+                (Players.all model.players
+                    |> Array.findFirst (\p -> p.name == model.players.current.name)
+                    |> Maybe.map .index
+                    |> Maybe.withDefault (meant Reason.Absent 0)
+                )
+            )
+    }
+
+
+lessonKeys : Model -> Array Action
+lessonKeys model =
     let
-        select code lesson =
-            { label = "", keys = [ code ], msg = Select { course = choice.course, lesson = lesson } }
+        choice =
+            model.choice
 
-        -- tested before they are added, so that the sums cannot wrap
-        forward code steps =
-            if 0 <= steps && steps < Array.length choice.course.lessons - choice.lesson then
-                [ select code (choice.lesson + steps) ]
+        course =
+            choice.course
 
-            else
-                []
+        select code index =
+            when choiceAt course index is
+                Just chosen ->
+                    [ { label = "", keys = [ code ], msg = Select chosen } ]
 
-        back code steps =
-            if 0 <= steps && steps <= choice.lesson then
-                [ select code (choice.lesson - steps) ]
+                -- before the first lesson, or after the last
+                Nothing ->
+                    meant Reason.Absent []
+
+        found =
+            Lesson.units course
+
+        here =
+            unitOf choice |> Maybe.map .index |> Maybe.withDefault (meant Reason.Absent 0)
+
+        unitKey code index =
+            when Array.get index found is
+                Just unit ->
+                    select code (unitStart model.players.current course unit)
+
+                Nothing ->
+                    meant Reason.Absent []
+    in
+    Array.flatten
+        [ [ { label = "", keys = [ "Enter", "Space" ], msg = Start choice } ]
+        , select "ArrowUp" (choice.lesson - 1)
+        , select "ArrowDown" (choice.lesson + 1)
+        , if 0 < here then
+            unitKey "ArrowLeft" (here - 1)
+
+          else
+            []
+        , if 0 <= here && here < Array.length found - 1 then
+            unitKey "ArrowRight" (here + 1)
+
+          else
+            []
+        ]
+
+
+{-| Choosing who plays: ↑ and ↓ through the players and a new one, Enter to
+play as the one picked; a new player, renaming or taking away the one picked.
+-}
+choosingActions : Model -> Int -> Array Action
+choosingActions model selected =
+    let
+        everyone =
+            Players.all model.players
+
+        picked =
+            Array.get selected everyone
+
+        newName =
+            Naming { name = "", renaming = Nothing, problem = "" }
+
+        move code to =
+            if 0 <= to && to < Array.length everyone then
+                [ { label = "", keys = [ code ], msg = SetPanel (Choosing to) } ]
 
             else
                 []
     in
     Array.flatten
-        [ [ { label = "", keys = [ "Enter", "Space" ], msg = Start choice } ]
-        , back "ArrowLeft" 1
-        , forward "ArrowRight" 1
-        , back "ArrowUp" lessonColumns
-        , forward "ArrowDown" lessonColumns
+        [ when picked is
+            Just player ->
+                [ { label = "", keys = [ "Enter", "Space" ], msg = ChoosePlayer player.name } ]
+
+            -- the new player's row
+            Nothing ->
+                meant Reason.Absent [ { label = "", keys = [ "Enter", "Space" ], msg = SetPanel newName } ]
+        , move "ArrowUp" (selected - 1)
+        , move "ArrowDown" (selected + 1)
+        , [ { label = t model "ui.newPlayer", keys = [], msg = SetPanel newName } ]
+        , when picked is
+            Just player ->
+                [ { label = t model "ui.rename", keys = [], msg = SetPanel (Naming { name = player.name, renaming = Just player.name, problem = "" }) }
+                , { label = t model "ui.delete", keys = [], msg = SetPanel (Deleting player.name) }
+                ]
+
+            Nothing ->
+                meant Reason.Absent []
+        , [ { label = t model "ui.close", keys = [ "Escape" ], msg = SetPanel NoPanel } ]
         ]
 
 
-{-| How many lessons the menu shows across, as `.lessons` in the style sheet
-lays them out.
--}
-lessonColumns : Int
-lessonColumns =
-    4
+{-| Typing a name: the field has every key but Enter and Escape. -}
+namingActions : Model -> Array Action
+namingActions model =
+    [ { label = t model "ui.save", keys = [ "Enter", "NumpadEnter" ], msg = SubmitName }
+    , { label = t model "ui.cancel", keys = [ "Escape" ], msg = SetPanel (Choosing 0) }
+    ]
+
+
+deletingActions : Model -> String -> Array Action
+deletingActions model name =
+    [ { label = t model "ui.delete", keys = [], msg = DeletePlayer name }
+    , { label = t model "ui.keep", keys = [ "Escape" ], msg = SetPanel (Choosing 0) }
+    ]
 
 
 settingsActions : Model -> Course -> Array Action
@@ -860,13 +1275,34 @@ startRound choice seed model =
                 , seed = seed
                 }
     in
-    { model =
+    remember choice { model | screen = InPlay { course = course, lesson = choice.lesson, game = game } }
+
+
+{-| A lesson chosen, kept as the player's, to come back to. -}
+remember : Choice -> Model -> { model : Model, command : Command Msg }
+remember choice model =
+    let
+        players =
+            model.players
+
+        current =
+            players.current
+
+        course =
+            choice.course
+    in
+    savePlayers
         { model
             | choice = choice
-            , screen = InPlay { course = course, lesson = choice.lesson, game = game }
+            , players =
+                { players
+                    | current =
+                        { current
+                            | course = course.id
+                            , lessons = Dict.set course.id (Array.getProven choice.lesson course.lessons).id current.lessons
+                        }
+                }
         }
-    , command = Command.none
-    }
 
 
 {-| The round with its game moved on. -}
@@ -988,7 +1424,7 @@ picks the right fonts.
 -}
 languageOf : Course -> String
 languageOf course =
-    String.split "-" course.id |> Array.first |> Maybe.withDefault "en"
+    course.language
 
 
 lessonTitle : Model -> Lesson -> String
@@ -1028,27 +1464,58 @@ viewMenu model =
     let
         course =
             model.choice.course
+
+        player =
+            model.players.current
+
+        inLanguage =
+            coursesIn course.language
+
+        here =
+            unitOf model.choice
     in
     Html.div [ Attr.class "menu" ]
         [ Html.header []
-            [ Html.div [ Attr.class "settings" ] (viewSettings keyedLabel model course)
+            [ Html.div [ Attr.class "topbar" ]
+                [ Html.button [ Attr.class "player", Html.Events.onClick (playerAction model).msg ] (keyedLabel (playerAction model).label)
+                , Html.div [ Attr.class "settings" ] (viewSettings keyedLabel model course)
+                ]
             , Html.h1 []
                 [ Html.img [ Attr.src "img/logo.jpg", Attr.alt (t model "ui.title"), Attr.class "logo" ] [] ]
             ]
         , Html.p [ Attr.class "tagline" ] [ Html.text (t model "ui.tagline") ]
-        , Html.h2 [] [ Html.text (t model "ui.course") ]
+        , Html.h2 [] [ Html.text (t model "ui.language") ]
         , Html.div [ Attr.class "courses" ]
             (Array.indexedMap
-                (\i c ->
+                (\i language ->
                     Html.button
-                        [ Attr.classList [ { name = "course", on = True }, { name = "chosen", on = c.id == course.id } ]
-                        , Html.Events.onClick (PickCourse c)
+                        [ Attr.classList [ { name = "course", on = True }, { name = "chosen", on = language == course.language } ]
+                        , Html.Events.onClick (PickLanguage language)
                         ]
                         [ Html.span [ Attr.class "keycap" ] [ Html.text (String.fromInt (i + 1)) ]
-                        , Html.text (t model ("courses." ++ c.id))
+                        , Html.text (t model ("languages." ++ language))
                         ]
                 )
-                Courses.all
+                languages
+            )
+        , Html.div [ Attr.class "subcourses" ]
+            ([ Html.span [ Attr.class "label" ] [ Html.text (t model "ui.course") ] ]
+                ++ Array.map
+                    (\c ->
+                        Html.button
+                            [ Attr.classList [ { name = "subcourse", on = True }, { name = "chosen", on = c.id == course.id } ]
+                            , Html.Events.onClick (PickCourse c)
+                            , Attr.lang c.language
+                            ]
+                            [ Html.text (t model ("courses." ++ c.id)) ]
+                    )
+                    inLanguage
+                ++ (if Array.length inLanguage > 1 then
+                        [ Html.span [ Attr.class "hint" ] [ Html.text (t model "ui.courseAgain") ] ]
+
+                    else
+                        []
+                   )
             )
         , Html.div [ Attr.class "notes" ]
             (Array.map (\key -> Html.p [] [ Html.text (t model key) ])
@@ -1064,28 +1531,55 @@ viewMenu model =
             )
         , Html.div [ Attr.class "tools" ] (Array.map actionButton (keyboardAction model course))
         , Html.h2 [] [ Html.text (t model "ui.lessons") ]
-        , Html.ol [ Attr.class "lessons", Attr.lang (languageOf course) ]
-            (Array.indexedMap
-                (\i lesson ->
-                    Html.li []
-                        [ Html.button
-                            [ Attr.classList
-                                [ { name = "lesson", on = True }
-                                , { name = "review", on = lesson.new == "" }
-                                , { name = "selected", on = i == model.choice.lesson }
-                                ]
-                            , Html.Events.onClick (Start { course = course, lesson = i })
+        , Html.div [ Attr.class "units" ]
+            (Array.map
+                (\unit ->
+                    let
+                        cleared =
+                            Array.range unit.first (unit.first + unit.count - 1)
+                                |> Array.keepIf (isCleared player course)
+                                |> Array.length
+                    in
+                    Html.button
+                        ([ Attr.classList
+                            [ { name = "unit", on = True }
+                            , { name = "chosen", on = Maybe.map (\h -> h.value.id) here == Just unit.id }
+                            , { name = "done", on = cleared == unit.count }
                             ]
-                            [ Html.text (lessonTitle model lesson) ]
+                         ]
+                            ++ (when choiceAt course (unitStart player course unit) is
+                                    Just chosen ->
+                                        [ Html.Events.onClick (Select chosen) ]
+
+                                    Nothing ->
+                                        meant Reason.Absent []
+                               )
+                        )
+                        [ Html.text (t model ("units." ++ unit.id))
+                        , Html.span [ Attr.class "count" ] [ Html.text (String.fromInt cleared ++ "/" ++ String.fromInt unit.count) ]
                         ]
                 )
-                course.lessons
+                (Lesson.units course)
+            )
+        , Html.ol [ Attr.class "lessons", Attr.lang (languageOf course) ]
+            (Array.indexedMap (\i lesson -> { index = i, lesson = lesson }) course.lessons
+                |> Array.keepIf (\x -> Maybe.map (\h -> h.value.id) here == Just x.lesson.unit)
+                |> Array.map (\x -> viewLessonRow model player course x.index x.lesson)
             )
         , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.menuHelp") ]
         , Html.footer [ Attr.class "credits" ]
-            [ Html.p [] (withLink model "ui.creditsSource" "GitHub" "https://github.com/gilramir/ohnotype")
-            , Html.p [] (withLink model "ui.creditsGeng" "Geng" "https://geng-lang.org/")
-            , Html.p [] (withLink model "ui.creditsMasterType" "MasterType" "https://en.wikipedia.org/wiki/MasterType")
+            [ Html.p []
+                (withLinks model
+                    "ui.creditsSource"
+                    [ { placeholder = "{{github}}", text = "GitHub", href = "https://github.com/gilramir/ohnotype" }
+                    , { placeholder = "{{geng}}", text = "Geng", href = "https://geng-lang.org/" }
+                    ]
+                )
+            , Html.p []
+                (withLinks model
+                    "ui.creditsMasterType"
+                    [ { placeholder = "{{mastertype}}", text = "MasterType", href = "https://en.wikipedia.org/wiki/MasterType" } ]
+                )
             ]
         , if model.keyboardShown then
             Html.div [ Attr.class "modal" ]
@@ -1093,7 +1587,154 @@ viewMenu model =
 
           else
             Html.text ""
+        , viewPlayers model
         ]
+
+
+{-| A lesson in the menu's list: cleared or not, its title, and the player's
+best in it.
+-}
+viewLessonRow : Model -> Player -> Course -> Int -> Lesson -> Html Msg
+viewLessonRow model player course index lesson =
+    let
+        record =
+            Players.recordFor course.id lesson.id player
+
+        cleared =
+            Maybe.map .cleared record == Just True
+
+        best =
+            when record is
+                Just r ->
+                    if r.cleared then
+                        percent r.accuracy ++ " · " ++ tr model "ui.perMinuteShort" "n" (String.fromInt r.pace)
+
+                    else
+                        t model "ui.tried"
+
+                Nothing ->
+                    meant Reason.Absent ""
+    in
+    Html.li []
+        [ Html.button
+            ([ Attr.classList
+                [ { name = "lesson", on = True }
+                , { name = "review", on = lesson.new == "" }
+                , { name = "selected", on = index == model.choice.lesson }
+                , { name = "cleared", on = cleared }
+                ]
+             ]
+                ++ (when choiceAt course index is
+                        Just chosen ->
+                            [ Html.Events.onClick (Start chosen) ]
+
+                        Nothing ->
+                            meant Reason.Absent []
+                   )
+            )
+            [ Html.span [ Attr.class "mark" ]
+                [ Html.text
+                    (if cleared then
+                        "✓"
+
+                     else
+                        ""
+                    )
+                ]
+            , Html.span [ Attr.class "title" ] [ Html.text (lessonTitle model lesson) ]
+            , Html.span [ Attr.class "best", Attr.lang "en" ] [ Html.text best ]
+            ]
+        ]
+
+
+{-| The players' panel, when it is open. -}
+viewPlayers : Model -> Html Msg
+viewPlayers model =
+    let
+        buttons actions =
+            Html.div [ Attr.class "buttons" ] (Array.map actionButton (Array.keepIf (\a -> a.label /= "") actions))
+
+        modal content =
+            Html.div [ Attr.class "modal" ] [ Html.div [ Attr.class "overlay players" ] content ]
+    in
+    when model.panel is
+        NoPanel ->
+            Html.text ""
+
+        Choosing selected ->
+            let
+                everyone =
+                    Players.all model.players
+
+                row index name detail isCurrent msg =
+                    Html.li
+                        [ Attr.classList
+                            [ { name = "selected", on = index == selected }
+                            , { name = "current", on = isCurrent }
+                            ]
+                        , Html.Events.onClick msg
+                        ]
+                        [ Html.span [ Attr.class "name" ] [ Html.text name ]
+                        , Html.span [ Attr.class "detail" ] [ Html.text detail ]
+                        ]
+            in
+            modal
+                [ Html.h2 [] [ Html.text (t model "ui.whoIsPlaying") ]
+                , Html.ul [ Attr.class "player-list" ]
+                    (Array.indexedMap
+                        (\index player ->
+                            row index
+                                (playerName model player)
+                                (tr model "ui.clearedCount" "n" (String.fromInt (Array.length (Array.keepIf .cleared (Dict.values player.records)))))
+                                (player.name == model.players.current.name)
+                                (ChoosePlayer player.name)
+                        )
+                        everyone
+                    )
+                , buttons (choosingActions model selected)
+                , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.playersHelp") ]
+                ]
+
+        Naming naming ->
+            modal
+                [ Html.h2 []
+                    [ Html.text
+                        (if naming.renaming == Nothing then
+                            t model "ui.newPlayerTitle"
+
+                         else
+                            t model "ui.renameTitle"
+                        )
+                    ]
+                , Html.input
+                    [ Attr.id "player-name"
+                    , Attr.class "name-field"
+                    , Attr.value naming.name
+                    , Attr.placeholder (t model "ui.namePlaceholder")
+                    , Html.Events.onInput TypedName
+                    , Attr.attribute "maxlength" "24"
+                    , Attr.attribute "autocomplete" "off"
+                    , Attr.attribute "spellcheck" "false"
+                    ]
+                    []
+                , if naming.problem == "" then
+                    Html.text ""
+
+                  else
+                    Html.p [ Attr.class "problem" ] [ Html.text (t model naming.problem) ]
+                , buttons (namingActions model)
+                ]
+
+        Deleting name ->
+            modal
+                [ Html.h2 [] [ Html.text (tr model "ui.deleteAsk" "name" (playerName model { blankPlayer | name = name })) ]
+                , buttons (deletingActions model name)
+                ]
+
+
+blankPlayer : Player
+blankPlayer =
+    Players.blank
 
 
 -- THE BOARD
@@ -1324,22 +1965,49 @@ viewRound model round overlay =
         ]
 
 
-{-| A translation with a link where it says `{{link}}`, so each language
-places it in its own sentence. -}
-withLink : Model -> String -> String -> String -> Array (Html Msg)
-withLink model key text href =
-    String.split "{{link}}" (t model key)
-        |> Array.indexedMap
-            (\i part ->
-                if i == 0 then
-                    [ Html.text part ]
+{-| A translation with links where it names them (`{{github}}`), so each
+language places them in its own sentences.
+-}
+withLinks : Model -> String -> Array { placeholder : String, text : String, href : String } -> Array (Html Msg)
+withLinks model key links =
+    Array.foldl
+        (\link parts ->
+            Array.mapAndFlatten
+                (\part ->
+                    when part is
+                        Plain text ->
+                            String.split link.placeholder text
+                                |> Array.indexedMap
+                                    (\i piece ->
+                                        if i == 0 then
+                                            [ Plain piece ]
 
-                else
-                    [ Html.a [ Attr.href href, Attr.target "_blank", Attr.rel "noopener" ] [ Html.text text ]
-                    , Html.text part
-                    ]
+                                        else
+                                            [ Linked link, Plain piece ]
+                                    )
+                                |> Array.flatten
+
+                        _ ->
+                            [ part ]
+                )
+                parts
+        )
+        [ Plain (t model key) ]
+        links
+        |> Array.map
+            (\part ->
+                when part is
+                    Plain text ->
+                        Html.text text
+
+                    Linked link ->
+                        Html.a [ Attr.href link.href, Attr.target "_blank", Attr.rel "noopener" ] [ Html.text link.text ]
             )
-        |> Array.flatten
+
+
+type Part
+    = Plain String
+    | Linked { placeholder : String, text : String, href : String }
 
 
 percent : Float -> String

@@ -4,11 +4,14 @@ module Lesson exposing
     , Item
     , Lesson
     , Reading(..)
+    , Unit
     , Writing(..)
     , drills
+    , inUnit
     , introduce
     , review
     , symbolsOf
+    , units
     , unlocked
     , wordList
     , words
@@ -30,7 +33,8 @@ vocabulary, a hand-picked list of basic words, kept to those the lesson's
 symbols can type and ranked by how much they use the focus.
 
 @docs Course, Writing, Reading, Lesson, Focus
-@docs introduce, review, wordList
+@docs introduce, review, inUnit, wordList
+@docs Unit, units
 @docs unlocked, symbolsOf
 @docs Item, words, drills
 
@@ -58,10 +62,13 @@ type Writing
 the more basic first. `notes` are keys of the course's instructions in the
 translations (`notes.ja.nn`), for the game to show. `layout` is the layout
 the course is for; a Japanese course has none, as romaji is typed on whatever
-layout with Latin letters the player has.
+layout with Latin letters the player has. `language` is the language taught,
+as a language tag (`en`, `ko`): a menu lists the languages, then each
+language's courses.
 -}
 type alias Course =
     { id : String
+    , language : String
     , writing : Writing
     , reads : Reading
     , layout : Maybe Layout
@@ -92,27 +99,69 @@ type Focus
 
 
 {-| A lesson: an identifier for saving progress, the symbols it brings in
-(written as one string, spaces ignored), its focus, and keys of notes to show
-with it.
+(written as one string, spaces ignored), its focus, keys of notes to show
+with it, and the unit it is in.
 -}
 type alias Lesson =
     { id : String
     , new : String
     , focus : Focus
     , notes : Array String
+    , unit : String
     }
 
 
 {-| A lesson that brings in symbols and practises them. -}
 introduce : String -> String -> Lesson
 introduce lessonId new =
-    { id = lessonId, new = new, focus = NewSymbols, notes = [] }
+    { id = lessonId, new = new, focus = NewSymbols, notes = [], unit = "" }
 
 
 {-| A lesson that brings in nothing and practises a row, a hand or a finger. -}
 review : String -> Focus -> Lesson
 review lessonId focus =
-    { id = lessonId, new = "", focus = focus, notes = [] }
+    { id = lessonId, new = "", focus = focus, notes = [], unit = "" }
+
+
+{-| Lessons put in a unit, by its identifier (`home`), which is also the key
+of its name in the translations (`units.home`). A course's lessons go unit by
+unit, so a menu can show one unit at a time.
+-}
+inUnit : String -> (lessons : Array Lesson) -> (r : Array Lesson where Array.length r == Array.length lessons)
+inUnit unitId lessons =
+    Array.map (\lesson -> { lesson | unit = unitId }) lessons
+
+
+{-| A run of a course's lessons in one unit: its identifier, the index of its
+first lesson, and how many it has.
+-}
+type alias Unit =
+    { id : String
+    , first : Int
+    , count : Int
+    }
+
+
+{-| A course's units, in order. -}
+units : Course -> Array Unit
+units course =
+    Array.foldl
+        (\lesson acc ->
+            when Array.last acc.found is
+                Just unit ->
+                    if unit.id == lesson.unit then
+                        { found = Array.set (Array.length acc.found - 1) { unit | count = unit.count + 1 } acc.found, index = acc.index + 1 }
+
+                    else
+                        { found = Array.pushLast { id = lesson.unit, first = acc.index, count = 1 } acc.found, index = acc.index + 1 }
+
+                -- the first lesson
+                Nothing ->
+                    meant Reason.Absent { found = [ { id = lesson.unit, first = acc.index, count = 1 } ], index = acc.index + 1 }
+        )
+        { found = [], index = 0 }
+        course.lessons
+        |> .found
 
 
 {-| A vocabulary written as lines of words separated by spaces, so a list

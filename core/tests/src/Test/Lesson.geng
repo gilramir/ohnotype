@@ -94,6 +94,39 @@ suite =
                  in
                  [ Array.member "fff" texts, Array.member "fj" texts ]
                 )
+        , check "every course: each lesson is in a unit, and each unit's lessons are together" <| \_ ->
+            Expect.equal []
+                (Courses.all
+                    |> Array.mapAndKeepJust
+                        (\course ->
+                            let
+                                found =
+                                    Lesson.units course
+
+                                ids =
+                                    Array.map .id found
+
+                                distinct =
+                                    Array.foldl
+                                        (\x acc ->
+                                            if Array.member x acc then
+                                                acc
+
+                                            else
+                                                Array.pushLast x acc
+                                        )
+                                        []
+                                        ids
+                            in
+                            if Array.member "" ids || Array.length distinct /= Array.length ids || Array.foldl (\u n -> n + u.count) 0 found /= Array.length course.lessons then
+                                Just course.id
+
+                            else
+                                Nothing
+                        )
+                )
+        , check "English: the home row is the first unit, of six lessons" <| \_ ->
+            Expect.equal (Just { id = "home", first = 0, count = 6 }) (Array.first (Lesson.units Courses.english))
         , check "English: capitals are drilled as capitalised words, not AAA" <| \_ ->
             let
                 index =

@@ -1,4 +1,4 @@
-module Keys exposing (onBlur, onKeyDown)
+module Keys exposing (focus, onBlur, onKeyDown)
 
 {-| The keyboard as the game reads it, for `Command.listen`.
 
@@ -15,12 +15,16 @@ listens itself:
   - It drops the keydowns of a key held down (`repeat`), which would
     otherwise come as a stream of misses.
 
+While a text field has the focus (a player typing their name) the field
+keeps its keys: only Enter and Escape come through, and not while an input
+method is composing, whose Enter picks a word.
+
 Every other keydown comes through, modifiers among them, with both its place
 (`code`) and its character (`key`): turning one into a keystroke, or into
 nothing, is `Keyboard.Layout.fromKeyDown`'s job, or `fromCharacter`'s for a
 course read by characters.
 
-@docs onKeyDown, onBlur
+@docs onKeyDown, onBlur, focus
 
 -}
 
@@ -49,6 +53,14 @@ onBlur msg source =
         |> Task.map remover
 
 
+{-| Give the focus to the element with this `id`, once it is drawn: a text
+field, so a player can type in it at once.
+-}
+focus : String -> Task x {}
+focus elementId =
+    focusExtern elementId
+
+
 remover : Handle -> Listener
 remover handle =
     Command.listener (removeExtern handle)
@@ -67,3 +79,7 @@ onBlurExtern : msg -> Source msg -> Task x Handle
 
 @extern(js, "Keys", "remove")
 removeExtern : Handle -> Task x {}
+
+
+@extern(js, "Keys", "focus")
+focusExtern : String -> Task x {}

@@ -95,11 +95,11 @@ async function run(browserType, name, port) {
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.waitForSelector(".menu");
   await page.screenshot({ path: `${out}/${name}-menu.png` });
-  // the menu from the keyboard: the course's number, the arrows (four
-  // lessons across), Enter
+  // the menu from the keyboard: the language's number (its first course;
+  // the courses given are each their language's first), ↓ once for each
+  // lesson, through the units, then Enter
   await page.keyboard.press(`Digit${courseIndex + 1}`);
-  for (let i = 0; i < Math.floor(lessonIndex / 4); i++) await page.keyboard.press("ArrowDown");
-  for (let i = 0; i < lessonIndex % 4; i++) await page.keyboard.press("ArrowRight");
+  for (let i = 0; i < lessonIndex; i++) await page.keyboard.press("ArrowDown");
   const chosen = await page.locator(".lesson.selected").innerText();
   await page.keyboard.press("Enter");
   await page.waitForSelector(".arena");
