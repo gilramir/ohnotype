@@ -41,8 +41,12 @@ browser-test: site
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ko 1 13 slow
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ja 3 0 slow
 
+# Serve the site to the LAN, on every address, IPv4 and IPv6 alike.
+PORT ?= 8000
+
 serve: site
-	cd $(SITE) && python3 -m http.server 8000
+	@echo "Serving on port $(PORT): http://$$(hostname -I | cut -d' ' -f1):$(PORT)/"
+	cd $(SITE) && python3 -m http.server --bind :: $(PORT)
 
 clean:
 	rm -rf $(BUILD)

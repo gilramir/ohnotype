@@ -28,7 +28,7 @@ its compiler built and its devbox's Node 22):
 
 ```sh
 make site                       # build the game into build/site, a static directory
-make serve                      # … and serve it on http://localhost:8000
+make serve                      # … and serve it to the LAN on port 8000 (PORT=…), IPv4 and IPv6
 make browser-test               # play rounds in Chromium and Firefox (Playwright from geng-lang)
 make test                       # build and run the core's tests
 make test ARGS="-v 'Typing.*'"  # one suite, a line per test
