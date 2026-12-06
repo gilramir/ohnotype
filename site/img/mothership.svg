@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 56">
+  <!-- A mothership, for long words. -->
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9a4ff" />
+      <stop offset="0.55" stop-color="#6a4bd6" />
+      <stop offset="1" stop-color="#2c1a70" />
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0eaff" />
+      <stop offset="1" stop-color="#9c86f0" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="70" cy="34" rx="66" ry="17" fill="url(#hull)" stroke="#1d1050" stroke-width="2.5" />
+  <path d="M40 26 Q42 8 70 8 Q98 8 100 26 Z" fill="url(#deck)" stroke="#1d1050" stroke-width="2" />
+  <rect x="56" y="13" width="28" height="6" rx="3" fill="#7ff6ff" opacity="0.85" />
+  <g fill="#ffd23f" stroke="#4a3000" stroke-width="1">
+    <circle cx="18" cy="38" r="3.2" />
+    <circle cx="38" cy="43" r="3.2" />
+    <circle cx="58" cy="45" r="3.2" />
+    <circle cx="82" cy="45" r="3.2" />
+    <circle cx="102" cy="43" r="3.2" />
+    <circle cx="122" cy="38" r="3.2" />
+  </g>
+</svg>

@@ -67,12 +67,14 @@ picked.
 type alias Candidate =
     { target : Typing.Target
     , weight : Float
+    , emphasis : Float
     }
 
 
 {-| An enemy: its lane (0 top left, 1 top right, 2 bottom left, 3 bottom
 right), how far it has come (0 at the corner of the screen, 1 at the shield),
-how fast (per millisecond), and its word, as typed so far.
+how fast (per millisecond), its word, as typed so far, and how much the word
+uses the lesson's focus, from 0 to 1 (`Lesson.Item`'s `emphasis`).
 -}
 type alias Enemy =
     { id : Int
@@ -80,6 +82,7 @@ type alias Enemy =
     , distance : Float
     , speed : Float
     , progress : Typing.Progress
+    , emphasis : Float
     }
 
 
@@ -166,7 +169,7 @@ start config =
             (\item ->
                 when Typing.target config.layout item.text is
                     Ok target ->
-                        Just { target = target, weight = 0.3 + item.emphasis }
+                        Just { target = target, weight = 0.3 + item.emphasis, emphasis = item.emphasis }
 
                     Err _ ->
                         meant Reason.Untypeable Nothing
@@ -349,6 +352,7 @@ spawn game =
                                 , distance = 0
                                 , speed = 1 / flight
                                 , progress = Typing.start candidate.target
+                                , emphasis = candidate.emphasis
                                 }
                         in
                         { game

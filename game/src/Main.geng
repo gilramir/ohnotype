@@ -457,7 +457,11 @@ pressed event model =
                 act event (resultActions model round) model
 
         Menu ->
-            act event (menuActions model) model
+            if model.keyboardShown then
+                act event (keyboardActions model) model
+
+            else
+                act event (menuActions model) model
 
 
 -- ACTIONS
@@ -672,6 +676,7 @@ Enter or Space to start the one chosen.
 menuActions : Model -> Array Action
 menuActions model =
     settingsActions model model.choice.course
+        ++ keyboardAction model model.choice.course
         ++ Array.indexedMap
             (\i c -> { label = t model ("courses." ++ c.id), keys = [ "Digit" ++ String.fromInt (i + 1) ], msg = PickCourse c })
             Courses.all
@@ -1009,6 +1014,7 @@ viewMenu model =
                        )
                 )
             )
+        , Html.div [ Attr.class "tools" ] (Array.map actionButton (keyboardAction model course))
         , Html.h2 [] [ Html.text (t model "ui.lessons") ]
         , Html.ol [ Attr.class "lessons", Attr.lang (languageOf course) ]
             (Array.indexedMap
@@ -1028,6 +1034,12 @@ viewMenu model =
                 course.lessons
             )
         , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.menuHelp") ]
+        , if model.keyboardShown then
+            Html.div [ Attr.class "modal" ]
+                [ viewKeyboard model course (Array.getProven model.choice.lesson course.lessons) [] ]
+
+          else
+            Html.text ""
         ]
 
 
@@ -1256,6 +1268,10 @@ percent f =
     String.fromInt (Math.round (f * 100)) ++ "%"
 
 
+{-| A shield: a curved plate in front of the ship, brightest at its outer
+edge, drawn by `.shield` and `.plate` in the style sheet (a ring cut to its
+quarter). A lost one is a dotted outline of where it was.
+-}
 viewShield : Game -> Int -> Bool -> Html Msg
 viewShield game lane up =
     let
@@ -1279,9 +1295,55 @@ viewShield game lane up =
             , { name = "hit", on = hit }
             ]
          ]
-            ++ at (shieldSpot lane)
+            ++ at middle
         )
-        []
+        [ Html.div [ Attr.class "plate" ] [] ]
+
+
+{-| What an enemy looks like follows its word, so that the screen can be read
+at a glance: a dart for a short word (two kinds, to vary), a saucer for most,
+a mothership for a long one. One whose word leans on the lesson's focus
+(its new letters, its row) glows.
+-}
+lookOf : Game.Enemy -> { sprite : String, kind : String }
+lookOf enemy =
+    let
+        strokes =
+            Typing.strokeCount enemy.progress.target
+    in
+    if strokes <= 3 then
+        { sprite =
+            if modBy 2 enemy.id == 0 then
+                "img/dart.svg"
+
+            else
+                "img/dart-wing.svg"
+        , kind = "dart"
+        }
+
+    else if strokes >= 8 then
+        { sprite = "img/mothership.svg", kind = "mothership" }
+
+    else
+        { sprite = "img/enemy.svg", kind = "saucer" }
+
+
+{-| How far a dart is turned to face its way, from its nose's right: along
+its lane, as on a board of about 3:2. -}
+heading : Int -> Int
+heading lane =
+    when lane is
+        0 ->
+            33
+
+        1 ->
+            147
+
+        2 ->
+            -33
+
+        _ ->
+            -147
 
 
 viewEnemy : Game -> Game.Enemy -> Html Msg
@@ -1292,12 +1354,29 @@ viewEnemy game enemy =
 
         isLocked =
             game.locked == Just enemy.id
+
+        look =
+            lookOf enemy
     in
     Html.div
-        ([ Attr.classList [ { name = "enemy", on = True }, { name = "locked", on = isLocked } ] ]
+        ([ Attr.classList
+            [ { name = "enemy", on = True }
+            , { name = "locked", on = isLocked }
+            , { name = "keen", on = enemy.emphasis >= 0.5 }
+            ]
+         ]
             ++ at (enemySpot { lane = enemy.lane, distance = enemy.distance })
         )
-        [ Html.img [ Attr.src "img/enemy.svg", Attr.alt "", Attr.class "enemy-ship" ] []
+        [ Html.img
+            ([ Attr.src look.sprite, Attr.alt "", Attr.class ("enemy-ship " ++ look.kind) ]
+                ++ (if look.kind == "dart" then
+                        [ Attr.style "transform" ("rotate(" ++ String.fromInt (heading enemy.lane) ++ "deg)") ]
+
+                    else
+                        []
+                   )
+            )
+            []
         , Html.div [ Attr.class "word" ]
             [ Html.span [ Attr.class "done" ] [ Html.text shown.done ]
             , Html.span
@@ -1363,7 +1442,7 @@ viewEffect game shown =
 orKeyboard : Model -> Round -> Html Msg -> Html Msg
 orKeyboard model round overlay =
     if model.keyboardShown then
-        viewKeyboard model round
+        viewKeyboard model round.course (Array.getProven round.lesson round.course.lessons) round.game.stats.missed
 
     else
         overlay
@@ -1373,14 +1452,11 @@ orKeyboard model round overlay =
 with Shift, tinted by the finger that presses it, the lesson's new keys
 marked, and the keys missed in the round.
 -}
-viewKeyboard : Model -> Round -> Html Msg
-viewKeyboard model round =
+viewKeyboard : Model -> Course -> Lesson -> Array Keystroke -> Html Msg
+viewKeyboard model course lesson missed =
     let
         layout =
-            round.game.layout
-
-        lesson =
-            Array.getProven round.lesson round.course.lessons
+            layoutOf course
 
         keysOf strokes =
             Array.map .key strokes
@@ -1390,7 +1466,7 @@ viewKeyboard model round =
                 |> Array.mapAndFlatten (\symbol -> Layout.sequenceFor layout symbol |> Maybe.map keysOf |> Maybe.withDefault (meant Reason.Untypeable []))
 
         missedKeys =
-            keysOf round.game.stats.missed
+            keysOf missed
 
         shown level key =
             when Layout.output layout { key = key, level = level } is
@@ -1440,18 +1516,25 @@ viewKeyboard model round =
     in
     Html.div [ Attr.class "overlay keyboard" ]
         [ Html.h2 [] [ Html.text (Layout.name layout) ]
-        , Html.div [ Attr.class "keys", Attr.lang (languageOf round.course) ]
+        , Html.div [ Attr.class "keys", Attr.lang (languageOf course) ]
             [ row "number" Key.numberRow
             , row "top" Key.topRow
             , row "home" Key.homeRow
             , row "bottom" Key.bottomRow
             ]
         , Html.p [ Attr.class "legend" ]
-            [ Html.span [ Attr.class "swatch new" ] []
-            , Html.text (t model "ui.keyboardNew")
-            , Html.span [ Attr.class "swatch missed" ] []
-            , Html.text (t model "ui.keyboardMissed")
-            ]
+            ([ Html.span [ Attr.class "swatch new" ] []
+             , Html.text (t model "ui.keyboardNew")
+             ]
+                ++ (if Array.isEmpty missed then
+                        []
+
+                    else
+                        [ Html.span [ Attr.class "swatch missed" ] []
+                        , Html.text (t model "ui.keyboardMissed")
+                        ]
+                   )
+            )
         , Html.div [ Attr.class "buttons" ] (Array.map actionButton (keyboardActions model))
         ]
 

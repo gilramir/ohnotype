@@ -268,54 +268,57 @@ button:focus-visible {
   opacity: 0.15;
 }
 
+/* Shields: a curved plate in front of the ship for each lane, brightest at
+   its outer edge and fading in towards the ship. Each is a ring around the
+   ship (.plate's radial gradient) cut to its quarter by a mask that starts
+   at --from, measured clockwise from straight up. A lost one is a dotted
+   outline of where it was; one just hit flashes red. */
 .shield {
-  width: 13cqmin;
-  height: 13cqmin;
+  width: 34cqmin;
+  height: 34cqmin;
+  pointer-events: none;
+  filter: drop-shadow(0 0 0.9cqmin #59d8ffaa);
+}
+
+.shield .plate {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
-  border: 0.9cqmin solid transparent;
-  filter: drop-shadow(0 0 0.8cqmin #59d8ff);
+  background: radial-gradient(closest-side, transparent 74%, rgba(89, 216, 255, 0.4) 84%, #d9fbff 95%, #ffffff 98%, transparent 100%);
+  -webkit-mask: conic-gradient(from var(--from), #000 0deg 80deg, transparent 80deg);
+  mask: conic-gradient(from var(--from), #000 0deg 80deg, transparent 80deg);
 }
 
-.shield-0 {
-  border-top-color: #59d8ff;
-  border-left-color: #59d8ff;
-}
-
-.shield-1 {
-  border-top-color: #59d8ff;
-  border-right-color: #59d8ff;
-}
-
-.shield-2 {
-  border-bottom-color: #59d8ff;
-  border-left-color: #59d8ff;
-}
-
-.shield-3 {
-  border-bottom-color: #59d8ff;
-  border-right-color: #59d8ff;
-}
+.shield-0 { --from: 275deg; }
+.shield-1 { --from: 5deg; }
+.shield-3 { --from: 95deg; }
+.shield-2 { --from: 185deg; }
 
 .shield.down {
-  opacity: 0.12;
   filter: none;
 }
 
+.shield.down .plate {
+  background: radial-gradient(closest-side, transparent 85%, rgba(89, 216, 255, 0.45) 86%, rgba(89, 216, 255, 0.45) 89%, transparent 90%);
+  -webkit-mask:
+    conic-gradient(from var(--from), #000 0deg 80deg, transparent 80deg),
+    repeating-conic-gradient(from var(--from), #000 0deg 2.5deg, transparent 2.5deg 6deg);
+  -webkit-mask-composite: source-in;
+  mask:
+    conic-gradient(from var(--from), #000 0deg 80deg, transparent 80deg),
+    repeating-conic-gradient(from var(--from), #000 0deg 2.5deg, transparent 2.5deg 6deg);
+  mask-composite: intersect;
+}
+
 .shield.hit {
-  opacity: 1;
   filter: drop-shadow(0 0 2cqmin #ff4040);
-  border-color: transparent;
+}
+
+.shield.hit .plate {
+  background: radial-gradient(closest-side, transparent 74%, rgba(255, 64, 64, 0.45) 84%, #ffb0b0 95%, #ffffff 98%, transparent 100%);
+  -webkit-mask: conic-gradient(from var(--from), #000 0deg 80deg, transparent 80deg);
+  mask: conic-gradient(from var(--from), #000 0deg 80deg, transparent 80deg);
   animation: flash 0.15s steps(2) infinite;
-}
-
-.shield-0.hit,
-.shield-1.hit {
-  border-top-color: #ff6060;
-}
-
-.shield-2.hit,
-.shield-3.hit {
-  border-bottom-color: #ff6060;
 }
 
 @keyframes flash {
@@ -334,6 +337,26 @@ button:focus-visible {
 .enemy-ship {
   width: 7cqmin;
   filter: drop-shadow(0 0 0.8cqmin #ff5fb088);
+}
+
+/* The kinds, by the word (lookOf in game/src/Main.geng). */
+.enemy-ship.dart {
+  width: 6cqmin;
+  filter: drop-shadow(0 0 0.8cqmin #ff8a5a88);
+}
+
+.enemy-ship.mothership {
+  width: 12cqmin;
+  filter: drop-shadow(0 0 1cqmin #9c86f088);
+}
+
+/* A word that leans on the lesson's focus glows. */
+.enemy.keen .enemy-ship {
+  filter: drop-shadow(0 0 0.5cqmin #fff3b0) drop-shadow(0 0 1.4cqmin #ffd23f);
+}
+
+.enemy.keen .word {
+  border-color: #ffd23f66;
 }
 
 .word {
@@ -582,4 +605,28 @@ button:focus-visible {
 
 .swatch.missed {
   border-color: #ff5a5a;
+}
+
+/* The keyboard's picture over the menu, sized by the window. */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 24, 0.85);
+  backdrop-filter: blur(4px);
+  container-type: size;
+}
+
+.modal .overlay {
+  position: relative;
+  background: #0d1333;
+  left: auto;
+  top: auto;
+}
+
+.menu .tools {
+  margin-top: 0.8rem;
 }

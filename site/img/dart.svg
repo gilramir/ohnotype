@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40">
+  <!-- A dart, nose to the right: the game turns it to face its way. -->
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb0b0" />
+      <stop offset="0.5" stop-color="#ff4d4d" />
+      <stop offset="1" stop-color="#8f1414" />
+    </linearGradient>
+    <radialGradient id="flame" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="0.4" stop-color="#ffd23f" />
+      <stop offset="1" stop-color="#ff7a00" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <ellipse cx="10" cy="20" rx="10" ry="6" fill="url(#flame)" />
+  <path d="M60 20 L14 4 L22 20 L14 36 Z" fill="url(#hull)" stroke="#5c0a0a" stroke-width="2" stroke-linejoin="round" />
+  <path d="M58 20 L26 15 L28 20 L26 25 Z" fill="#ffe0e0" opacity="0.8" />
+</svg>

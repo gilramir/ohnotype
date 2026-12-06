@@ -32,7 +32,7 @@ SCREENS = {
     "shield down": ["ui.goOn", "ui.quit", "ui.keyboard"],
     "results": ["ui.again", "ui.next", "ui.menu", "ui.keyboard"],
     "keyboard": ["ui.close"],
-    "menu": [["ui.soundOn", "ui.soundOff"], ["ui.musicOn", "ui.musicOff"], ["ui.thaiLooped", "ui.thaiLoopless"]],
+    "menu": [["ui.soundOn", "ui.soundOff"], ["ui.musicOn", "ui.musicOff"], ["ui.thaiLooped", "ui.thaiLoopless"], "ui.keyboard"],
 }
 
 
