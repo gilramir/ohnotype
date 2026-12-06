@@ -71,10 +71,10 @@ suite =
                                 (\i l ->
                                     let
                                         drillCount =
-                                            Array.length (Lesson.drills (layoutOf course) course i)
+                                            Array.length (drillsAt (layoutOf course) course i)
 
                                         wordCount =
-                                            Array.length (Lesson.words (layoutOf course) course i)
+                                            Array.length (wordsAt (layoutOf course) course i)
                                     in
                                     if drillCount > 0 || wordCount >= 5 then
                                         Nothing
@@ -90,7 +90,7 @@ suite =
             Expect.equal [ True, True ]
                 (let
                     texts =
-                        Lesson.drills UsQwerty.layout Courses.english 0 |> Array.map .text
+                        drillsAt UsQwerty.layout Courses.english 0 |> Array.map .text
                  in
                  [ Array.member "fff" texts, Array.member "fj" texts ]
                 )
@@ -98,13 +98,13 @@ suite =
             Expect.equal [ True, False ]
                 (let
                     texts =
-                        Lesson.words UsQwerty.layout Courses.english 5 |> Array.map .text
+                        wordsAt UsQwerty.layout Courses.english 5 |> Array.map .text
                  in
                  [ Array.member "salad" texts, Array.any (String.contains "e") texts ]
                 )
         , check "English: the e and i lesson ranks the words that use them most first" <| \_ ->
             Expect.equal (Just True)
-                (Lesson.words UsQwerty.layout Courses.english 6
+                (wordsAt UsQwerty.layout Courses.english 6
                     |> Array.get 0
                     |> Maybe.map (\item -> item.emphasis >= 0.5 && (String.contains "e" item.text || String.contains "i" item.text))
                 )
@@ -112,7 +112,7 @@ suite =
             Expect.equal [ True, True, False ]
                 (let
                     texts =
-                        Lesson.words (layoutOf Courses.korean) Courses.korean 1 |> Array.map .text
+                        wordsAt (layoutOf Courses.korean) Courses.korean 1 |> Array.map .text
                  in
                  [ Array.member "나라" texts, Array.member "아이" texts, Array.member "엄마" texts ]
                 )
@@ -120,13 +120,13 @@ suite =
             Expect.equal [ True, True ]
                 (let
                     texts =
-                        Lesson.drills (layoutOf Courses.korean) Courses.korean 0 |> Array.map .text
+                        drillsAt (layoutOf Courses.korean) Courses.korean 0 |> Array.map .text
                  in
                  [ Array.member "라" texts, Array.member "알" texts ]
                 )
         , check "Korean: the top row review ranks top-row words first" <| \_ ->
             Expect.equal (Just True)
-                (Lesson.words (layoutOf Courses.korean) Courses.korean 9
+                (wordsAt (layoutOf Courses.korean) Courses.korean 9
                     |> Array.get 0
                     |> Maybe.map (\item -> item.emphasis >= 0.5)
                 )
@@ -137,29 +137,29 @@ suite =
                 ([ 0, 1, 2 ]
                     |> Array.mapAndFlatten
                         (\i ->
-                            Lesson.drills (layoutOf Courses.thai) Courses.thai i
-                                ++ Lesson.words (layoutOf Courses.thai) Courses.thai i
+                            drillsAt (layoutOf Courses.thai) Courses.thai i
+                                ++ wordsAt (layoutOf Courses.thai) Courses.thai i
                         )
                     |> Array.map .text
                     |> Array.keepIf (String.any (\c -> String.contains (String.fromChar c) "่้๊๋"))
                 )
         , check "Thai: the tone lesson drills ก่า and has ห้า" <| \_ ->
             Expect.equal [ True, True ]
-                [ Lesson.drills (layoutOf Courses.thai) Courses.thai 3 |> Array.any (\item -> item.text == "ก่า")
-                , Lesson.words (layoutOf Courses.thai) Courses.thai 3 |> Array.any (\item -> item.text == "ห้า")
+                [ drillsAt (layoutOf Courses.thai) Courses.thai 3 |> Array.any (\item -> item.text == "ก่า")
+                , wordsAt (layoutOf Courses.thai) Courses.thai 3 |> Array.any (\item -> item.text == "ห้า")
                 ]
         , check "Japanese: small kana drill after the kana they go with" <| \_ ->
             Expect.equal [ True, False ]
                 (let
                     texts =
-                        Lesson.drills UsQwerty.layout Courses.japaneseHiragana 13 |> Array.map .text
+                        drillsAt UsQwerty.layout Courses.japaneseHiragana 13 |> Array.map .text
                  in
                  [ Array.member "きゃ" texts, Array.member "かゃ" texts ]
                 )
         , check "Japanese: っ drills as かっか, ん as かん" <| \_ ->
             Expect.equal [ True, True ]
-                [ Lesson.drills UsQwerty.layout Courses.japaneseHiragana 14 |> Array.any (\item -> item.text == "かっか")
-                , Lesson.drills UsQwerty.layout Courses.japaneseHiragana 9 |> Array.any (\item -> item.text == "かん")
+                [ drillsAt UsQwerty.layout Courses.japaneseHiragana 14 |> Array.any (\item -> item.text == "かっか")
+                , drillsAt UsQwerty.layout Courses.japaneseHiragana 9 |> Array.any (\item -> item.text == "かん")
                 ]
         , check "Japanese: the ん lesson carries the note about nn" <| \_ ->
             Expect.equal (Just [ "notes.ja.nn" ]) (Array.get 9 Courses.japaneseHiragana.lessons |> Maybe.map .notes)
@@ -173,10 +173,31 @@ suite =
                 )
         , check "Japanese: the mixed course has phrases" <| \_ ->
             Expect.equal True
-                (Lesson.words UsQwerty.layout Courses.japaneseMixed (Array.length Courses.japaneseMixed.lessons - 1)
+                (wordsAt UsQwerty.layout Courses.japaneseMixed (Array.length Courses.japaneseMixed.lessons - 1)
                     |> Array.any (\item -> item.text == "パンをたべる")
                 )
         ]
+
+
+{-| A lesson's words, or none for a lesson the course does not have: the
+checker cannot see a course's lessons from here, so the test is asked here.
+-}
+wordsAt : Layout -> Course -> Int -> Array Lesson.Item
+wordsAt layout course index =
+    if 0 <= index && index < Array.length course.lessons then
+        Lesson.words layout course index
+
+    else
+        []
+
+
+drillsAt : Layout -> Course -> Int -> Array Lesson.Item
+drillsAt layout course index =
+    if 0 <= index && index < Array.length course.lessons then
+        Lesson.drills layout course index
+
+    else
+        []
 
 
 layoutOf : Course -> Layout

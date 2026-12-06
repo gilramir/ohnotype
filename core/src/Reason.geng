@@ -1,0 +1,25 @@
+module Reason exposing (Reason(..))
+
+{-| Why a fallback runs: each `meant` in the program names one of these, and
+`geng checks` shows it beside the fallback (`geng help checks`).
+
+@docs Reason
+
+-}
+
+
+{-| Why a `Nothing`, an `Err` or a default is what the program wants there.
+-}
+type Reason
+    = {-| an optional part that is not there: a syllable with no final, no word locked, no unit before the first -}
+      Absent
+    | {-| a word or character the layout cannot type, which practice leaves out or counts as a miss -}
+      Untypeable
+    | {-| nothing left to choose from: every lane busy, no word that fits, no enemy to hit -}
+      NoneLeft
+    | {-| a character not of the kind asked about, such as a letter that is not a Hangul syllable -}
+      NotOfKind
+    | {-| a hand-written table (a layout, the kana, the translations) without the entry; the tests check them -}
+      Table
+    | {-| a key the player pressed that the game has no use for, which is neither a keystroke nor a miss -}
+      Input

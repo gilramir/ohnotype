@@ -41,6 +41,7 @@ import Kana
 import Keyboard.Key as Key
 import Keyboard.Layout exposing (Layout)
 import Math
+import Reason
 import Set exposing (Set)
 import Typing
 
@@ -151,7 +152,7 @@ symbolsOf word =
                         Array.map (\s -> String.fromChar s.jamo) stages
 
                     Nothing ->
-                        Hangul.splitJamo c |> Array.map String.fromChar
+                        meant Reason.NotOfKind (Hangul.splitJamo c |> Array.map String.fromChar)
             )
 
 
@@ -167,7 +168,7 @@ type alias Item =
 layout can type, the ones that use its focus most first. Words that do not use
 the focus at all come last, with an emphasis of 0, for variety.
 -}
-words : Layout -> Course -> Int -> Array Item
+words : Layout -> (course : Course) -> (index : Int where 0 <= index && index < Array.length course.lessons) -> Array Item
 words layout course index =
     let
         have =
@@ -175,15 +176,11 @@ words layout course index =
     in
     course.vocabulary
         |> Array.keepIf (\word -> Array.all (\s -> Set.member s have) (symbolsOf word))
-        |> rank layout course index
+        |> rank layout (Array.getProven index course.lessons)
 
 
-rank : Layout -> Course -> Int -> Array String -> Array Item
-rank layout course index texts =
-    let
-        lesson =
-            Array.get index course.lessons
-    in
+rank : Layout -> Lesson -> Array String -> Array Item
+rank layout lesson texts =
     texts
         |> Array.mapAndKeepJust
             (\text ->
@@ -191,17 +188,11 @@ rank layout course index texts =
                     Ok t ->
                         Just
                             { text = text
-                            , emphasis =
-                                when lesson is
-                                    Just l ->
-                                        emphasis l t
-
-                                    Nothing ->
-                                        0
+                            , emphasis = emphasis lesson t
                             }
 
                     Err _ ->
-                        Nothing
+                        meant Reason.Untypeable Nothing
             )
         |> Array.indexedMap (\i item -> { item = item, order = i })
         |> Array.sortBy (\x -> (1000 - Math.round (x.item.emphasis * 1000)) * 1000000 + x.order)
@@ -293,38 +284,36 @@ drills nothing: its practice is words.
     (かっか), ー and ん after a kana.
 
 -}
-drills : Layout -> Course -> Int -> Array Item
+drills : Layout -> (course : Course) -> (index : Int where 0 <= index && index < Array.length course.lessons) -> Array Item
 drills layout course index =
-    when Array.get index course.lessons is
-        Nothing ->
-            []
+    let
+        lesson =
+            Array.getProven index course.lessons
 
-        Just lesson ->
-            let
-                new =
-                    newSymbols lesson
+        new =
+            newSymbols lesson
 
-                have =
-                    unlocked course index |> Set.toArray
+        have =
+            unlocked course index |> Set.toArray
 
-                old =
-                    Array.keepIf (\s -> not (Array.member s new)) have
+        old =
+            Array.keepIf (\s -> not (Array.member s new)) have
 
-                texts =
-                    when course.writing is
-                        Latin ->
-                            letterDrills new old
+        texts =
+            when course.writing is
+                Latin ->
+                    letterDrills new old
 
-                        Korean ->
-                            hangulDrills new have
+                Korean ->
+                    hangulDrills new have
 
-                        Thai ->
-                            thaiDrills new have
+                Thai ->
+                    thaiDrills new have
 
-                        Japanese ->
-                            kanaDrills new old
-            in
-            rank layout course index texts
+                Japanese ->
+                    kanaDrills new old
+    in
+    rank layout lesson texts
 
 
 letterDrills : Array String -> Array String -> Array String
@@ -429,7 +418,7 @@ thaiClass : String -> ThaiClass
 thaiClass s =
     let
         code =
-            String.popFirst s |> Maybe.map (\p -> Char.toCode p.first) |> Maybe.withDefault 0
+            String.popFirst s |> Maybe.map (\p -> Char.toCode p.first) |> Maybe.withDefault (meant Reason.NotOfKind 0)
     in
     if 0x0E01 <= code && code <= 0x0E2E then
         Consonant
@@ -504,7 +493,7 @@ kanaDrills : Array String -> Array String -> Array String
 kanaDrills new old =
     let
         firstChar s =
-            String.popFirst s |> Maybe.map .first |> Maybe.withDefault ' '
+            String.popFirst s |> Maybe.map .first |> Maybe.withDefault (meant Reason.NotOfKind ' ')
 
         plain s =
             let

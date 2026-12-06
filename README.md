@@ -31,6 +31,7 @@ its compiler built and its devbox's Node 22):
 make site                       # build the game into build/site, a static directory
 make serve                      # … and serve it to the LAN on port 8000 (PORT=…), IPv4 and IPv6
 make browser-test               # play rounds in Chromium and Firefox (Playwright from geng-lang)
+make checks                     # what the compiler proves; fails on a new fallback (geng help checks)
 make test                       # build and run the core's tests
 make test ARGS="-v 'Typing.*'"  # one suite, a line per test
 make GENG_LANG=/elsewhere test
@@ -149,3 +150,17 @@ fonts are served from `site/fonts` under the SIL Open Font License. Settings
 
 The translations are built into `game.js` (`tools/embed-locales.py`), as the
 browser package has no HTTP yet.
+
+## What the compiler proves
+
+The core uses Geng's refinement types where the code knew more than the types
+said: a `Typing.Target` has at least one unit and each `Unit` at least one
+spelling, a `Progress` is always at one of its target's units, and the game's
+`Round` and `Choice` are always at one of their course's lessons. Those reads
+use `Array.getProven`, with no default.
+
+Every other fallback (a `Nothing` or `Err` branch, a `withDefault`) that can
+run is marked `meant` with one of the reasons in `Reason`: a part that is
+absent, a character the layout cannot type, nothing left to choose, and so
+on. `make checks` runs `geng checks` against `checks-baseline.tsv`, which is
+empty, so a new fallback that is neither proved nor marked fails it.

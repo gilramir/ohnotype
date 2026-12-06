@@ -50,3 +50,21 @@ package rather than here. Geng is being changed elsewhere for now (December
    reported as "in … a dependency, and this project cannot fix it. Its
    author can". Here the author is this project: `geng checks` already
    counts such packages as our own code, and `geng make` could say the same.
+
+10. **A refined record matched out of a variant loses its rule.** The guide
+    says that when a variant's argument is a refined alias, "every match
+    knows it of what it binds", but `InPlay round` (with `type alias Round`
+    refined and `type Screen = … | InPlay Round`) is not known to keep
+    `Round`'s rule, nor is the `choice` of `Started { choice, seed }`.
+    Reading the same `Round` passed as an argument is proved. *Meanwhile:*
+    `game/src/Main.geng` does what needs the rule in functions that take a
+    `Round` or `Choice` (`startRound`, `withGame`, `again`).
+
+11. **`Array.isEmpty` is not a fact.** `if Array.isEmpty us then … else
+    { units = us }` does not show `Array.length us > 0`. *Meanwhile:*
+    `Array.length us == 0`.
+
+12. **A top-level value's length, from another module.** A test calling
+    `Lesson.words layout Courses.english 5` cannot be proved, though
+    `Courses.english.lessons` is a literal. *Meanwhile:* the tests ask
+    through helpers that test the index (`wordsAt`, `drillsAt`).

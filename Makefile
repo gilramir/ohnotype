@@ -6,7 +6,7 @@ GENG      := GENG_BIN=$(COMPILER)/geng GENG_CORE=$(GENG_LANG)/vendor/gren-lang/c
 
 BUILD := build
 
-.PHONY: test site serve browser-test clean
+.PHONY: test site serve browser-test checks clean
 
 test: $(BUILD)/core-tests
 	$(NODE) $(BUILD)/core-tests $(ARGS)
@@ -45,6 +45,13 @@ browser-test: site
 
 # Serve the site to the LAN, on every address, IPv4 and IPv6 alike.
 PORT ?= 8000
+
+# What the compiler proves about the game, core and web (geng help checks),
+# held to checks-baseline.tsv: a fallback that can run and is not marked
+# meant, or a check left open, that is not on the list fails. The list is
+# empty, and should stay so.
+checks: $(BUILD)/gen/Locales.geng
+	cd game && $(GENG) checks Main --baseline=../checks-baseline.tsv
 
 serve: site
 	@echo "Serving on port $(PORT): http://$$(hostname -I | cut -d' ' -f1):$(PORT)/"

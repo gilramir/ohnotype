@@ -41,6 +41,7 @@ nothing.
 import Hangul
 import Kana
 import Keyboard.Layout as Layout exposing (Keystroke, Layout)
+import Reason
 
 
 {-| One way to type a unit: its keystrokes, and the unit's text as it looks
@@ -52,21 +53,26 @@ type alias Spelling =
     }
 
 
-{-| A piece of the word: its text and its spellings, the usual one first. -}
+{-| A piece of the word: its text and its spellings, the usual one first.
+There is always at least one.
+-}
 type alias Unit =
     { text : String
-    , spellings : Array Spelling
+    , spellings : Array Spelling where Array.length spellings > 0
     }
 
 
-{-| A word, ready to type. -}
+{-| A word, ready to type. It always has at least one unit: an empty word is
+not a target.
+-}
 type alias Target =
     { word : String
-    , units : Array Unit
+    , units : Array Unit where Array.length units > 0
     }
 
 
-{-| A word as a target on a layout, or the characters the layout cannot type.
+{-| A word as a target on a layout, or the characters the layout cannot type
+(none, for an empty word).
 -}
 target : Layout -> String -> Result (Array String) Target
 target layout word =
@@ -96,41 +102,39 @@ target layout word =
                 Array.map (unitFor layout) pieces
                     |> collect
     in
-    Result.map (\us -> { word = word, units = us }) units
+    Result.andThen
+        (\us ->
+            if Array.length us == 0 then
+                Err []
+
+            else
+                Ok { word = word, units = us }
+        )
+        units
 
 
 {-| All the values, or all the characters that were missing. -}
 collect : Array (Result (Array String) a) -> Result (Array String) (Array a)
 collect results =
-    let
-        missing =
-            Array.mapAndFlatten
-                (\r ->
-                    when r is
-                        Err m ->
-                            m
+    Array.foldl
+        (\r acc ->
+            when r is
+                Ok value ->
+                    Result.map (Array.pushLast value) acc
 
-                        Ok _ ->
-                            []
-                )
-                results
-    in
-    if Array.isEmpty missing then
-        Ok
-            (Array.mapAndKeepJust
-                (\r ->
-                    when r is
-                        Ok u ->
-                            Just u
+                Err missing ->
+                    meant Reason.Untypeable
+                        (when acc is
+                            Ok _ ->
+                                Err missing
 
-                        Err _ ->
-                            Nothing
-                )
-                results
-            )
-
-    else
-        Err (dedupe missing)
+                            Err before ->
+                                meant Reason.Untypeable (Err (before ++ missing))
+                        )
+        )
+        (Ok [])
+        results
+        |> Result.mapError dedupe
 
 
 {-| A kana unit, with every romaji spelling of it the layout can type. -}
@@ -141,32 +145,13 @@ kanaUnit layout piece next =
             Kana.spellings piece next
                 |> Array.mapAndKeepJust
                     (\spelling ->
-                        let
-                            letters =
-                                String.toArray spelling.romaji
-
-                            strokes =
-                                Array.map (\c -> Layout.sequenceFor layout (String.fromChar c)) letters
-                        in
-                        if Array.all (\s -> s /= Nothing) strokes then
-                            Just
-                                { keystrokes = Array.mapAndFlatten (Maybe.withDefault []) strokes
-                                , stages =
-                                    Array.indexedMap
-                                        (\i stage ->
-                                            Array.repeat
-                                                (Array.get i strokes |> Maybe.andThen identity |> Maybe.map Array.length |> Maybe.withDefault 1)
-                                                stage
-                                        )
-                                        spelling.stages
-                                        |> Array.flatten
-                                }
-
-                        else
-                            Nothing
+                        String.toArray spelling.romaji
+                            |> Array.map String.fromChar
+                            |> sequencesFor layout
+                            |> Maybe.map (\strokes -> spelled strokes spelling.stages)
                     )
     in
-    if Array.isEmpty typeable then
+    if Array.length typeable == 0 then
         Err [ piece ]
 
     else
@@ -187,35 +172,40 @@ unitFor layout piece =
     in
     when hangulStages is
         Just stages ->
-            let
-                strokes =
-                    Array.map
-                        (\s -> Layout.sequenceFor layout (String.fromChar s.jamo))
-                        stages
-            in
-            if Array.all (\s -> s /= Nothing) strokes then
-                Ok
-                    { text = piece
-                    , spellings =
-                        [ { keystrokes = Array.mapAndFlatten (Maybe.withDefault []) strokes
-                          , stages =
-                                Array.indexedMap
-                                    (\i s ->
-                                        Array.repeat
-                                            (Array.get i strokes |> Maybe.andThen identity |> Maybe.map Array.length |> Maybe.withDefault 1)
-                                            s.stage
-                                    )
-                                    stages
-                                    |> Array.flatten
-                          }
-                        ]
-                    }
+            when sequencesFor layout (Array.map (\s -> String.fromChar s.jamo) stages) is
+                Just strokes ->
+                    Ok { text = piece, spellings = [ spelled strokes (Array.map .stage stages) ] }
 
-            else
-                Err [ piece ]
+                Nothing ->
+                    meant Reason.Untypeable (Err [ piece ])
 
         Nothing ->
-            alphabeticUnit layout piece
+            meant Reason.NotOfKind (alphabeticUnit layout piece)
+
+
+{-| The keystrokes of each of the texts on the layout, or `Nothing` if the
+layout cannot type one of them.
+-}
+sequencesFor : Layout -> Array String -> Maybe (Array (Array Keystroke))
+sequencesFor layout texts =
+    Array.foldl
+        (\text acc ->
+            Maybe.andThen
+                (\done -> Maybe.map (\strokes -> Array.pushLast strokes done) (Layout.sequenceFor layout text))
+                acc
+        )
+        (Just [])
+        texts
+
+
+{-| A spelling from each letter's keystrokes and the unit as it looks after
+each letter, which it shows for each of that letter's keystrokes.
+-}
+spelled : Array (Array Keystroke) -> Array String -> Spelling
+spelled strokes stages =
+    { keystrokes = Array.flatten strokes
+    , stages = Array.map2 (\letter stage -> Array.repeat (Array.length letter) stage) strokes stages |> Array.flatten
+    }
 
 
 {-| A unit typed a character at a time. A Hangul compound jamo standing alone
@@ -244,7 +234,7 @@ alphabeticUnit layout piece =
                 (\part acc2 ->
                     when Layout.sequenceFor layout (String.fromChar part) is
                         Nothing ->
-                            { acc2 | missing = Array.pushLast text acc2.missing }
+                            meant Reason.Untypeable ({ acc2 | missing = Array.pushLast text acc2.missing })
 
                         Just strokes ->
                             let
@@ -272,7 +262,7 @@ alphabeticUnit layout piece =
                                                             shownBefore ++ accent
 
                                                         _ ->
-                                                            shownBefore
+                                                            meant Reason.NotOfKind shownBefore
                                             )
                                             strokes
                                 , shown = shown
@@ -346,9 +336,8 @@ together should not share any.
 -}
 firstKeystrokes : Target -> Array Keystroke
 firstKeystrokes t =
-    Array.get 0 t.units
-        |> Maybe.map (\u -> Array.mapAndKeepJust (\s -> Array.get 0 s.keystrokes) u.spellings)
-        |> Maybe.withDefault []
+    (Array.getProven 0 t.units).spellings
+        |> Array.mapAndKeepJust (\s -> Array.get 0 s.keystrokes)
         |> Array.foldl
             (\k acc ->
                 if Array.member k acc then
@@ -360,15 +349,15 @@ firstKeystrokes t =
             []
 
 
-{-| How far into a target the player is: the unit, the keystrokes typed in
-it, and the spellings of it those keystrokes still fit (as indexes into
-`spellings`).
+{-| How far into a target the player is: the unit, which is always one of
+the target's, the keystrokes typed in it, and the spellings of it those
+keystrokes still fit.
 -}
 type alias Progress =
     { target : Target
-    , unit : Int
+    , unit : Int where 0 <= unit && unit < Array.length target.units
     , stroke : Int
-    , live : Array Int
+    , live : Array Spelling
     }
 
 
@@ -378,15 +367,12 @@ start t =
     atUnit t 0
 
 
-atUnit : Target -> Int -> Progress
+atUnit : (t : Target) -> (index : Int where 0 <= index && index < Array.length t.units) -> Progress
 atUnit t index =
     { target = t
     , unit = index
     , stroke = 0
-    , live =
-        Array.get index t.units
-            |> Maybe.map (\u -> Array.indexedMap (\i _ -> i) u.spellings)
-            |> Maybe.withDefault []
+    , live = (Array.getProven index t.units).spellings
     }
 
 
@@ -397,22 +383,12 @@ type Outcome
     | Missed
 
 
-liveSpellings : Progress -> Array Spelling
-liveSpellings progress =
-    when Array.get progress.unit progress.target.units is
-        Just u ->
-            Array.mapAndKeepJust (\i -> Array.get i u.spellings) progress.live
-
-        Nothing ->
-            []
-
-
 {-| Whether a spelling still in play is typed in full, while a longer one
 is also in play: the `n` of ん, which could be the start of `nn`.
 -}
 pending : Progress -> Bool
 pending progress =
-    progress.stroke > 0 && Array.any (\s -> Array.length s.keystrokes == progress.stroke) (liveSpellings progress)
+    progress.stroke > 0 && Array.any (\s -> Array.length s.keystrokes == progress.stroke) progress.live
 
 
 {-| The keystroke expected next, by the usual spelling of what is left;
@@ -426,7 +402,7 @@ expected progress =
             |> Maybe.andThen (\s -> Array.get 0 s.keystrokes)
 
     else
-        liveSpellings progress
+        progress.live
             |> Array.findFirst (\s -> Array.length s.keystrokes > progress.stroke)
             |> Maybe.andThen (\found -> Array.get progress.stroke found.value.keystrokes)
 
@@ -440,16 +416,13 @@ and if not, the unit is done and the keystroke starts the next one (`n` then
 press : Layout -> Keystroke -> Progress -> Outcome
 press layout stroke progress =
     let
-        spellings =
-            Array.get progress.unit progress.target.units
-                |> Maybe.map .spellings
-                |> Maybe.withDefault []
+        -- a spelling typed in full (the `n` of ん, waiting) takes no more
+        fits s =
+            if 0 <= progress.stroke && progress.stroke < Array.length s.keystrokes then
+                Layout.same layout (Array.getProven progress.stroke s.keystrokes) stroke
 
-        fits i =
-            Array.get i spellings
-                |> Maybe.andThen (\s -> Array.get progress.stroke s.keystrokes)
-                |> Maybe.map (\want -> Layout.same layout want stroke)
-                |> Maybe.withDefault False
+            else
+                False
 
         matching =
             Array.keepIf fits progress.live
@@ -457,22 +430,16 @@ press layout stroke progress =
         typed =
             progress.stroke + 1
 
-        lengthOf i =
-            Array.get i spellings |> Maybe.map (\s -> Array.length s.keystrokes) |> Maybe.withDefault 0
-
         isLast =
             progress.unit + 1 >= Array.length progress.target.units
     in
-    if Array.isEmpty spellings then
-        Completed
-
-    else if not (Array.isEmpty matching) then
+    if not (Array.isEmpty matching) then
         let
             spelledOut =
-                Array.any (\i -> lengthOf i == typed) matching
+                Array.any (\s -> Array.length s.keystrokes == typed) matching
 
             longer =
-                Array.any (\i -> lengthOf i > typed) matching
+                Array.any (\s -> Array.length s.keystrokes > typed) matching
         in
         if spelledOut && (isLast || not longer) then
             nextUnit progress
@@ -543,10 +510,10 @@ view progress =
                 ""
 
             else
-                liveSpellings progress
+                progress.live
                     |> Array.get 0
                     |> Maybe.andThen (\s -> Array.get (progress.stroke - 1) s.stages)
-                    |> Maybe.withDefault ""
+                    |> Maybe.withDefault (meant Reason.Absent "")
 
         previous =
             Array.get (progress.unit - 1) units
@@ -570,7 +537,7 @@ view progress =
         typing =
             when previous is
                 Nothing ->
-                    plain
+                    meant Reason.Absent plain
 
                 Just syllable ->
                     if progress.stroke == 0 then
@@ -590,13 +557,13 @@ view progress =
                                 { committed = beforePrevious, composing = String.fromChar joined }
 
                             Nothing ->
-                                plain
+                                meant Reason.NotOfKind plain
 
                     else
                         plain
     in
     { done = done
-    , current = Array.get progress.unit units |> Maybe.map .text |> Maybe.withDefault ""
+    , current = (Array.getProven progress.unit units).text
     , rest = textOf (progress.unit + 1) (Array.length units)
     , committed = typing.committed
     , composing = typing.composing

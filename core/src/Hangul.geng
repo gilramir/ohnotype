@@ -23,6 +23,8 @@ types and a person sees alone.
 
 -}
 
+import Reason
+
 
 {-| A syllable's parts, as compatibility jamo. -}
 type alias Syllable =
@@ -117,7 +119,7 @@ compose syllable =
         t =
             when syllable.final is
                 Nothing ->
-                    0
+                    meant Reason.Absent 0
 
                 Just final ->
                     let
@@ -216,12 +218,12 @@ typingStages c =
                         splitJamo syllable.medial
 
                     firstVowel =
-                        Array.get 0 vowelParts |> Maybe.withDefault syllable.medial
+                        Array.get 0 vowelParts |> Maybe.withDefault (meant Reason.Table syllable.medial)
 
                     finalParts =
                         when syllable.final is
                             Nothing ->
-                                []
+                                meant Reason.Absent []
 
                             Just final ->
                                 splitJamo final
@@ -232,7 +234,7 @@ typingStages c =
                     show parts =
                         compose parts
                             |> Maybe.map String.fromChar
-                            |> Maybe.withDefault (String.fromChar c)
+                            |> Maybe.withDefault (meant Reason.NotOfKind (String.fromChar c))
 
                     initialStage =
                         [ { jamo = syllable.initial, stage = String.fromChar syllable.initial } ]
@@ -283,7 +285,7 @@ addFinal syllableChar jamo =
                     final =
                         when syllable.final is
                             Nothing ->
-                                Just jamo
+                                meant Reason.Absent (Just jamo)
 
                             Just first ->
                                 combineFinal first jamo

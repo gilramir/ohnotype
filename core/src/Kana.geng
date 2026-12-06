@@ -34,6 +34,7 @@ Katakana is typed with the same romaji as hiragana, and ー with `-`.
 -}
 
 import Dict exposing (Dict)
+import Reason
 
 
 {-| Whether a character is hiragana (U+3041 to U+3096). -}
@@ -133,7 +134,7 @@ units word =
                                     Array.pushLast (String.fromChar c) acc
 
                             Nothing ->
-                                [ String.fromChar c ]
+                                meant Reason.Absent ([ String.fromChar c ])
                     )
                     []
                     chars
@@ -150,7 +151,7 @@ units word =
                             Array.pushFirst group acc
 
                     Nothing ->
-                        [ group ]
+                        meant Reason.Absent ([ group ])
             )
             []
             grouped
@@ -165,7 +166,7 @@ startsWithN unit =
             String.contains (String.fromChar first) "なにぬねの"
 
         Nothing ->
-            False
+            meant Reason.NotOfKind False
 
 
 {-| One way to type a unit: the romaji, and what the unit looks like after
@@ -221,7 +222,7 @@ segmentsOf unit next =
                             |> Array.map (\segs -> romajiOf segs |> String.takeFirst 1)
 
                     Nothing ->
-                        []
+                        meant Reason.Absent []
 
             startsWithAny letters =
                 Array.any (\s -> String.contains s letters) starts
@@ -337,7 +338,7 @@ segmentsOf unit next =
                     whole ++ parts
 
             Nothing ->
-                []
+                meant Reason.NotOfKind []
 
 
 romajiOf : Array Segment -> String
@@ -389,7 +390,7 @@ the usual spelling first.
 -}
 romajiFor : String -> Array String
 romajiFor hiragana =
-    Dict.get hiragana table |> Maybe.withDefault []
+    Dict.get hiragana table |> Maybe.withDefault (meant Reason.Table [])
 
 
 table : Dict String (Array String)

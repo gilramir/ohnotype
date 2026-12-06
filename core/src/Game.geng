@@ -47,6 +47,7 @@ its word to be typed at the round's pace, which goes up with every word shot.
 import Keyboard.Layout as Layout exposing (Keystroke, Layout)
 import Lesson
 import Random
+import Reason
 import Typing exposing (Outcome(..))
 
 
@@ -171,7 +172,7 @@ start config =
                         Just { target = target, weight = 0.3 + item.emphasis }
 
                     Err _ ->
-                        Nothing
+                        meant Reason.Untypeable Nothing
             )
             config.items
     , seed = config.seed
@@ -323,7 +324,7 @@ spawn game =
         in
         when Array.popFirst freeLanes is
             Nothing ->
-                { game | nextSpawn = game.clock + 250 }
+                meant Reason.NoneLeft ({ game | nextSpawn = game.clock + 250 })
 
             Just lanes ->
                 let
@@ -332,7 +333,7 @@ spawn game =
                 in
                 when pick.found is
                     Nothing ->
-                        { game | nextSpawn = game.clock + 250, seed = pick.seed }
+                        meant Reason.NoneLeft ({ game | nextSpawn = game.clock + 250, seed = pick.seed })
 
                     Just candidate ->
                         let
@@ -369,7 +370,7 @@ pickCandidate : Game -> { found : Maybe Candidate, seed : Random.Seed }
 pickCandidate game =
     when Array.popFirst game.candidates is
         Nothing ->
-            { found = Nothing, seed = game.seed }
+            meant Reason.NoneLeft ({ found = Nothing, seed = game.seed })
 
         Just { first, rest } ->
             let
@@ -432,26 +433,30 @@ press stroke game =
                         Just { enemy = enemy, outcome = Typing.press game.layout stroke enemy.progress }
 
                     Nothing ->
-                        game.enemies
-                            |> Array.sortBy (\e -> 0 - e.distance)
-                            |> Array.mapAndKeepJust
-                                (\e ->
-                                    when Typing.press game.layout stroke e.progress is
-                                        Missed ->
-                                            Nothing
+                        meant Reason.Absent
+                            (game.enemies
+                                |> Array.sortBy (\e -> 0 - e.distance)
+                                |> Array.mapAndKeepJust
+                                    (\e ->
+                                        when Typing.press game.layout stroke e.progress is
+                                            Missed ->
+                                                Nothing
 
-                                        outcome ->
-                                            Just { enemy = e, outcome = outcome }
-                                )
-                            |> Array.first
+                                            outcome ->
+                                                Just { enemy = e, outcome = outcome }
+                                    )
+                                |> Array.first
+                            )
         in
         when chosen is
             Nothing ->
-                if Array.isEmpty game.enemies then
-                    { game = game, cues = [] }
+                meant Reason.NoneLeft
+                    (if Array.isEmpty game.enemies then
+                        { game = game, cues = [] }
 
-                else
-                    { game = miss Nothing game, cues = [ KeyWrong ] }
+                     else
+                        { game = miss Nothing game, cues = [ KeyWrong ] }
+                    )
 
             Just { enemy, outcome } ->
                 when outcome is
@@ -519,7 +524,7 @@ miss wanted game =
                             Array.pushLast stroke stats.missed
 
                         Nothing ->
-                            stats.missed
+                            meant Reason.Absent stats.missed
             }
     }
 

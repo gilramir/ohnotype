@@ -39,6 +39,7 @@ also gives `€` with AltGr. An entry may leave a level empty with `∅`, and
 
 import Dict exposing (Dict)
 import Keyboard.Key as Key exposing (Key)
+import Reason
 
 
 {-| How a script's text turns into keystrokes. `Alphabetic` text is typed a
@@ -175,7 +176,7 @@ define def =
                 (\dead acc ->
                     when Dict.get dead.accent deadStrokes is
                         Nothing ->
-                            acc
+                            meant Reason.Table acc
 
                         Just deadStroke ->
                             Array.foldl
@@ -189,7 +190,7 @@ define def =
                                                 Dict.set pair.result (Array.pushFirst deadStroke baseStrokes) acc2
 
                                             Nothing ->
-                                                acc2
+                                                meant Reason.Table acc2
                                 )
                                 acc
                                 dead.compose
@@ -208,13 +209,7 @@ define def =
 
 zipEntries : Array Key -> Array String -> Array { key : Key, entry : String }
 zipEntries keys texts =
-    Array.indexedMap
-        (\i key ->
-            { key = key
-            , entry = Array.get i texts |> Maybe.withDefault ""
-            }
-        )
-        keys
+    Array.map2 (\key entry -> { key = key, entry = entry }) keys texts
 
 
 addEntry : { key : Key, entry : String } -> Dict Keystroke Output -> Dict Keystroke Output
@@ -232,12 +227,12 @@ addEntry { key, entry } dict =
         (\i token acc ->
             when levelAt i is
                 Nothing ->
-                    acc
+                    meant Reason.Table acc
 
                 Just level ->
                     when parseToken token is
                         Nothing ->
-                            acc
+                            meant Reason.Table acc
 
                         Just out ->
                             Dict.set { key = key, level = level } out acc
@@ -326,7 +321,7 @@ same layout expected typed =
                         output layout typed == Just out
 
                     Nothing ->
-                        False
+                        meant Reason.NotOfKind False
                )
 
 
@@ -428,4 +423,4 @@ fromCharacter layout event =
                 Typed stroke
 
             _ ->
-                Untypeable
+                meant Reason.Untypeable Untypeable
