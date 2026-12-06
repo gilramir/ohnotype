@@ -1,0 +1,37 @@
+module Test.Key exposing (suite)
+
+import Expect
+import Keyboard.Key as Key exposing (Key(..))
+import Test.Runner.UnitNode as U
+import Test.Support exposing (check)
+
+
+suite : U.Suite
+suite =
+    Test.Support.suite "Key"
+        [ check "there are 51 keys" <| \_ ->
+            Expect.equal 51 (Array.length Key.all)
+        , check "the rows have 13, 13, 11 and 10 keys" <| \_ ->
+            Expect.equal [ 13, 13, 11, 10 ]
+                (Array.map Array.length [ Key.numberRow, Key.topRow, Key.homeRow, Key.bottomRow ])
+        , check "every key's code reads back as the key" <| \_ ->
+            Expect.equal (Array.map Just Key.all)
+                (Array.map (\k -> Key.fromCode (Key.toCode k)) Key.all)
+        , check "codes are the browser's" <| \_ ->
+            Expect.equal [ "KeyA", "Semicolon", "Digit1", "IntlBackslash", "Space" ]
+                (Array.map Key.toCode [ KeyA, Semicolon, Digit1, IntlBackslash, Space ])
+        , check "an unknown code is Nothing" <| \_ ->
+            Expect.equal Nothing (Key.fromCode "F13")
+        , check "home row fingers" <| \_ ->
+            Expect.equal
+                [ Key.LeftPinky, Key.LeftRing, Key.LeftMiddle, Key.LeftIndex, Key.LeftIndex
+                , Key.RightIndex, Key.RightIndex, Key.RightMiddle, Key.RightRing, Key.RightPinky, Key.RightPinky
+                ]
+                (Array.map Key.finger Key.homeRow)
+        , check "hands" <| \_ ->
+            Expect.equal [ Key.Left, Key.Right, Key.Either ]
+                (Array.map Key.hand [ KeyT, KeyY, Space ])
+        , check "rows" <| \_ ->
+            Expect.equal [ Key.NumberRow, Key.TopRow, Key.HomeRow, Key.BottomRow, Key.SpaceRow ]
+                (Array.map Key.row [ Digit5, KeyP, Quote, Slash, Space ])
+        ]

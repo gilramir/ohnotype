@@ -1,0 +1,321 @@
+module Keyboard.Layout exposing
+    ( Layout, Script(..), Level(..), Keystroke, Output(..)
+    , Definition, DeadKey, define
+    , id, name, script
+    , output, sequenceFor, same, keystrokes
+    )
+
+{-| A keyboard layout: what each physical key produces at each shift level, and
+the way back, from a character to the keystrokes that type it.
+
+A layout is written as four rows of entries, one entry per key from left to
+right, each entry the key's outputs at its levels separated by single spaces:
+`"a A"` is a key that gives `a` alone and `A` with Shift, `"e E €"` one that
+also gives `€` with AltGr. An entry may leave a level empty with `∅`, and
+`dead:^` makes the key at that level a dead key whose accent is `^`.
+
+@docs Layout, Script, Level, Keystroke, Output
+@docs Definition, DeadKey, define
+@docs id, name, script
+@docs output, sequenceFor, same, keystrokes
+
+-}
+
+import Dict exposing (Dict)
+import Keyboard.Key as Key exposing (Key)
+
+
+{-| How a script's text turns into keystrokes. `Alphabetic` text is typed a
+character at a time. `Hangul` syllables are typed a jamo at a time and
+composed as they go, as every Korean input method does.
+-}
+type Script
+    = Alphabetic
+    | Hangul
+
+
+{-| A shift level. `AltGr` is the right Alt key (Ctrl+Alt on Windows). -}
+type Level
+    = Base
+    | Shift
+    | AltGr
+    | ShiftAltGr
+
+
+{-| One stroke of one key, at one level. -}
+type alias Keystroke =
+    { key : Key
+    , level : Level
+    }
+
+
+{-| What a keystroke does: puts text in, or arms a dead key with its accent. -}
+type Output
+    = Text String
+    | Dead String
+
+
+{-| A dead key's accent and what it makes of each base it is followed by:
+`{ accent = "^", compose = [ { base = "e", result = "ê" } ] }`.
+-}
+type alias DeadKey =
+    { accent : String
+    , compose : Array { base : String, result : String }
+    }
+
+
+{-| What `define` builds a layout from. The rows hold 13, 13, 11 and 10
+entries; `extra` gives the ISO and JIS keys and `Space`, which a layout that
+leaves out gets as `" "`.
+-}
+type alias Definition =
+    { id : String
+    , name : String
+    , script : Script
+    , number : Array String
+    , top : Array String
+    , home : Array String
+    , bottom : Array String
+    , extra : Array { key : Key, entry : String }
+    , deadKeys : Array DeadKey
+    }
+
+
+{-| A layout, ready to look up. -}
+type Layout
+    = Layout
+        { id : String
+        , name : String
+        , script : Script
+        , outputs : Dict Keystroke Output
+        , reverse : Dict String (Array Keystroke)
+        }
+
+
+{-| Build a layout from its definition. -}
+define : Definition -> Layout
+define def =
+    let
+        entries =
+            Array.flatten
+                [ zipEntries Key.numberRow def.number
+                , zipEntries Key.topRow def.top
+                , zipEntries Key.homeRow def.home
+                , zipEntries Key.bottomRow def.bottom
+                , def.extra
+                ]
+
+        withSpace =
+            if Array.any (\e -> e.key == Key.Space) entries then
+                entries
+
+            else
+                Array.pushLast { key = Key.Space, entry = " " } entries
+
+        outputs =
+            Array.foldl addEntry Dict.empty withSpace
+
+        direct =
+            Array.foldl
+                (\level acc ->
+                    Dict.foldl
+                        (\stroke out acc2 ->
+                            when out is
+                                Text text ->
+                                    if stroke.level == level && not (Dict.member text acc2) then
+                                        Dict.set text [ stroke ] acc2
+
+                                    else
+                                        acc2
+
+                                Dead _ ->
+                                    acc2
+                        )
+                        acc
+                        outputs
+                )
+                Dict.empty
+                [ Base, Shift, AltGr, ShiftAltGr ]
+
+        deadStrokes =
+            Dict.foldl
+                (\stroke out acc ->
+                    when out is
+                        Dead accent ->
+                            if Dict.member accent acc then
+                                acc
+
+                            else
+                                Dict.set accent stroke acc
+
+                        Text _ ->
+                            acc
+                )
+                Dict.empty
+                outputs
+
+        reverse =
+            Array.foldl
+                (\dead acc ->
+                    when Dict.get dead.accent deadStrokes is
+                        Nothing ->
+                            acc
+
+                        Just deadStroke ->
+                            Array.foldl
+                                (\pair acc2 ->
+                                    if Dict.member pair.result acc2 then
+                                        acc2
+
+                                    else
+                                        when Dict.get pair.base direct is
+                                            Just baseStrokes ->
+                                                Dict.set pair.result (Array.pushFirst deadStroke baseStrokes) acc2
+
+                                            Nothing ->
+                                                acc2
+                                )
+                                acc
+                                dead.compose
+                )
+                direct
+                def.deadKeys
+    in
+    Layout
+        { id = def.id
+        , name = def.name
+        , script = def.script
+        , outputs = outputs
+        , reverse = reverse
+        }
+
+
+zipEntries : Array Key -> Array String -> Array { key : Key, entry : String }
+zipEntries keys texts =
+    Array.indexedMap
+        (\i key ->
+            { key = key
+            , entry = Array.get i texts |> Maybe.withDefault ""
+            }
+        )
+        keys
+
+
+addEntry : { key : Key, entry : String } -> Dict Keystroke Output -> Dict Keystroke Output
+addEntry { key, entry } dict =
+    let
+        tokens =
+            if key == Key.Space then
+                [ entry ]
+
+            else
+                String.split " " entry
+                    |> Array.keepIf (\t -> t /= "")
+    in
+    Array.indexedFoldl
+        (\i token acc ->
+            when levelAt i is
+                Nothing ->
+                    acc
+
+                Just level ->
+                    when parseToken token is
+                        Nothing ->
+                            acc
+
+                        Just out ->
+                            Dict.set { key = key, level = level } out acc
+        )
+        dict
+        tokens
+
+
+levelAt : Int -> Maybe Level
+levelAt i =
+    when i is
+        0 ->
+            Just Base
+
+        1 ->
+            Just Shift
+
+        2 ->
+            Just AltGr
+
+        3 ->
+            Just ShiftAltGr
+
+        _ ->
+            Nothing
+
+
+parseToken : String -> Maybe Output
+parseToken token =
+    if token == "∅" then
+        Nothing
+
+    else if String.startsWith "dead:" token && String.count token > 5 then
+        Just (Dead (String.dropFirst 5 token))
+
+    else
+        Just (Text token)
+
+
+{-| The layout's identifier, as saved in settings: `"ko-dubeolsik"`. -}
+id : Layout -> String
+id (Layout l) =
+    l.id
+
+
+{-| The layout's name, in its own language. -}
+name : Layout -> String
+name (Layout l) =
+    l.name
+
+
+{-| How the layout's script is typed. -}
+script : Layout -> Script
+script (Layout l) =
+    l.script
+
+
+{-| What a keystroke produces on this layout, if anything. -}
+output : Layout -> Keystroke -> Maybe Output
+output (Layout l) stroke =
+    Dict.get stroke l.outputs
+
+
+{-| The keystrokes that type a piece of text, usually one character: the
+fewest the layout allows, preferring lower levels, then a dead key and its
+base. `Nothing` when the layout cannot type it.
+-}
+sequenceFor : Layout -> String -> Maybe (Array Keystroke)
+sequenceFor (Layout l) text =
+    Dict.get text l.reverse
+
+
+{-| Whether a keystroke typed counts as the one expected: the same keystroke,
+or the same key at another level that gives the same output, as Shift+ㅁ
+gives ㅁ on a Korean keyboard.
+-}
+same : Layout -> Keystroke -> Keystroke -> Bool
+same layout expected typed =
+    if expected == typed then
+        True
+
+    else
+        expected.key
+            == typed.key
+            && (when output layout expected is
+                    Just out ->
+                        output layout typed == Just out
+
+                    Nothing ->
+                        False
+               )
+
+
+{-| Every keystroke the layout gives an output for. -}
+keystrokes : Layout -> Array Keystroke
+keystrokes (Layout l) =
+    Dict.keys l.outputs

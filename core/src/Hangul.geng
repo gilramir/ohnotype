@@ -1,0 +1,265 @@
+module Hangul exposing
+    ( Syllable, decompose, compose
+    , splitJamo, isSyllable
+    , typingStages
+    )
+
+{-| Hangul syllables and the jamo they are typed with.
+
+A precomposed syllable (U+AC00 to U+D7A3) is an initial consonant, a medial
+vowel and an optional final consonant. On a two-set keyboard some of those take
+two keystrokes: the compound vowels ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ and the compound
+finals ㄳ ㄵ ㄶ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅄ. The doubled consonants ㄲ ㄸ ㅃ ㅆ ㅉ
+are one keystroke each, with Shift.
+
+Jamo here are the compatibility jamo (U+3131 to U+318E), the ones a keyboard
+types and a person sees alone.
+
+@docs Syllable, decompose, compose, splitJamo, isSyllable, typingStages
+
+-}
+
+
+{-| A syllable's parts, as compatibility jamo. -}
+type alias Syllable =
+    { initial : Char
+    , medial : Char
+    , final : Maybe Char
+    }
+
+
+initials : Array Char
+initials =
+    String.toArray "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
+
+
+medials : Array Char
+medials =
+    String.toArray "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"
+
+
+{-| The finals, from index 1: index 0 is "no final". -}
+finals : Array Char
+finals =
+    String.toArray "ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"
+
+
+syllableBase : Int
+syllableBase =
+    0xAC00
+
+
+syllableCount : Int
+syllableCount =
+    11172
+
+
+{-| Whether a character is a precomposed Hangul syllable. -}
+isSyllable : Char -> Bool
+isSyllable c =
+    let
+        code =
+            Char.toCode c
+    in
+    syllableBase <= code && code < syllableBase + syllableCount
+
+
+{-| A syllable's parts: `decompose '닭'` is ㄷ, ㅏ and ㄺ. -}
+decompose : Char -> Maybe Syllable
+decompose c =
+    if isSyllable c then
+        let
+            index =
+                Char.toCode c - syllableBase
+
+            l =
+                index // (21 * 28)
+
+            v =
+                modBy 21 (index // 28)
+
+            t =
+                modBy 28 index
+        in
+        Maybe.map2
+            (\initial medial ->
+                { initial = initial
+                , medial = medial
+                , final =
+                    if t == 0 then
+                        Nothing
+
+                    else
+                        Array.get (t - 1) finals
+                }
+            )
+            (Array.get l initials)
+            (Array.get v medials)
+
+    else
+        Nothing
+
+
+{-| The syllable made of these parts, if they make one. -}
+compose : Syllable -> Maybe Char
+compose syllable =
+    let
+        l =
+            Array.findIndex (\c -> c == syllable.initial) initials
+
+        v =
+            Array.findIndex (\c -> c == syllable.medial) medials
+
+        t =
+            when syllable.final is
+                Nothing ->
+                    0
+
+                Just final ->
+                    let
+                        i =
+                            Array.findIndex (\c -> c == final) finals
+                    in
+                    if i < 0 then
+                        -1
+
+                    else
+                        i + 1
+    in
+    if l < 0 || v < 0 || t < 0 then
+        Nothing
+
+    else
+        Char.fromCode (syllableBase + (l * 21 + v) * 28 + t)
+
+
+{-| A jamo as the jamo typed for it: a compound vowel or final as its two
+parts, anything else as itself. `splitJamo 'ㅘ'` is `[ 'ㅗ', 'ㅏ' ]`.
+-}
+splitJamo : Char -> Array Char
+splitJamo c =
+    when c is
+        'ㅘ' ->
+            [ 'ㅗ', 'ㅏ' ]
+
+        'ㅙ' ->
+            [ 'ㅗ', 'ㅐ' ]
+
+        'ㅚ' ->
+            [ 'ㅗ', 'ㅣ' ]
+
+        'ㅝ' ->
+            [ 'ㅜ', 'ㅓ' ]
+
+        'ㅞ' ->
+            [ 'ㅜ', 'ㅔ' ]
+
+        'ㅟ' ->
+            [ 'ㅜ', 'ㅣ' ]
+
+        'ㅢ' ->
+            [ 'ㅡ', 'ㅣ' ]
+
+        'ㄳ' ->
+            [ 'ㄱ', 'ㅅ' ]
+
+        'ㄵ' ->
+            [ 'ㄴ', 'ㅈ' ]
+
+        'ㄶ' ->
+            [ 'ㄴ', 'ㅎ' ]
+
+        'ㄺ' ->
+            [ 'ㄹ', 'ㄱ' ]
+
+        'ㄻ' ->
+            [ 'ㄹ', 'ㅁ' ]
+
+        'ㄼ' ->
+            [ 'ㄹ', 'ㅂ' ]
+
+        'ㄽ' ->
+            [ 'ㄹ', 'ㅅ' ]
+
+        'ㄾ' ->
+            [ 'ㄹ', 'ㅌ' ]
+
+        'ㄿ' ->
+            [ 'ㄹ', 'ㅍ' ]
+
+        'ㅀ' ->
+            [ 'ㄹ', 'ㅎ' ]
+
+        'ㅄ' ->
+            [ 'ㅂ', 'ㅅ' ]
+
+        _ ->
+            [ c ]
+
+
+{-| The jamo a syllable is typed with, each with what the syllable looks like
+once that jamo is in. `typingStages '왔'` gives ㅇ, ㅗ, ㅏ, ㅆ with `"ㅇ"`,
+`"오"`, `"와"` and `"왔"`; the last stage is always the syllable itself.
+`Nothing` for a character that is not a syllable.
+-}
+typingStages : Char -> Maybe (Array { jamo : Char, stage : String })
+typingStages c =
+    decompose c
+        |> Maybe.map
+            (\syllable ->
+                let
+                    vowelParts =
+                        splitJamo syllable.medial
+
+                    firstVowel =
+                        Array.get 0 vowelParts |> Maybe.withDefault syllable.medial
+
+                    finalParts =
+                        when syllable.final is
+                            Nothing ->
+                                []
+
+                            Just final ->
+                                splitJamo final
+
+                    firstFinal =
+                        Array.get 0 finalParts
+
+                    show parts =
+                        compose parts
+                            |> Maybe.map String.fromChar
+                            |> Maybe.withDefault (String.fromChar c)
+
+                    initialStage =
+                        [ { jamo = syllable.initial, stage = String.fromChar syllable.initial } ]
+
+                    vowelStages =
+                        Array.indexedMap
+                            (\i jamo ->
+                                { jamo = jamo
+                                , stage =
+                                    if i == 0 then
+                                        show { initial = syllable.initial, medial = firstVowel, final = Nothing }
+
+                                    else
+                                        show { initial = syllable.initial, medial = syllable.medial, final = Nothing }
+                                }
+                            )
+                            vowelParts
+
+                    finalStages =
+                        Array.indexedMap
+                            (\i jamo ->
+                                { jamo = jamo
+                                , stage =
+                                    if i == 0 then
+                                        show { initial = syllable.initial, medial = syllable.medial, final = firstFinal }
+
+                                    else
+                                        String.fromChar c
+                                }
+                            )
+                            finalParts
+                in
+                Array.flatten [ initialStage, vowelStages, finalStages ]
+            )

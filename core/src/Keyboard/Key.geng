@@ -1,0 +1,744 @@
+module Keyboard.Key exposing
+    ( Key(..)
+    , all, numberRow, topRow, homeRow, bottomRow
+    , toCode, fromCode
+    , Finger(..), Hand(..), Row(..)
+    , finger, hand, row
+    )
+
+{-| The physical keys of a keyboard, named as the browser's `KeyboardEvent.code`
+names them. A key is a position on the keyboard, not what is printed on it:
+`KeyQ` is the key left of `KeyW` whether the layout in use calls it Q, A, ㅂ
+or ๆ. That is what lets one game read every layout, IME or not.
+
+The positions are those of an ANSI keyboard, plus the three keys that ISO and
+JIS keyboards add: `IntlBackslash` (left of `KeyZ` on ISO), `IntlRo` (right
+of `Slash` on JIS) and `IntlYen` (left of Backspace on JIS). On an ISO
+keyboard the key left of Enter reports `Backslash`.
+
+@docs Key, all, numberRow, topRow, homeRow, bottomRow, toCode, fromCode
+@docs Finger, Hand, Row, finger, hand, row
+
+-}
+
+import Dict exposing (Dict)
+
+
+{-| A physical key. -}
+type Key
+    = Backquote
+    | Digit1
+    | Digit2
+    | Digit3
+    | Digit4
+    | Digit5
+    | Digit6
+    | Digit7
+    | Digit8
+    | Digit9
+    | Digit0
+    | Minus
+    | Equal
+    | KeyQ
+    | KeyW
+    | KeyE
+    | KeyR
+    | KeyT
+    | KeyY
+    | KeyU
+    | KeyI
+    | KeyO
+    | KeyP
+    | BracketLeft
+    | BracketRight
+    | Backslash
+    | KeyA
+    | KeyS
+    | KeyD
+    | KeyF
+    | KeyG
+    | KeyH
+    | KeyJ
+    | KeyK
+    | KeyL
+    | Semicolon
+    | Quote
+    | KeyZ
+    | KeyX
+    | KeyC
+    | KeyV
+    | KeyB
+    | KeyN
+    | KeyM
+    | Comma
+    | Period
+    | Slash
+    | IntlBackslash
+    | IntlRo
+    | IntlYen
+    | Space
+
+
+{-| Every key, row by row, the ISO and JIS keys after the rows and `Space` last. -}
+all : Array Key
+all =
+    [ Backquote
+    , Digit1
+    , Digit2
+    , Digit3
+    , Digit4
+    , Digit5
+    , Digit6
+    , Digit7
+    , Digit8
+    , Digit9
+    , Digit0
+    , Minus
+    , Equal
+    , KeyQ
+    , KeyW
+    , KeyE
+    , KeyR
+    , KeyT
+    , KeyY
+    , KeyU
+    , KeyI
+    , KeyO
+    , KeyP
+    , BracketLeft
+    , BracketRight
+    , Backslash
+    , KeyA
+    , KeyS
+    , KeyD
+    , KeyF
+    , KeyG
+    , KeyH
+    , KeyJ
+    , KeyK
+    , KeyL
+    , Semicolon
+    , Quote
+    , KeyZ
+    , KeyX
+    , KeyC
+    , KeyV
+    , KeyB
+    , KeyN
+    , KeyM
+    , Comma
+    , Period
+    , Slash
+    , IntlBackslash
+    , IntlRo
+    , IntlYen
+    , Space
+    ]
+
+
+{-| The number row, `Backquote` to `Equal`. -}
+numberRow : Array Key
+numberRow =
+    [ Backquote
+    , Digit1
+    , Digit2
+    , Digit3
+    , Digit4
+    , Digit5
+    , Digit6
+    , Digit7
+    , Digit8
+    , Digit9
+    , Digit0
+    , Minus
+    , Equal
+    ]
+
+
+{-| The top letter row, `KeyQ` to `Backslash`. -}
+topRow : Array Key
+topRow =
+    [ KeyQ
+    , KeyW
+    , KeyE
+    , KeyR
+    , KeyT
+    , KeyY
+    , KeyU
+    , KeyI
+    , KeyO
+    , KeyP
+    , BracketLeft
+    , BracketRight
+    , Backslash
+    ]
+
+
+{-| The home row, `KeyA` to `Quote`. -}
+homeRow : Array Key
+homeRow =
+    [ KeyA
+    , KeyS
+    , KeyD
+    , KeyF
+    , KeyG
+    , KeyH
+    , KeyJ
+    , KeyK
+    , KeyL
+    , Semicolon
+    , Quote
+    ]
+
+
+{-| The bottom letter row, `KeyZ` to `Slash`. -}
+bottomRow : Array Key
+bottomRow =
+    [ KeyZ
+    , KeyX
+    , KeyC
+    , KeyV
+    , KeyB
+    , KeyN
+    , KeyM
+    , Comma
+    , Period
+    , Slash
+    ]
+
+
+{-| The name the browser gives the key in `KeyboardEvent.code`. -}
+toCode : Key -> String
+toCode key =
+    when key is
+        Backquote ->
+            "Backquote"
+
+        Digit1 ->
+            "Digit1"
+
+        Digit2 ->
+            "Digit2"
+
+        Digit3 ->
+            "Digit3"
+
+        Digit4 ->
+            "Digit4"
+
+        Digit5 ->
+            "Digit5"
+
+        Digit6 ->
+            "Digit6"
+
+        Digit7 ->
+            "Digit7"
+
+        Digit8 ->
+            "Digit8"
+
+        Digit9 ->
+            "Digit9"
+
+        Digit0 ->
+            "Digit0"
+
+        Minus ->
+            "Minus"
+
+        Equal ->
+            "Equal"
+
+        KeyQ ->
+            "KeyQ"
+
+        KeyW ->
+            "KeyW"
+
+        KeyE ->
+            "KeyE"
+
+        KeyR ->
+            "KeyR"
+
+        KeyT ->
+            "KeyT"
+
+        KeyY ->
+            "KeyY"
+
+        KeyU ->
+            "KeyU"
+
+        KeyI ->
+            "KeyI"
+
+        KeyO ->
+            "KeyO"
+
+        KeyP ->
+            "KeyP"
+
+        BracketLeft ->
+            "BracketLeft"
+
+        BracketRight ->
+            "BracketRight"
+
+        Backslash ->
+            "Backslash"
+
+        KeyA ->
+            "KeyA"
+
+        KeyS ->
+            "KeyS"
+
+        KeyD ->
+            "KeyD"
+
+        KeyF ->
+            "KeyF"
+
+        KeyG ->
+            "KeyG"
+
+        KeyH ->
+            "KeyH"
+
+        KeyJ ->
+            "KeyJ"
+
+        KeyK ->
+            "KeyK"
+
+        KeyL ->
+            "KeyL"
+
+        Semicolon ->
+            "Semicolon"
+
+        Quote ->
+            "Quote"
+
+        KeyZ ->
+            "KeyZ"
+
+        KeyX ->
+            "KeyX"
+
+        KeyC ->
+            "KeyC"
+
+        KeyV ->
+            "KeyV"
+
+        KeyB ->
+            "KeyB"
+
+        KeyN ->
+            "KeyN"
+
+        KeyM ->
+            "KeyM"
+
+        Comma ->
+            "Comma"
+
+        Period ->
+            "Period"
+
+        Slash ->
+            "Slash"
+
+        IntlBackslash ->
+            "IntlBackslash"
+
+        IntlRo ->
+            "IntlRo"
+
+        IntlYen ->
+            "IntlYen"
+
+        Space ->
+            "Space"
+
+
+{-| The key the browser means by a `KeyboardEvent.code`, if it is one of ours. -}
+fromCode : String -> Maybe Key
+fromCode code =
+    Dict.get code byCode
+
+
+byCode : Dict String Key
+byCode =
+    Array.foldl (\key dict -> Dict.set (toCode key) key dict) Dict.empty all
+
+
+{-| The finger that strikes a key in standard touch typing. -}
+type Finger
+    = LeftPinky
+    | LeftRing
+    | LeftMiddle
+    | LeftIndex
+    | RightIndex
+    | RightMiddle
+    | RightRing
+    | RightPinky
+    | Thumb
+
+
+{-| Which hand a finger is on. The thumbs share the space bar, so `Either`. -}
+type Hand
+    = Left
+    | Right
+    | Either
+
+
+{-| The row a key is on. The JIS `IntlYen` key sits on the number row. -}
+type Row
+    = NumberRow
+    | TopRow
+    | HomeRow
+    | BottomRow
+    | SpaceRow
+
+
+{-| The finger that strikes a key. -}
+finger : Key -> Finger
+finger key =
+    when key is
+        Backquote ->
+            LeftPinky
+
+        Digit1 ->
+            LeftPinky
+
+        Digit2 ->
+            LeftRing
+
+        Digit3 ->
+            LeftMiddle
+
+        Digit4 ->
+            LeftIndex
+
+        Digit5 ->
+            LeftIndex
+
+        Digit6 ->
+            RightIndex
+
+        Digit7 ->
+            RightIndex
+
+        Digit8 ->
+            RightMiddle
+
+        Digit9 ->
+            RightRing
+
+        Digit0 ->
+            RightPinky
+
+        Minus ->
+            RightPinky
+
+        Equal ->
+            RightPinky
+
+        KeyQ ->
+            LeftPinky
+
+        KeyW ->
+            LeftRing
+
+        KeyE ->
+            LeftMiddle
+
+        KeyR ->
+            LeftIndex
+
+        KeyT ->
+            LeftIndex
+
+        KeyY ->
+            RightIndex
+
+        KeyU ->
+            RightIndex
+
+        KeyI ->
+            RightMiddle
+
+        KeyO ->
+            RightRing
+
+        KeyP ->
+            RightPinky
+
+        BracketLeft ->
+            RightPinky
+
+        BracketRight ->
+            RightPinky
+
+        Backslash ->
+            RightPinky
+
+        KeyA ->
+            LeftPinky
+
+        KeyS ->
+            LeftRing
+
+        KeyD ->
+            LeftMiddle
+
+        KeyF ->
+            LeftIndex
+
+        KeyG ->
+            LeftIndex
+
+        KeyH ->
+            RightIndex
+
+        KeyJ ->
+            RightIndex
+
+        KeyK ->
+            RightMiddle
+
+        KeyL ->
+            RightRing
+
+        Semicolon ->
+            RightPinky
+
+        Quote ->
+            RightPinky
+
+        KeyZ ->
+            LeftPinky
+
+        KeyX ->
+            LeftRing
+
+        KeyC ->
+            LeftMiddle
+
+        KeyV ->
+            LeftIndex
+
+        KeyB ->
+            LeftIndex
+
+        KeyN ->
+            RightIndex
+
+        KeyM ->
+            RightIndex
+
+        Comma ->
+            RightMiddle
+
+        Period ->
+            RightRing
+
+        Slash ->
+            RightPinky
+
+        IntlBackslash ->
+            LeftPinky
+
+        IntlRo ->
+            RightPinky
+
+        IntlYen ->
+            RightPinky
+
+        Space ->
+            Thumb
+
+
+{-| The hand that strikes a key. -}
+hand : Key -> Hand
+hand key =
+    when finger key is
+        LeftPinky ->
+            Left
+
+        LeftRing ->
+            Left
+
+        LeftMiddle ->
+            Left
+
+        LeftIndex ->
+            Left
+
+        Thumb ->
+            Either
+
+        _ ->
+            Right
+
+
+{-| The row a key is on. -}
+row : Key -> Row
+row key =
+    when key is
+        Backquote ->
+            NumberRow
+
+        Digit1 ->
+            NumberRow
+
+        Digit2 ->
+            NumberRow
+
+        Digit3 ->
+            NumberRow
+
+        Digit4 ->
+            NumberRow
+
+        Digit5 ->
+            NumberRow
+
+        Digit6 ->
+            NumberRow
+
+        Digit7 ->
+            NumberRow
+
+        Digit8 ->
+            NumberRow
+
+        Digit9 ->
+            NumberRow
+
+        Digit0 ->
+            NumberRow
+
+        Minus ->
+            NumberRow
+
+        Equal ->
+            NumberRow
+
+        KeyQ ->
+            TopRow
+
+        KeyW ->
+            TopRow
+
+        KeyE ->
+            TopRow
+
+        KeyR ->
+            TopRow
+
+        KeyT ->
+            TopRow
+
+        KeyY ->
+            TopRow
+
+        KeyU ->
+            TopRow
+
+        KeyI ->
+            TopRow
+
+        KeyO ->
+            TopRow
+
+        KeyP ->
+            TopRow
+
+        BracketLeft ->
+            TopRow
+
+        BracketRight ->
+            TopRow
+
+        Backslash ->
+            TopRow
+
+        KeyA ->
+            HomeRow
+
+        KeyS ->
+            HomeRow
+
+        KeyD ->
+            HomeRow
+
+        KeyF ->
+            HomeRow
+
+        KeyG ->
+            HomeRow
+
+        KeyH ->
+            HomeRow
+
+        KeyJ ->
+            HomeRow
+
+        KeyK ->
+            HomeRow
+
+        KeyL ->
+            HomeRow
+
+        Semicolon ->
+            HomeRow
+
+        Quote ->
+            HomeRow
+
+        KeyZ ->
+            BottomRow
+
+        KeyX ->
+            BottomRow
+
+        KeyC ->
+            BottomRow
+
+        KeyV ->
+            BottomRow
+
+        KeyB ->
+            BottomRow
+
+        KeyN ->
+            BottomRow
+
+        KeyM ->
+            BottomRow
+
+        Comma ->
+            BottomRow
+
+        Period ->
+            BottomRow
+
+        Slash ->
+            BottomRow
+
+        IntlBackslash ->
+            BottomRow
+
+        IntlRo ->
+            BottomRow
+
+        IntlYen ->
+            NumberRow
+
+        Space ->
+            SpaceRow

@@ -1,0 +1,152 @@
+module Test.Typing exposing (suite)
+
+import Expect
+import Keyboard.Key exposing (Key(..))
+import Keyboard.Layout as Layout exposing (Keystroke, Layout, Level(..))
+import Keyboard.Layout.KoDubeolsik as KoDubeolsik
+import Keyboard.Layout.ThKedmanee as ThKedmanee
+import Keyboard.Layout.UsQwerty as UsQwerty
+import Test.Runner.UnitNode as U
+import Test.Support exposing (check)
+import Typing exposing (Outcome(..), Progress)
+
+
+suite : U.Suite
+suite =
+    Test.Support.suite "Typing"
+        [ check "English: Hi" <| \_ ->
+            Expect.equal (Ok [ shift KeyH, base KeyI ]) (strokes UsQwerty.layout "Hi")
+        , check "English: units are letters" <| \_ ->
+            Expect.equal (Ok [ "c", "a", "t" ]) (unitTexts UsQwerty.layout "cat")
+        , check "English: Korean cannot be typed" <| \_ ->
+            Expect.equal (Err [ "안", "녕" ]) (strokes UsQwerty.layout "안녕")
+        , check "Korean: 안녕 is D K S S U D" <| \_ ->
+            Expect.equal (Ok [ base KeyD, base KeyK, base KeyS, base KeyS, base KeyU, base KeyD ])
+                (strokes KoDubeolsik.layout "안녕")
+        , check "Korean: 왔 is D H K Shift+T" <| \_ ->
+            Expect.equal (Ok [ base KeyD, base KeyH, base KeyK, shift KeyT ]) (strokes KoDubeolsik.layout "왔")
+        , check "Korean: units are syllables" <| \_ ->
+            Expect.equal (Ok [ "어", "머", "니" ]) (unitTexts KoDubeolsik.layout "어머니")
+        , check "Korean: jamo drills, ㅘ alone is two keystrokes" <| \_ ->
+            Expect.equal (Ok [ base KeyA, base KeyH, base KeyK ]) (strokes KoDubeolsik.layout "ㅁㅘ")
+        , check "Korean: ㅘ alone ends as ㅘ" <| \_ ->
+            Expect.equal (Ok [ [ "ㅗ", "ㅘ" ] ])
+                (Typing.target KoDubeolsik.layout "ㅘ" |> Result.map (\t -> Array.map .stages t.units))
+        , check "Thai: ที่ is one unit of three keystrokes" <| \_ ->
+            Expect.equal (Ok [ { text = "ที่", keystrokes = [ base KeyM, base KeyU, base KeyJ ], stages = [ "ท", "ที", "ที่" ] } ])
+                (Typing.target ThKedmanee.layout "ที่" |> Result.map .units)
+        , check "Thai: ไทย is typed in stored order" <| \_ ->
+            Expect.equal (Ok [ base KeyW, base KeyM, base KeyP ]) (strokes ThKedmanee.layout "ไทย")
+        , check "Thai: stroke count of สวัสดี" <| \_ ->
+            Expect.equal (Ok 6) (Typing.target ThKedmanee.layout "สวัสดี" |> Result.map Typing.strokeCount)
+        , check "first keystroke" <| \_ ->
+            Expect.equal (Ok (Just (base KeyG))) (Typing.target KoDubeolsik.layout "하나" |> Result.map Typing.firstKeystroke)
+        , check "typing 안녕 through completes it" <| \_ ->
+            Expect.equal "completed"
+                (run KoDubeolsik.layout "안녕" [ base KeyD, base KeyK, base KeyS, base KeyS, base KeyU, base KeyD ])
+        , check "a wrong key is a miss" <| \_ ->
+            Expect.equal "missed at 2"
+                (run KoDubeolsik.layout "안녕" [ base KeyD, base KeyK, base KeyF ])
+        , check "Shift on a key whose Shift gives the same jamo is not a miss" <| \_ ->
+            Expect.equal "completed" (run KoDubeolsik.layout "마" [ shift KeyA, base KeyK ])
+        , check "a missing Shift is a miss" <| \_ ->
+            Expect.equal "missed at 0" (run UsQwerty.layout "Hi" [ base KeyH ])
+        , check "view part way through 가나: ㄴ is drawn as typed" <| \_ ->
+            Expect.equal (Just { done = "가", current = "나", currentTyped = "ㄴ", rest = "" })
+                (viewAfter KoDubeolsik.layout "가나" [ base KeyR, base KeyK, base KeyS ])
+        , check "view of 왔다 after ㅇㅗ" <| \_ ->
+            Expect.equal (Just { done = "", current = "왔", currentTyped = "오", rest = "다" })
+                (viewAfter KoDubeolsik.layout "왔다" [ base KeyD, base KeyH ])
+        , check "view before anything is typed" <| \_ ->
+            Expect.equal (Just { done = "", current = "c", currentTyped = "", rest = "at" })
+                (viewAfter UsQwerty.layout "cat" [])
+        ]
+
+
+base : Key -> Keystroke
+base key =
+    { key = key, level = Base }
+
+
+shift : Key -> Keystroke
+shift key =
+    { key = key, level = Shift }
+
+
+strokes : Layout -> String -> Result (Array String) (Array Keystroke)
+strokes layout word =
+    Typing.target layout word
+        |> Result.map (\t -> Array.mapAndFlatten .keystrokes t.units)
+
+
+unitTexts : Layout -> String -> Result (Array String) (Array String)
+unitTexts layout word =
+    Typing.target layout word
+        |> Result.map (\t -> Array.map .text t.units)
+
+
+{-| Type the keystrokes and say how it ended. -}
+run : Layout -> String -> Array Keystroke -> String
+run layout word keys =
+    when Typing.target layout word is
+        Err _ ->
+            "untypeable"
+
+        Ok t ->
+            Array.foldl
+                (\key state ->
+                    when state is
+                        Going going ->
+                            when Typing.press layout key going.progress is
+                                Advanced next ->
+                                    Going { count = going.count + 1, progress = next }
+
+                                Completed ->
+                                    Done "completed"
+
+                                Missed ->
+                                    Done ("missed at " ++ String.fromInt going.count)
+
+                        Done _ ->
+                            state
+                )
+                (Going { count = 0, progress = Typing.start t })
+                keys
+                |> (\state ->
+                        when state is
+                            Done s ->
+                                s
+
+                            Going _ ->
+                                "unfinished"
+                   )
+
+
+type RunState
+    = Going { count : Int, progress : Progress }
+    | Done String
+
+
+viewAfter : Layout -> String -> Array Keystroke -> Maybe Typing.View
+viewAfter layout word keys =
+    when Typing.target layout word is
+        Err _ ->
+            Nothing
+
+        Ok t ->
+            Array.foldl
+                (\key progress ->
+                    Maybe.andThen
+                        (\p ->
+                            when Typing.press layout key p is
+                                Advanced next ->
+                                    Just next
+
+                                _ ->
+                                    Nothing
+                        )
+                        progress
+                )
+                (Just (Typing.start t))
+                keys
+                |> Maybe.map Typing.view

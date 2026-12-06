@@ -1,0 +1,29 @@
+module Keyboard.Layout.ThKedmanee exposing (layout)
+
+{-| The Thai Kedmanee layout (TIS 820-2538), the standard Thai keyboard.
+
+Thai text is stored in the order it is typed: a leading vowel (เ แ โ ใ ไ),
+then the consonant, then a vowel above or below it, then a tone mark. So a
+character at a time is enough, and no composing is needed.
+
+@docs layout
+
+-}
+
+import Keyboard.Layout as Layout exposing (Layout)
+
+
+{-| Kedmanee. -}
+layout : Layout
+layout =
+    Layout.define
+        { id = "th-kedmanee"
+        , name = "ไทย (เกษมณี)"
+        , script = Layout.Alphabetic
+        , number = [ "_ %", "ๅ +", "/ ๑", "- ๒", "ภ ๓", "ถ ๔", "ุ ู", "ึ ฿", "ค ๕", "ต ๖", "จ ๗", "ข ๘", "ช ๙" ]
+        , top = [ "ๆ ๐", "ไ \"", "ำ ฎ", "พ ฑ", "ะ ธ", "ั ํ", "ี ๊", "ร ณ", "น ฯ", "ย ญ", "บ ฐ", "ล ,", "ฃ ฅ" ]
+        , home = [ "ฟ ฤ", "ห ฆ", "ก ฏ", "ด โ", "เ ฌ", "้ ็", "่ ๋", "า ษ", "ส ศ", "ว ซ", "ง ." ]
+        , bottom = [ "ผ (", "ป )", "แ ฉ", "อ ฮ", "ิ ฺ", "ื ์", "ท ?", "ม ฒ", "ใ ฬ", "ฝ ฦ" ]
+        , extra = []
+        , deadKeys = []
+        }

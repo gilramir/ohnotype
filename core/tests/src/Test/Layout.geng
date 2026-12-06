@@ -1,0 +1,126 @@
+module Test.Layout exposing (suite)
+
+import Expect
+import Keyboard.Key exposing (Key(..))
+import Keyboard.Layout as Layout exposing (Layout, Level(..), Output(..))
+import Keyboard.Layout.KoDubeolsik as KoDubeolsik
+import Keyboard.Layout.ThKedmanee as ThKedmanee
+import Keyboard.Layout.UsQwerty as UsQwerty
+import Test.Runner.UnitNode as U
+import Test.Support exposing (check)
+
+
+suite : U.Suite
+suite =
+    Test.Support.suite "Layout"
+        [ check "US: 47 keys at two levels, and Space" <| \_ ->
+            Expect.equal 95 (Array.length (Layout.keystrokes UsQwerty.layout))
+        , check "US: every printable ASCII character is typeable" <| \_ ->
+            Expect.equal [] (untypeable UsQwerty.layout (codeRange 0x20 0x7E))
+        , check "US: A is Shift+KeyA" <| \_ ->
+            Expect.equal (Just [ { key = KeyA, level = Shift } ]) (Layout.sequenceFor UsQwerty.layout "A")
+        , check "US: what KeyQuote gives with Shift" <| \_ ->
+            Expect.equal (Just (Text "\"")) (Layout.output UsQwerty.layout { key = Quote, level = Shift })
+        , check "US: no AltGr level" <| \_ ->
+            Expect.equal Nothing (Layout.output UsQwerty.layout { key = KeyE, level = AltGr })
+        , check "Korean: all 30 jamo a two-set keyboard types" <| \_ ->
+            Expect.equal [] (untypeableIn KoDubeolsik.layout "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎㅏㅐㅑㅒㅓㅔㅕㅖㅗㅛㅜㅠㅡㅣ")
+        , check "Korean: ㅃ is Shift+KeyQ" <| \_ ->
+            Expect.equal (Just [ { key = KeyQ, level = Shift } ]) (Layout.sequenceFor KoDubeolsik.layout "ㅃ")
+        , check "Korean: ㅁ is KeyA alone, though Shift gives it too" <| \_ ->
+            Expect.equal (Just [ { key = KeyA, level = Base } ]) (Layout.sequenceFor KoDubeolsik.layout "ㅁ")
+        , check "Korean: Shift+KeyA counts as KeyA" <| \_ ->
+            Expect.equal True (Layout.same KoDubeolsik.layout { key = KeyA, level = Base } { key = KeyA, level = Shift })
+        , check "Korean: Shift+KeyQ does not count as KeyQ" <| \_ ->
+            Expect.equal False (Layout.same KoDubeolsik.layout { key = KeyQ, level = Base } { key = KeyQ, level = Shift })
+        , check "Thai: every Thai character Kedmanee has is typeable" <| \_ ->
+            Expect.equal []
+                (untypeable ThKedmanee.layout
+                    (Array.flatten [ codeRange 0x0E01 0x0E3A, codeRange 0x0E3F 0x0E4D, codeRange 0x0E50 0x0E59 ])
+                )
+        , check "Thai: home row" <| \_ ->
+            Expect.equal "ฟหกดเ้่าสวง" (homeRowText ThKedmanee.layout)
+        , check "Thai: ู is Shift+Digit6" <| \_ ->
+            Expect.equal (Just [ { key = Digit6, level = Shift } ]) (Layout.sequenceFor ThKedmanee.layout "ู")
+        , check "Thai: no Thai character is on two keys" <| \_ ->
+            Expect.equal 95 (distinctOutputs ThKedmanee.layout)
+        , check "Dead keys: ê is the ^ dead key, then e" <| \_ ->
+            Expect.equal
+                (Just [ { key = BracketLeft, level = Base }, { key = KeyE, level = Base } ])
+                (Layout.sequenceFor deadKeyLayout "ê")
+        , check "Dead keys: a character on its own key is not typed with the dead key" <| \_ ->
+            Expect.equal (Just [ { key = Digit2, level = Base } ]) (Layout.sequenceFor deadKeyLayout "é")
+        , check "Dead keys: AltGr level" <| \_ ->
+            Expect.equal (Just [ { key = KeyE, level = AltGr } ]) (Layout.sequenceFor deadKeyLayout "€")
+        , check "Dead keys: the dead key's output" <| \_ ->
+            Expect.equal (Just (Dead "^")) (Layout.output deadKeyLayout { key = BracketLeft, level = Base })
+        , check "∅ leaves a level empty" <| \_ ->
+            Expect.equal Nothing (Layout.output deadKeyLayout { key = KeyE, level = Shift })
+        ]
+
+
+{-| A small French-like layout, for the dead keys. -}
+deadKeyLayout : Layout
+deadKeyLayout =
+    Layout.define
+        { id = "test-dead"
+        , name = "test"
+        , script = Layout.Alphabetic
+        , number = [ "²", "& 1", "é 2" ]
+        , top = [ "a A", "z Z", "e ∅ €", "r R" ]
+        , home = [ "q Q" ]
+        , bottom = [ "w W" ]
+        , extra = [ { key = BracketLeft, entry = "dead:^ dead:¨" } ]
+        , deadKeys =
+            [ { accent = "^", compose = [ { base = "e", result = "ê" }, { base = "a", result = "â" }, { base = "é", result = "never" } ] }
+            ]
+        }
+
+
+codeRange : Int -> Int -> Array String
+codeRange from to =
+    Array.range from to
+        |> Array.mapAndKeepJust Char.fromCode
+        |> Array.map String.fromChar
+
+
+untypeable : Layout -> Array String -> Array String
+untypeable layout texts =
+    Array.keepIf (\t -> Layout.sequenceFor layout t == Nothing) texts
+
+
+untypeableIn : Layout -> String -> Array String
+untypeableIn layout text =
+    untypeable layout (String.toArray text |> Array.map String.fromChar)
+
+
+distinctOutputs : Layout -> Int
+distinctOutputs layout =
+    Layout.keystrokes layout
+        |> Array.mapAndKeepJust (Layout.output layout)
+        |> Array.foldl
+            (\o acc ->
+                if Array.member o acc then
+                    acc
+
+                else
+                    Array.pushLast o acc
+            )
+            []
+        |> Array.length
+
+
+homeRowText : Layout -> String
+homeRowText layout =
+    Keyboard.Key.homeRow
+        |> Array.mapAndKeepJust (\k -> Layout.output layout { key = k, level = Base })
+        |> Array.map
+            (\o ->
+                when o is
+                    Text t ->
+                        t
+
+                    Dead a ->
+                        a
+            )
+        |> String.join ""

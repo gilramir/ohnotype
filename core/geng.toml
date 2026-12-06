@@ -1,0 +1,20 @@
+[package]
+name = "github.com/gilramir/ohnotype-core"
+version = "0.1.0"
+summary = "Oh No! Type!: physical keys, keyboard layouts, scripts and typing targets."
+license = "BSD-3-Clause"
+geng = "0.6.0 <= v < 0.7.0"
+
+[platform]
+runtime = "any"
+
+[modules]
+exposed = [
+    "Keyboard.Key",
+    "Keyboard.Layout",
+    "Keyboard.Layout.UsQwerty",
+    "Keyboard.Layout.KoDubeolsik",
+    "Keyboard.Layout.ThKedmanee",
+    "Hangul",
+    "Typing",
+]

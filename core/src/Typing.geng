@@ -1,0 +1,355 @@
+module Typing exposing
+    ( Unit, Target, target, strokeCount, firstKeystroke
+    , Progress, start, Outcome(..), press, expected
+    , View, view
+    )
+
+{-| Typing a word: what keystrokes it takes on a layout, and how far along
+the player is.
+
+A word is cut into **units**, the pieces the player sees fill in: a grapheme
+of alphabetic text (so a Thai consonant with its vowel and tone marks is one
+unit), a Hangul syllable. Each unit has its keystrokes and, for each of them,
+what the unit looks like once that keystroke is in, so a half-typed 왔 can be
+drawn as 와.
+
+The player never types into a text field: every keystroke is compared with the
+one expected, and a wrong one is a miss and changes nothing.
+
+@docs Unit, Target, target, strokeCount, firstKeystroke
+@docs Progress, start, Outcome, press, expected
+@docs View, view
+
+-}
+
+import Hangul
+import Keyboard.Layout as Layout exposing (Keystroke, Layout)
+
+
+{-| A piece of the word: its text, its keystrokes, and its text as it looks
+after each of them (the last is `text`).
+-}
+type alias Unit =
+    { text : String
+    , keystrokes : Array Keystroke
+    , stages : Array String
+    }
+
+
+{-| A word, ready to type. -}
+type alias Target =
+    { word : String
+    , units : Array Unit
+    }
+
+
+{-| A word as a target on a layout, or the characters the layout cannot type.
+-}
+target : Layout -> String -> Result (Array String) Target
+target layout word =
+    let
+        pieces =
+            when Layout.script layout is
+                Layout.Hangul ->
+                    String.toArray word
+                        |> Array.map String.fromChar
+
+                Layout.Alphabetic ->
+                    String.graphemes word
+
+        results =
+            Array.map (unitFor layout) pieces
+
+        missing =
+            Array.mapAndFlatten
+                (\r ->
+                    when r is
+                        Err m ->
+                            m
+
+                        Ok _ ->
+                            []
+                )
+                results
+    in
+    if Array.isEmpty missing then
+        Ok
+            { word = word
+            , units =
+                Array.mapAndKeepJust
+                    (\r ->
+                        when r is
+                            Ok u ->
+                                Just u
+
+                            Err _ ->
+                                Nothing
+                    )
+                    results
+            }
+
+    else
+        Err missing
+
+
+unitFor : Layout -> String -> Result (Array String) Unit
+unitFor layout piece =
+    let
+        hangulStages =
+            when Layout.script layout is
+                Layout.Hangul ->
+                    String.popFirst piece
+                        |> Maybe.andThen (\p -> Hangul.typingStages p.first)
+
+                Layout.Alphabetic ->
+                    Nothing
+    in
+    when hangulStages is
+        Just stages ->
+            let
+                strokes =
+                    Array.map
+                        (\s -> Layout.sequenceFor layout (String.fromChar s.jamo))
+                        stages
+            in
+            if Array.all (\s -> s /= Nothing) strokes then
+                Ok
+                    { text = piece
+                    , keystrokes = Array.mapAndFlatten (Maybe.withDefault []) strokes
+                    , stages =
+                        Array.indexedMap
+                            (\i s ->
+                                Array.repeat
+                                    (Array.get i strokes |> Maybe.andThen identity |> Maybe.map Array.length |> Maybe.withDefault 1)
+                                    s.stage
+                            )
+                            stages
+                            |> Array.flatten
+                    }
+
+            else
+                Err [ piece ]
+
+        Nothing ->
+            alphabeticUnit layout piece
+
+
+{-| A unit typed a character at a time. A Hangul compound jamo standing alone
+(ㅘ, ㄳ) is typed as its parts. When a character takes more than one keystroke
+(a dead key and its base), the stage after the dead key shows its accent.
+-}
+alphabeticUnit : Layout -> String -> Result (Array String) Unit
+alphabeticUnit layout piece =
+    let
+        chars =
+            String.toArray piece
+
+        step c acc =
+            let
+                parts =
+                    if Layout.script layout == Layout.Hangul then
+                        Hangul.splitJamo c
+
+                    else
+                        [ c ]
+
+                text =
+                    String.fromChar c
+            in
+            Array.foldl
+                (\part acc2 ->
+                    when Layout.sequenceFor layout (String.fromChar part) is
+                        Nothing ->
+                            { acc2 | missing = Array.pushLast text acc2.missing }
+
+                        Just strokes ->
+                            let
+                                shownBefore =
+                                    acc2.shown
+
+                                shown =
+                                    shownBefore ++ String.fromChar part
+
+                                lastIndex =
+                                    Array.length strokes - 1
+                            in
+                            { acc2
+                                | keystrokes = acc2.keystrokes ++ strokes
+                                , stages =
+                                    acc2.stages
+                                        ++ Array.indexedMap
+                                            (\i stroke ->
+                                                if i == lastIndex then
+                                                    shown
+
+                                                else
+                                                    when Layout.output layout stroke is
+                                                        Just (Layout.Dead accent) ->
+                                                            shownBefore ++ accent
+
+                                                        _ ->
+                                                            shownBefore
+                                            )
+                                            strokes
+                                , shown = shown
+                            }
+                )
+                acc
+                parts
+                |> (\acc3 -> { acc3 | shown = acc.shown ++ text })
+
+        built =
+            Array.foldl step { keystrokes = [], stages = [], shown = "", missing = [] } chars
+    in
+    if Array.isEmpty built.missing then
+        Ok
+            { text = piece
+            , keystrokes = built.keystrokes
+            , stages = fixLastStage piece built.stages
+            }
+
+    else
+        Err (dedupe built.missing)
+
+
+{-| The last stage is the unit's own text, so a compound jamo split in two
+ends as itself and not as its second part.
+-}
+fixLastStage : String -> Array String -> Array String
+fixLastStage text stages =
+    if Array.isEmpty stages then
+        stages
+
+    else
+        Array.set (Array.length stages - 1) text stages
+
+
+dedupe : Array String -> Array String
+dedupe items =
+    Array.foldl
+        (\item acc ->
+            if Array.member item acc then
+                acc
+
+            else
+                Array.pushLast item acc
+        )
+        []
+        items
+
+
+{-| How many keystrokes the word takes. -}
+strokeCount : Target -> Int
+strokeCount t =
+    Array.foldl (\u n -> n + Array.length u.keystrokes) 0 t.units
+
+
+{-| The word's first keystroke, which is what picks it among the targets on
+the screen.
+-}
+firstKeystroke : Target -> Maybe Keystroke
+firstKeystroke t =
+    Array.get 0 t.units
+        |> Maybe.andThen (\u -> Array.get 0 u.keystrokes)
+
+
+{-| How far into a target the player is: the unit, and the keystroke within it. -}
+type alias Progress =
+    { target : Target
+    , unit : Int
+    , stroke : Int
+    }
+
+
+{-| Nothing typed yet. -}
+start : Target -> Progress
+start t =
+    { target = t, unit = 0, stroke = 0 }
+
+
+{-| What a keystroke did. -}
+type Outcome
+    = Advanced Progress
+    | Completed
+    | Missed
+
+
+{-| The keystroke expected next, `Nothing` once the word is typed. -}
+expected : Progress -> Maybe Keystroke
+expected progress =
+    Array.get progress.unit progress.target.units
+        |> Maybe.andThen (\u -> Array.get progress.stroke u.keystrokes)
+
+
+{-| Type a keystroke. -}
+press : Layout -> Keystroke -> Progress -> Outcome
+press layout stroke progress =
+    when expected progress is
+        Nothing ->
+            Completed
+
+        Just want ->
+            if Layout.same layout want stroke then
+                advance progress
+
+            else
+                Missed
+
+
+advance : Progress -> Outcome
+advance progress =
+    let
+        unitLength =
+            Array.get progress.unit progress.target.units
+                |> Maybe.map (\u -> Array.length u.keystrokes)
+                |> Maybe.withDefault 0
+    in
+    if progress.stroke + 1 < unitLength then
+        Advanced { progress | stroke = progress.stroke + 1 }
+
+    else if progress.unit + 1 < Array.length progress.target.units then
+        Advanced { progress | unit = progress.unit + 1, stroke = 0 }
+
+    else
+        Completed
+
+
+{-| The word cut where the player is: the units done, the unit being typed
+(as the target shows it, and as typed so far, empty before its first
+keystroke), and the units after it.
+-}
+type alias View =
+    { done : String
+    , current : String
+    , currentTyped : String
+    , rest : String
+    }
+
+
+{-| How the word looks so far. -}
+view : Progress -> View
+view progress =
+    let
+        units =
+            progress.target.units
+
+        textOf from to =
+            Array.slice from to units
+                |> Array.map .text
+                |> String.join ""
+
+        current =
+            Array.get progress.unit units
+    in
+    { done = textOf 0 progress.unit
+    , current = current |> Maybe.map .text |> Maybe.withDefault ""
+    , currentTyped =
+        if progress.stroke == 0 then
+            ""
+
+        else
+            current
+                |> Maybe.andThen (\u -> Array.get (progress.stroke - 1) u.stages)
+                |> Maybe.withDefault ""
+    , rest = textOf (progress.unit + 1) (Array.length units)
+    }

@@ -1,0 +1,59 @@
+module Test.Hangul exposing (suite)
+
+import Expect
+import Hangul
+import Test.Runner.UnitNode as U
+import Test.Support exposing (check)
+
+
+suite : U.Suite
+suite =
+    Test.Support.suite "Hangul"
+        [ check "decompose 한" <| \_ ->
+            Expect.equal (Just { initial = 'ㅎ', medial = 'ㅏ', final = Just 'ㄴ' }) (Hangul.decompose '한')
+        , check "decompose 가, no final" <| \_ ->
+            Expect.equal (Just { initial = 'ㄱ', medial = 'ㅏ', final = Nothing }) (Hangul.decompose '가')
+        , check "decompose the last syllable, 힣" <| \_ ->
+            Expect.equal (Just { initial = 'ㅎ', medial = 'ㅣ', final = Just 'ㅎ' }) (Hangul.decompose '힣')
+        , check "a jamo is not a syllable" <| \_ ->
+            Expect.equal Nothing (Hangul.decompose 'ㄱ')
+        , check "every syllable composes back from its parts" <| \_ ->
+            let
+                wrong =
+                    Array.range 0xAC00 0xD7A3
+                        |> Array.mapAndKeepJust Char.fromCode
+                        |> Array.keepIf (\c -> (Hangul.decompose c |> Maybe.andThen Hangul.compose) /= Just c)
+            in
+            Expect.equal [] wrong
+        , check "compose refuses a vowel as an initial" <| \_ ->
+            Expect.equal Nothing (Hangul.compose { initial = 'ㅏ', medial = 'ㅏ', final = Nothing })
+        , check "compose refuses ㄸ as a final" <| \_ ->
+            Expect.equal Nothing (Hangul.compose { initial = 'ㄱ', medial = 'ㅏ', final = Just 'ㄸ' })
+        , check "split compound vowel and final" <| \_ ->
+            Expect.equal [ [ 'ㅗ', 'ㅏ' ], [ 'ㄹ', 'ㄱ' ], [ 'ㄲ' ], [ 'ㅏ' ] ]
+                (Array.map Hangul.splitJamo [ 'ㅘ', 'ㄺ', 'ㄲ', 'ㅏ' ])
+        , check "stages of 왔" <| \_ ->
+            Expect.equal
+                (Just [ { jamo = 'ㅇ', stage = "ㅇ" }, { jamo = 'ㅗ', stage = "오" }, { jamo = 'ㅏ', stage = "와" }, { jamo = 'ㅆ', stage = "왔" } ])
+                (Hangul.typingStages '왔')
+        , check "stages of 닭" <| \_ ->
+            Expect.equal
+                (Just [ { jamo = 'ㄷ', stage = "ㄷ" }, { jamo = 'ㅏ', stage = "다" }, { jamo = 'ㄹ', stage = "달" }, { jamo = 'ㄱ', stage = "닭" } ])
+                (Hangul.typingStages '닭')
+        , check "stages of 의" <| \_ ->
+            Expect.equal
+                (Just [ { jamo = 'ㅇ', stage = "ㅇ" }, { jamo = 'ㅡ', stage = "으" }, { jamo = 'ㅣ', stage = "의" } ])
+                (Hangul.typingStages '의')
+        , check "every syllable's last stage is itself" <| \_ ->
+            let
+                wrong =
+                    Array.range 0xAC00 0xD7A3
+                        |> Array.mapAndKeepJust Char.fromCode
+                        |> Array.keepIf
+                            (\c ->
+                                (Hangul.typingStages c |> Maybe.andThen (\s -> Array.last s) |> Maybe.map .stage)
+                                    /= Just (String.fromChar c)
+                            )
+            in
+            Expect.equal [] wrong
+        ]

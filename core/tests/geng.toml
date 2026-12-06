@@ -1,0 +1,25 @@
+[application]
+geng = "0.6.0 <= v < 0.7.0"
+runtime = "node"
+source-directories = ["src"]
+
+[dependencies]
+"github.com/gilramir/ohnotype-core" = "0.1.0 <= v < 0.2.0"
+"github.com/gilramir/gren-unit-node" = "2.0.0 <= v < 3.0.0"
+"github.com/gilramir/gren-unit-node/node" = "1.0.0 <= v < 2.0.0"
+"github.com/gilramir/gren-argparse" = "3.0.0 <= v < 4.0.0"
+"github.com/gilramir/gren-argparse/node" = "1.0.0 <= v < 2.0.0"
+"github.com/geng-language/node" = "6.1.3 <= v < 7.0.0"
+"github.com/geng-language/test" = "5.0.0 <= v < 6.0.0"
+"github.com/geng-language/stream" = "0.1.0 <= v < 0.2.0"
+
+[sources]
+"github.com/gilramir/ohnotype-core" = { path = ".." }
+"github.com/gilramir/gren-unit-node" = { path = "../../../geng-lang/vendor/gilramir/gren-unit-node" }
+"github.com/gilramir/gren-unit-node/node" = { path = "../../../geng-lang/vendor/gilramir/gren-unit-node/node" }
+"github.com/gilramir/gren-argparse" = { path = "../../../geng-lang/vendor/gilramir/gren-argparse" }
+"github.com/gilramir/gren-argparse/node" = { path = "../../../geng-lang/vendor/gilramir/gren-argparse/node" }
+"github.com/geng-language/node" = { path = "../../../geng-lang/vendor/gren-lang/node" }
+"github.com/geng-language/test" = { path = "../../../geng-lang/vendor/gren-lang/test" }
+"github.com/geng-language/stream" = { path = "../../../geng-lang/packages/stream" }
+"github.com/geng-language/url" = { path = "../../../geng-lang/packages/url" }
