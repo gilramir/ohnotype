@@ -327,8 +327,8 @@ button:focus-visible {
   transition: opacity 0.4s;
 }
 
-/* The ship's parts, one over the other: what turns aims at its enemy and
-   swings back; the ring station's ring turns slowly all the time. */
+/* The ring station: its turret aims at its enemy and swings back; its ring
+   turns slowly all the time. */
 .ship img {
   position: absolute;
   inset: 0;
@@ -338,10 +338,6 @@ button:focus-visible {
 
 .ship .turns {
   transition: transform 0.14s ease-out;
-}
-
-.ship-fighter .turns {
-  transition: transform 0.3s ease-in-out;
 }
 
 /* The ring station's ring reaches out towards the shields; its turret stays

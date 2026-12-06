@@ -283,11 +283,9 @@ are on the board, louder as the nearest comes. All of it is quiet while the
 round waits. The music is an eight-bar loop in A minor that plays while a
 round is played. Sound and music each have a setting, kept with the others.
 
-The ship is the player's choice (Ship on the menu, H): a ring station, whose
-ring turns slowly while its turret aims (the first), a typewriter's typeball
-with letters of every course on it, or a fighter. What turns aims at the
-enemy being typed, and at the one just shot while its laser shows, the short
-way round, and at rest points up.
+The ship is a ring station: its ring turns slowly while its turret aims at
+the enemy being typed, and at the one just shot while its laser shows, the
+short way round, and at rest points up.
 
 The stars behind the page are `site/stars.js`, a canvas apart from the game: a
 slow flight through a field of stars, still for a player whose system asks
