@@ -182,12 +182,12 @@ var SOUNDS = {
 // Danger, as it nears: an alarm for the enemy nearest a shield, and a
 // warble for the UFOs on the board. Each is a nearness from 0 (just come) to
 // 1 (at the shield), or below 0 for none; the game sends them as they change.
-// The alarm is a two-tone siren from two-thirds of the way in, and a rising
-// whoop when very close, each faster the closer it is. The warble is one
+// The alarm is a two-tone siren from a little past halfway, and a rising
+// whoop from four-fifths of the way, each faster the closer it is. The warble is one
 // voice however many UFOs there are, louder and faster as the nearest comes.
 var danger = { alarm: -1, ufo: -1, timer: null, warble: null };
-var SIREN_FROM = 0.66;
-var WHOOP_FROM = 0.88;
+var SIREN_FROM = 0.55;
+var WHOOP_FROM = 0.8;
 
 function alarmBeat() {
   danger.timer = null;

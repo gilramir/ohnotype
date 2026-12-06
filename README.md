@@ -277,9 +277,8 @@ The sounds and the music are made on the spot with Web Audio (`web/`'s
 `Sound`), so the site has no sound files. Each shot is one of six lasers at
 random (a pew, a phaser, a zap, a ray gun, a blaster, a bloop), so they do not
 tire, and the enemy's end follows it. Danger sounds as it nears
-(`Sound.threat`, sent as it changes): from two-thirds of the way to a shield,
-a two-tone siren for the nearest enemy, and a rising whoop when it is very
-close, each faster the closer it comes; and one UFO warble however many UFOs
+(`Sound.threat`, sent as it changes): from 55% of the way to a shield, a
+two-tone siren for the nearest enemy, and from 80% a rising whoop, each faster the closer it comes; and one UFO warble however many UFOs
 are on the board, louder as the nearest comes. All of it is quiet while the
 round waits. The music is an eight-bar loop in A minor that plays while a
 round is played. Sound and music each have a setting, kept with the others.
