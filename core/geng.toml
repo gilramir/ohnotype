@@ -16,5 +16,6 @@ exposed = [
     "Keyboard.Layout.KoDubeolsik",
     "Keyboard.Layout.ThKedmanee",
     "Hangul",
+    "Kana",
     "Typing",
 ]

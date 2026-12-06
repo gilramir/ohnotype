@@ -24,8 +24,17 @@ suite =
             Expect.equal Nothing (Key.fromCode "F13")
         , check "home row fingers" <| \_ ->
             Expect.equal
-                [ Key.LeftPinky, Key.LeftRing, Key.LeftMiddle, Key.LeftIndex, Key.LeftIndex
-                , Key.RightIndex, Key.RightIndex, Key.RightMiddle, Key.RightRing, Key.RightPinky, Key.RightPinky
+                [ Key.LeftPinky
+                , Key.LeftRing
+                , Key.LeftMiddle
+                , Key.LeftIndex
+                , Key.LeftIndex
+                , Key.RightIndex
+                , Key.RightIndex
+                , Key.RightMiddle
+                , Key.RightRing
+                , Key.RightPinky
+                , Key.RightPinky
                 ]
                 (Array.map Key.finger Key.homeRow)
         , check "hands" <| \_ ->

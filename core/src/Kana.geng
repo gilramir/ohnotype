@@ -1,0 +1,548 @@
+module Kana exposing
+    ( Spelling
+    , isHiragana
+    , isKana
+    , isKatakana
+    , spellings
+    , toHiragana
+    , units
+    )
+
+{-| Hiragana and katakana, typed in romaji.
+
+The game uses no input method, so it does the romaji conversion itself, the
+way a Japanese IME does in romaji mode: `k` shows as `k`, and `ka` as か. A
+kana can have more than one spelling (し is `shi`, `si` or `ci`), and every
+spelling a common IME accepts is accepted.
+
+A word is cut into **units**, the pieces that fill in as the player types: a
+kana, a kana with the small kana after it (きゃ, ファ), and a small っ together
+with the unit it doubles (っか, typed `kka`). ん is a unit of its own: `nn`
+always, or a single `n` when the next unit starts with a consonant other than
+`n` or `y`, as in `kanji`.
+
+Katakana is typed with the same romaji as hiragana, and ー with `-`.
+
+@docs isKana, isHiragana, isKatakana, toHiragana
+@docs units
+@docs Spelling, spellings
+
+-}
+
+import Dict exposing (Dict)
+
+
+{-| Whether a character is hiragana (U+3041 to U+3096). -}
+isHiragana : Char -> Bool
+isHiragana c =
+    let
+        code =
+            Char.toCode c
+    in
+    0x3041 <= code && code <= 0x3096
+
+
+{-| Whether a character is katakana (U+30A1 to U+30FA) or the long vowel
+mark ー.
+-}
+isKatakana : Char -> Bool
+isKatakana c =
+    let
+        code =
+            Char.toCode c
+    in
+    (0x30A1 <= code && code <= 0x30FA) || c == 'ー'
+
+
+{-| Whether a character is hiragana, katakana or ー. -}
+isKana : Char -> Bool
+isKana c =
+    isHiragana c || isKatakana c
+
+
+{-| Katakana as the hiragana typed for it, everything else unchanged:
+`toHiragana "ファン"` is `"ふぁん"`.
+-}
+toHiragana : String -> String
+toHiragana text =
+    String.map
+        (\c ->
+            let
+                code =
+                    Char.toCode c
+            in
+            if 0x30A1 <= code && code <= 0x30F6 then
+                Char.fromCode (code - 0x60) |> Maybe.withDefault c
+
+            else
+                c
+        )
+        text
+
+
+isSmall : Char -> Bool
+isSmall c =
+    String.contains (String.fromChar c) "ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ"
+
+
+isSokuon : Char -> Bool
+isSokuon c =
+    c == 'っ' || c == 'ッ'
+
+
+isN : String -> Bool
+isN text =
+    text == "ん" || text == "ン"
+
+
+{-| A word cut into units, or the characters in it that are not kana.
+`units "きゃっと"` is `[ "きゃ", "っと" ]`.
+-}
+units : String -> Result (Array String) (Array String)
+units word =
+    let
+        chars =
+            String.toArray word
+
+        notKana =
+            Array.keepIf (\c -> not (isKana c)) chars
+                |> Array.map String.fromChar
+    in
+    if not (Array.isEmpty notKana) then
+        Err notKana
+
+    else
+        let
+            -- small kana join the kana before them
+            grouped =
+                Array.foldl
+                    (\c acc ->
+                        when Array.popLast acc is
+                            Just { last, initial } ->
+                                if isSmall c && not (String.any isSokuon last) && not (String.any isSmall last) then
+                                    Array.pushLast (last ++ String.fromChar c) initial
+
+                                else
+                                    Array.pushLast (String.fromChar c) acc
+
+                            Nothing ->
+                                [ String.fromChar c ]
+                    )
+                    []
+                    chars
+        in
+        -- っ joins the unit after it
+        Array.foldr
+            (\group acc ->
+                when Array.popFirst acc is
+                    Just { first, rest } ->
+                        if group == "っ" || group == "ッ" then
+                            Array.pushFirst (group ++ first) rest
+
+                        else
+                            Array.pushFirst group acc
+
+                    Nothing ->
+                        [ group ]
+            )
+            []
+            grouped
+            |> Ok
+
+
+{-| One way to type a unit: the romaji, and what the unit looks like after
+each letter of it, as an IME shows it. `kka` for っか shows `k`, `っk` and
+`っか`.
+-}
+type alias Spelling =
+    { romaji : String
+    , stages : Array String
+    }
+
+
+{-| A piece of romaji and the kana it makes. -}
+type alias Segment =
+    { romaji : String
+    , kana : String
+    }
+
+
+{-| The spellings of a unit, the usual one first, given the unit after it
+(which says whether ん may be a single `n`). Empty for a unit that is not
+kana.
+-}
+spellings : String -> Maybe String -> Array Spelling
+spellings unit next =
+    segmentsOf unit next
+        |> Array.map spell
+        |> dedupe
+
+
+dedupe : Array Spelling -> Array Spelling
+dedupe items =
+    Array.foldl
+        (\item acc ->
+            if Array.any (\s -> s.romaji == item.romaji) acc then
+                acc
+
+            else
+                Array.pushLast item acc
+        )
+        []
+        items
+
+
+segmentsOf : String -> Maybe String -> Array (Array Segment)
+segmentsOf unit next =
+    if isN unit then
+        let
+            single =
+                when next is
+                    Just following ->
+                        let
+                            starts =
+                                segmentsOf following Nothing
+                                    |> Array.map (\segs -> romajiOf segs |> String.takeFirst 1)
+                        in
+                        if not (Array.isEmpty starts) && Array.all (\s -> not (String.contains s "aiueony'-")) starts then
+                            [ [ { romaji = "n", kana = unit } ] ]
+
+                        else
+                            []
+
+                    Nothing ->
+                        []
+        in
+        single
+            ++ [ [ { romaji = "nn", kana = unit } ]
+               , [ { romaji = "xn", kana = unit } ]
+               ]
+
+    else
+        when String.popFirst unit is
+            Just { first, rest } ->
+                if isSokuon first && not (String.isEmpty rest) then
+                    let
+                        after =
+                            segmentsOf rest next
+
+                        sokuon r =
+                            { romaji = r, kana = String.fromChar first }
+
+                        doubled =
+                            Array.mapAndFlatten
+                                (\segs ->
+                                    let
+                                        r =
+                                            romajiOf segs
+
+                                        letter =
+                                            String.takeFirst 1 r
+
+                                        letters =
+                                            if String.startsWith "ch" r then
+                                                [ letter, "t" ]
+
+                                            else
+                                                [ letter ]
+                                    in
+                                    if letter /= "" && not (String.contains letter "aiueon-") then
+                                        Array.map (\l -> Array.pushFirst (sokuon l) segs) letters
+
+                                    else
+                                        []
+                                )
+                                after
+
+                        spelledOut =
+                            Array.mapAndFlatten
+                                (\r -> Array.map (\segs -> Array.pushFirst (sokuon r) segs) after)
+                                (romajiFor "っ")
+                    in
+                    doubled ++ spelledOut
+
+                else
+                    let
+                        whole =
+                            romajiFor (toHiragana unit)
+                                |> Array.map (\r -> [ { romaji = r, kana = unit } ])
+
+                        parts =
+                            if String.count unit == 2 then
+                                let
+                                    second =
+                                        String.dropFirst 1 unit
+                                in
+                                Array.mapAndFlatten
+                                    (\a ->
+                                        Array.map
+                                            (\b ->
+                                                [ { romaji = a, kana = String.fromChar first }
+                                                , { romaji = b, kana = second }
+                                                ]
+                                            )
+                                            (romajiFor (toHiragana second))
+                                    )
+                                    (romajiFor (toHiragana (String.fromChar first)))
+
+                            else
+                                []
+                    in
+                    whole ++ parts
+
+            Nothing ->
+                []
+
+
+romajiOf : Array Segment -> String
+romajiOf segs =
+    Array.map .romaji segs |> String.join ""
+
+
+{-| A spelling from its segments. After each letter, the segments typed in
+full show as kana and the one being typed as its letters so far. A segment of
+one consonant (the `k` of `kka`, the `n` of `kanji`) stays a letter until the
+next letter is in, as an IME cannot tell what it is before then.
+-}
+spell : Array Segment -> Spelling
+spell segs =
+    let
+        step seg acc =
+            let
+                letters =
+                    String.toArray seg.romaji
+
+                count =
+                    Array.length letters
+
+                single =
+                    count == 1 && not (String.contains seg.romaji "aiueo-")
+
+                stagesHere =
+                    Array.indexedMap
+                        (\i _ ->
+                            if i + 1 == count && not single then
+                                acc.shown ++ seg.kana
+
+                            else
+                                acc.shown ++ String.takeFirst (i + 1) seg.romaji
+                        )
+                        letters
+            in
+            { shown = acc.shown ++ seg.kana
+            , stages = acc.stages ++ stagesHere
+            }
+    in
+    { romaji = romajiOf segs
+    , stages = (Array.foldl step { shown = "", stages = [] } segs).stages
+    }
+
+
+{-| The romaji for a kana or a kana with a small kana after it, in hiragana,
+the usual spelling first.
+-}
+romajiFor : String -> Array String
+romajiFor hiragana =
+    Dict.get hiragana table |> Maybe.withDefault []
+
+
+table : Dict String (Array String)
+table =
+    Array.foldl
+        (\line acc ->
+            when String.split " " line |> Array.popFirst is
+                Just { first, rest } ->
+                    Dict.set first rest acc
+
+                Nothing ->
+                    acc
+        )
+        Dict.empty
+        entries
+
+
+{-| Each kana, then its spellings. The ones with a small kana after them that
+are not here are typed as their two parts, as `kixya` for きゃ.
+-}
+entries : Array String
+entries =
+    [ "あ a"
+    , "い i yi"
+    , "う u wu whu"
+    , "え e"
+    , "お o"
+    , "か ka ca"
+    , "き ki"
+    , "く ku cu qu"
+    , "け ke"
+    , "こ ko co"
+    , "が ga"
+    , "ぎ gi"
+    , "ぐ gu"
+    , "げ ge"
+    , "ご go"
+    , "さ sa"
+    , "し shi si ci"
+    , "す su"
+    , "せ se ce"
+    , "そ so"
+    , "ざ za"
+    , "じ ji zi"
+    , "ず zu"
+    , "ぜ ze"
+    , "ぞ zo"
+    , "た ta"
+    , "ち chi ti"
+    , "つ tsu tu"
+    , "て te"
+    , "と to"
+    , "だ da"
+    , "ぢ di"
+    , "づ du"
+    , "で de"
+    , "ど do"
+    , "な na"
+    , "に ni"
+    , "ぬ nu"
+    , "ね ne"
+    , "の no"
+    , "は ha"
+    , "ひ hi"
+    , "ふ fu hu"
+    , "へ he"
+    , "ほ ho"
+    , "ば ba"
+    , "び bi"
+    , "ぶ bu"
+    , "べ be"
+    , "ぼ bo"
+    , "ぱ pa"
+    , "ぴ pi"
+    , "ぷ pu"
+    , "ぺ pe"
+    , "ぽ po"
+    , "ま ma"
+    , "み mi"
+    , "む mu"
+    , "め me"
+    , "も mo"
+    , "や ya"
+    , "ゆ yu"
+    , "よ yo"
+    , "ら ra"
+    , "り ri"
+    , "る ru"
+    , "れ re"
+    , "ろ ro"
+    , "わ wa"
+    , "ゐ wyi"
+    , "ゑ wye"
+    , "を wo"
+    , "ゔ vu"
+    , "ぁ xa la"
+    , "ぃ xi li"
+    , "ぅ xu lu"
+    , "ぇ xe le"
+    , "ぉ xo lo"
+    , "ゃ xya lya"
+    , "ゅ xyu lyu"
+    , "ょ xyo lyo"
+    , "ゎ xwa lwa"
+    , "ゕ xka lka"
+    , "ゖ xke lke"
+    , "っ xtu ltu xtsu ltsu"
+    , "ー -"
+    , "きゃ kya"
+    , "きぃ kyi"
+    , "きゅ kyu"
+    , "きぇ kye"
+    , "きょ kyo"
+    , "ぎゃ gya"
+    , "ぎぃ gyi"
+    , "ぎゅ gyu"
+    , "ぎぇ gye"
+    , "ぎょ gyo"
+    , "しゃ sha sya"
+    , "しぃ syi"
+    , "しゅ shu syu"
+    , "しぇ she sye"
+    , "しょ sho syo"
+    , "じゃ ja zya jya"
+    , "じぃ zyi jyi"
+    , "じゅ ju zyu jyu"
+    , "じぇ je zye jye"
+    , "じょ jo zyo jyo"
+    , "ちゃ cha tya cya"
+    , "ちぃ tyi cyi"
+    , "ちゅ chu tyu cyu"
+    , "ちぇ che tye cye"
+    , "ちょ cho tyo cyo"
+    , "ぢゃ dya"
+    , "ぢぃ dyi"
+    , "ぢゅ dyu"
+    , "ぢぇ dye"
+    , "ぢょ dyo"
+    , "にゃ nya"
+    , "にぃ nyi"
+    , "にゅ nyu"
+    , "にぇ nye"
+    , "にょ nyo"
+    , "ひゃ hya"
+    , "ひぃ hyi"
+    , "ひゅ hyu"
+    , "ひぇ hye"
+    , "ひょ hyo"
+    , "びゃ bya"
+    , "びぃ byi"
+    , "びゅ byu"
+    , "びぇ bye"
+    , "びょ byo"
+    , "ぴゃ pya"
+    , "ぴぃ pyi"
+    , "ぴゅ pyu"
+    , "ぴぇ pye"
+    , "ぴょ pyo"
+    , "みゃ mya"
+    , "みぃ myi"
+    , "みゅ myu"
+    , "みぇ mye"
+    , "みょ myo"
+    , "りゃ rya"
+    , "りぃ ryi"
+    , "りゅ ryu"
+    , "りぇ rye"
+    , "りょ ryo"
+    , "ふぁ fa fwa"
+    , "ふぃ fi fyi fwi"
+    , "ふぇ fe fye fwe"
+    , "ふぉ fo fwo"
+    , "ふゃ fya"
+    , "ふゅ fyu"
+    , "ふょ fyo"
+    , "てぃ thi"
+    , "てゅ thu"
+    , "でぃ dhi"
+    , "でゅ dhu"
+    , "とぅ twu"
+    , "どぅ dwu"
+    , "うぃ wi whi"
+    , "うぇ we whe"
+    , "うぉ who"
+    , "ゔぁ va"
+    , "ゔぃ vi"
+    , "ゔぇ ve"
+    , "ゔぉ vo"
+    , "ゔゅ vyu"
+    , "つぁ tsa"
+    , "つぃ tsi"
+    , "つぇ tse"
+    , "つぉ tso"
+    , "くぁ qa kwa"
+    , "くぃ qi"
+    , "くぇ qe"
+    , "くぉ qo"
+    , "ぐぁ gwa"
+    , "いぇ ye"
+    , "すぃ swi"
+    , "ずぃ zwi"
+    ]

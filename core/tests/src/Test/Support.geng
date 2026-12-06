@@ -1,4 +1,4 @@
-module Test.Support exposing (suite, check)
+module Test.Support exposing (check, suite)
 
 {-| A suite of pure tests, with no fixtures. -}
 

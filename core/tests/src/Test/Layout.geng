@@ -71,9 +71,7 @@ deadKeyLayout =
         , home = [ "q Q" ]
         , bottom = [ "w W" ]
         , extra = [ { key = BracketLeft, entry = "dead:^ dead:¨" } ]
-        , deadKeys =
-            [ { accent = "^", compose = [ { base = "e", result = "ê" }, { base = "a", result = "â" }, { base = "é", result = "never" } ] }
-            ]
+        , deadKeys = [ { accent = "^", compose = [ { base = "e", result = "ê" }, { base = "a", result = "â" }, { base = "é", result = "never" } ] } ]
         }
 
 

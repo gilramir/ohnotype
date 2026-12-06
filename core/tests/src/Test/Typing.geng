@@ -31,16 +31,16 @@ suite =
             Expect.equal (Ok [ base KeyA, base KeyH, base KeyK ]) (strokes KoDubeolsik.layout "ㅁㅘ")
         , check "Korean: ㅘ alone ends as ㅘ" <| \_ ->
             Expect.equal (Ok [ [ "ㅗ", "ㅘ" ] ])
-                (Typing.target KoDubeolsik.layout "ㅘ" |> Result.map (\t -> Array.map .stages t.units))
+                (Typing.target KoDubeolsik.layout "ㅘ" |> Result.map (\t -> Array.mapAndFlatten (\u -> Array.map .stages u.spellings) t.units))
         , check "Thai: ที่ is one unit of three keystrokes" <| \_ ->
-            Expect.equal (Ok [ { text = "ที่", keystrokes = [ base KeyM, base KeyU, base KeyJ ], stages = [ "ท", "ที", "ที่" ] } ])
+            Expect.equal (Ok [ { text = "ที่", spellings = [ { keystrokes = [ base KeyM, base KeyU, base KeyJ ], stages = [ "ท", "ที", "ที่" ] } ] } ])
                 (Typing.target ThKedmanee.layout "ที่" |> Result.map .units)
         , check "Thai: ไทย is typed in stored order" <| \_ ->
             Expect.equal (Ok [ base KeyW, base KeyM, base KeyP ]) (strokes ThKedmanee.layout "ไทย")
         , check "Thai: stroke count of สวัสดี" <| \_ ->
             Expect.equal (Ok 6) (Typing.target ThKedmanee.layout "สวัสดี" |> Result.map Typing.strokeCount)
         , check "first keystroke" <| \_ ->
-            Expect.equal (Ok (Just (base KeyG))) (Typing.target KoDubeolsik.layout "하나" |> Result.map Typing.firstKeystroke)
+            Expect.equal (Ok [ base KeyG ]) (Typing.target KoDubeolsik.layout "하나" |> Result.map Typing.firstKeystrokes)
         , check "typing 안녕 through completes it" <| \_ ->
             Expect.equal "completed"
                 (run KoDubeolsik.layout "안녕" [ base KeyD, base KeyK, base KeyS, base KeyS, base KeyU, base KeyD ])
@@ -51,15 +51,29 @@ suite =
             Expect.equal "completed" (run KoDubeolsik.layout "마" [ shift KeyA, base KeyK ])
         , check "a missing Shift is a miss" <| \_ ->
             Expect.equal "missed at 0" (run UsQwerty.layout "Hi" [ base KeyH ])
-        , check "view part way through 가나: ㄴ is drawn as typed" <| \_ ->
-            Expect.equal (Just { done = "가", current = "나", currentTyped = "ㄴ", rest = "" })
+        , check "view of 가나 after ㄱㅏㄴ: ㄴ is 가's final, as an IME shows it" <| \_ ->
+            Expect.equal (Just { done = "가", current = "나", rest = "", committed = "", composing = "간" })
                 (viewAfter KoDubeolsik.layout "가나" [ base KeyR, base KeyK, base KeyS ])
+        , check "view of 가나 after ㄱㅏ: 가 is still composing" <| \_ ->
+            Expect.equal (Just { done = "가", current = "나", rest = "", committed = "", composing = "가" })
+                (viewAfter KoDubeolsik.layout "가나" [ base KeyR, base KeyK ])
+        , check "view of 가나다 after ㄱㅏㄴㅏ: the ㄴ moves to 나" <| \_ ->
+            Expect.equal (Just { done = "가나", current = "다", rest = "", committed = "가", composing = "나" })
+                (viewAfter KoDubeolsik.layout "가나다" [ base KeyR, base KeyK, base KeyS, base KeyK ])
+        , check "view of 갈게 after ㄱㅏㄹㄱ: a compound final" <| \_ ->
+            Expect.equal (Just "갉") (viewAfter KoDubeolsik.layout "갈게" [ base KeyR, base KeyK, base KeyF, base KeyR ] |> Maybe.map .composing)
+        , check "view of 아빠 after ㅇㅏㅃ: ㅃ cannot be a final" <| \_ ->
+            Expect.equal (Just { done = "아", current = "빠", rest = "", committed = "아", composing = "ㅃ" })
+                (viewAfter KoDubeolsik.layout "아빠" [ base KeyD, base KeyK, shift KeyQ ])
         , check "view of 왔다 after ㅇㅗ" <| \_ ->
-            Expect.equal (Just { done = "", current = "왔", currentTyped = "오", rest = "다" })
+            Expect.equal (Just { done = "", current = "왔", rest = "다", committed = "", composing = "오" })
                 (viewAfter KoDubeolsik.layout "왔다" [ base KeyD, base KeyH ])
         , check "view before anything is typed" <| \_ ->
-            Expect.equal (Just { done = "", current = "c", currentTyped = "", rest = "at" })
+            Expect.equal (Just { done = "", current = "c", rest = "at", committed = "", composing = "" })
                 (viewAfter UsQwerty.layout "cat" [])
+        , check "view of cat after c" <| \_ ->
+            Expect.equal (Just { done = "c", current = "a", rest = "t", committed = "c", composing = "" })
+                (viewAfter UsQwerty.layout "cat" [ base KeyC ])
         ]
 
 
@@ -76,7 +90,7 @@ shift key =
 strokes : Layout -> String -> Result (Array String) (Array Keystroke)
 strokes layout word =
     Typing.target layout word
-        |> Result.map (\t -> Array.mapAndFlatten .keystrokes t.units)
+        |> Result.map (\t -> Array.mapAndFlatten (\u -> Array.get 0 u.spellings |> Maybe.map .keystrokes |> Maybe.withDefault []) t.units)
 
 
 unitTexts : Layout -> String -> Result (Array String) (Array String)

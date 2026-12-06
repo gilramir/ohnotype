@@ -53,11 +53,27 @@ base only for a character no key gives directly.
 player types: a grapheme for alphabetic scripts (a Thai consonant with its
 vowel and tone marks is one unit), a syllable for Hangul. Each unit has its
 keystrokes and what it looks like after each of them, so a half-typed 왔 is
-drawn 와. A Hangul syllable is split into the jamo a two-set keyboard types,
+drawn 와. A kana is its own unit, or joins the small kana after it (きゃ),
+and a small っ joins the unit it doubles (っか). A Hangul syllable is split into the jamo a two-set keyboard types,
 compound vowels and finals as two (`Hangul`).
 
-A keystroke is right if it is the one expected, or the same key at a level
-that gives the same output (Shift+ㅁ is ㅁ). A wrong one is a miss and
-changes nothing.
+A unit can have several **spellings**, the keystroke sequences that type it.
+Only kana have more than one (see below). A keystroke is right if a spelling
+still in play expects it, or the same key at a level that gives the same
+output (Shift+ㅁ is ㅁ). A wrong one is a miss and changes nothing.
 
-Layouts so far: US QWERTY, Korean 두벌식, Thai Kedmanee.
+**What the player has typed is drawn the way an input method would draw it**
+(`Typing.view`), so there is one model of typing to learn, the real one.
+In Korean the last syllable stays open: after ㄱㅏㄴ in 가나 the game shows
+간, and the ㄴ moves to 나 when the ㅏ comes.
+
+**Japanese is typed in romaji**, on the letters of whatever Latin layout the
+player has, and the game converts it as a Japanese IME does in romaji mode
+(`Kana`). `k` shows as `k` and `ka` as か. Every common spelling is accepted:
+`shi`/`si`/`ci` for し, `kitte`/`kixtute` for きって, `kya`/`kixya` for きゃ.
+ん is `nn`, or a single `n` before a consonant other than `n` or `y`
+(`kanji`). Katakana is typed like hiragana, and ー with `-`. Kanji is not
+taught.
+
+Layouts so far: US QWERTY, Korean 두벌식, Thai Kedmanee. Layouts are Geng
+source, so the type checker and the tests cover them.

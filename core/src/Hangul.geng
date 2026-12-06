@@ -1,6 +1,10 @@
 module Hangul exposing
-    ( Syllable, decompose, compose
-    , splitJamo, isSyllable
+    ( Syllable
+    , addFinal
+    , compose
+    , decompose
+    , isSyllable
+    , splitJamo
     , typingStages
     )
 
@@ -15,7 +19,7 @@ are one keystroke each, with Shift.
 Jamo here are the compatibility jamo (U+3131 to U+318E), the ones a keyboard
 types and a person sees alone.
 
-@docs Syllable, decompose, compose, splitJamo, isSyllable, typingStages
+@docs Syllable, decompose, compose, splitJamo, isSyllable, typingStages, addFinal
 
 -}
 
@@ -263,3 +267,36 @@ typingStages c =
                 in
                 Array.flatten [ initialStage, vowelStages, finalStages ]
             )
+
+
+{-| A syllable with one more consonant typed after it, as an input method
+shows it while that consonant could still be the syllable's final: 가 and ㄴ
+make 간, 갈 and ㄱ make 갉. `Nothing` when the consonant cannot go there (가
+and ㄸ, 닭 and ㅅ), so the input method starts a new syllable instead.
+-}
+addFinal : Char -> Char -> Maybe Char
+addFinal syllableChar jamo =
+    decompose syllableChar
+        |> Maybe.andThen
+            (\syllable ->
+                let
+                    final =
+                        when syllable.final is
+                            Nothing ->
+                                Just jamo
+
+                            Just first ->
+                                combineFinal first jamo
+                in
+                final
+                    |> Maybe.andThen (\f -> compose { syllable | final = Just f })
+            )
+
+
+{-| The compound final two consonants make, typed one after the other. -}
+combineFinal : Char -> Char -> Maybe Char
+combineFinal first second =
+    Array.findFirst
+        (\compound -> splitJamo compound == [ first, second ])
+        (String.toArray "ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ")
+        |> Maybe.map .value

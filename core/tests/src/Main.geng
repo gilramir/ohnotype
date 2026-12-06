@@ -2,10 +2,11 @@ module Main exposing (main)
 
 import Node
 import Task exposing (Task)
-import Test.Runner.UnitNode.Program as Program
 import Test.Hangul
+import Test.Kana
 import Test.Key
 import Test.Layout
+import Test.Runner.UnitNode.Program as Program
 import Test.Typing
 
 
@@ -21,6 +22,7 @@ main =
                         [ Test.Key.suite
                         , Test.Layout.suite
                         , Test.Hangul.suite
+                        , Test.Kana.suite
                         , Test.Typing.suite
                         ]
                     }

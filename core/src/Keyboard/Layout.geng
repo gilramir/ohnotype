@@ -1,8 +1,19 @@
 module Keyboard.Layout exposing
-    ( Layout, Script(..), Level(..), Keystroke, Output(..)
-    , Definition, DeadKey, define
-    , id, name, script
-    , output, sequenceFor, same, keystrokes
+    ( DeadKey
+    , Definition
+    , Keystroke
+    , Layout
+    , Level(..)
+    , Output(..)
+    , Script(..)
+    , define
+    , id
+    , keystrokes
+    , name
+    , output
+    , same
+    , script
+    , sequenceFor
     )
 
 {-| A keyboard layout: what each physical key produces at each shift level, and
@@ -304,8 +315,7 @@ same layout expected typed =
         True
 
     else
-        expected.key
-            == typed.key
+        expected.key == typed.key
             && (when output layout expected is
                     Just out ->
                         output layout typed == Just out

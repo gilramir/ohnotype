@@ -9,7 +9,17 @@ import Test.Support exposing (check)
 suite : U.Suite
 suite =
     Test.Support.suite "Hangul"
-        [ check "decompose 한" <| \_ ->
+        [ check "addFinal: 가 and ㄴ make 간" <| \_ ->
+            Expect.equal (Just '간') (Hangul.addFinal '가' 'ㄴ')
+        , check "addFinal: 갈 and ㄱ make 갉" <| \_ ->
+            Expect.equal (Just '갉') (Hangul.addFinal '갈' 'ㄱ')
+        , check "addFinal: ㄸ is never a final" <| \_ ->
+            Expect.equal Nothing (Hangul.addFinal '가' 'ㄸ')
+        , check "addFinal: 닭 takes no more" <| \_ ->
+            Expect.equal Nothing (Hangul.addFinal '닭' 'ㅅ')
+        , check "addFinal: 각 and ㅅ make 갃" <| \_ ->
+            Expect.equal (Just '갃') (Hangul.addFinal '각' 'ㅅ')
+        , check "decompose 한" <| \_ ->
             Expect.equal (Just { initial = 'ㅎ', medial = 'ㅏ', final = Just 'ㄴ' }) (Hangul.decompose '한')
         , check "decompose 가, no final" <| \_ ->
             Expect.equal (Just { initial = 'ㄱ', medial = 'ㅏ', final = Nothing }) (Hangul.decompose '가')

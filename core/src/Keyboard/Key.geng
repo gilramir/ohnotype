@@ -1,9 +1,18 @@
 module Keyboard.Key exposing
-    ( Key(..)
-    , all, numberRow, topRow, homeRow, bottomRow
-    , toCode, fromCode
-    , Finger(..), Hand(..), Row(..)
-    , finger, hand, row
+    ( Finger(..)
+    , Hand(..)
+    , Key(..)
+    , Row(..)
+    , all
+    , bottomRow
+    , finger
+    , fromCode
+    , hand
+    , homeRow
+    , numberRow
+    , row
+    , toCode
+    , topRow
     )
 
 {-| The physical keys of a keyboard, named as the browser's `KeyboardEvent.code`

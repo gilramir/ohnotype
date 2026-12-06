@@ -1,0 +1,181 @@
+module Test.Kana exposing (suite)
+
+import Expect
+import Kana
+import Keyboard.Key exposing (Key(..))
+import Keyboard.Layout as Layout exposing (Keystroke, Layout, Level(..))
+import Keyboard.Layout.ThKedmanee as ThKedmanee
+import Keyboard.Layout.UsQwerty as UsQwerty
+import Test.Runner.UnitNode as U
+import Test.Support exposing (check)
+import Typing exposing (Outcome(..))
+
+
+suite : U.Suite
+suite =
+    Test.Support.suite "Kana"
+        [ check "units: small kana join the kana before, っ the unit after" <| \_ ->
+            Expect.equal (Ok [ "きゃ", "っと" ]) (Kana.units "きゃっと")
+        , check "units: katakana and ー" <| \_ ->
+            Expect.equal (Ok [ "ラ", "ー", "メ", "ン" ]) (Kana.units "ラーメン")
+        , check "units: a word with kanji is refused" <| \_ ->
+            Expect.equal (Err [ "字" ]) (Kana.units "かん字")
+        , check "toHiragana" <| \_ ->
+            Expect.equal "ふぁん" (Kana.toHiragana "ファン")
+        , check "し has three spellings, shi first" <| \_ ->
+            Expect.equal [ "shi", "si", "ci" ] (Kana.spellings "し" Nothing |> Array.map .romaji)
+        , check "ん before a consonant may be n" <| \_ ->
+            Expect.equal [ "n", "nn", "xn" ] (Kana.spellings "ん" (Just "じ") |> Array.map .romaji)
+        , check "ん before y, a vowel or the end may not" <| \_ ->
+            Expect.equal [ [ "nn", "xn" ], [ "nn", "xn" ], [ "nn", "xn" ] ]
+                (Array.map (\next -> Kana.spellings "ん" next |> Array.map .romaji) [ Just "や", Just "い", Nothing ])
+        , check "stages of kka for っか" <| \_ ->
+            Expect.equal (Just [ "k", "っk", "っか" ])
+                (Kana.spellings "っか" Nothing |> Array.findFirst (\s -> s.romaji == "kka") |> Maybe.map (\f -> f.value.stages))
+        , check "stages of kya for キャ" <| \_ ->
+            Expect.equal (Just [ "k", "ky", "キャ" ])
+                (Kana.spellings "キャ" Nothing |> Array.get 0 |> Maybe.map .stages)
+        , check "きゃ can be typed as its parts" <| \_ ->
+            Expect.equal True (Kana.spellings "きゃ" Nothing |> Array.any (\s -> s.romaji == "kixya"))
+        , check "っち can be cchi or tchi" <| \_ ->
+            Expect.equal [ "cchi", "tchi", "tti" ]
+                (Kana.spellings "っち" Nothing |> Array.map .romaji |> Array.takeFirst 3)
+        , check "かんじ: kanji" <| \_ ->
+            Expect.equal "completed" (run "かんじ" "kanji")
+        , check "かんじ: kannji and kanzi" <| \_ ->
+            Expect.equal [ "completed", "completed" ] [ run "かんじ" "kannji", run "かんじ" "kanzi" ]
+        , check "こんや: n alone before y is a miss" <| \_ ->
+            Expect.equal [ "missed at 3", "completed" ] [ run "こんや" "konya", run "こんや" "konnya" ]
+        , check "ほん: a final ん needs nn" <| \_ ->
+            Expect.equal [ "unfinished", "completed" ] [ run "ほん" "hon", run "ほん" "honn" ]
+        , check "きって: kitte and kixtute" <| \_ ->
+            Expect.equal [ "completed", "completed" ] [ run "きって" "kitte", run "きって" "kixtute" ]
+        , check "まっちゃ: maccha, matcha and mattya" <| \_ ->
+            Expect.equal [ "completed", "completed", "completed" ]
+                [ run "まっちゃ" "maccha", run "まっちゃ" "matcha", run "まっちゃ" "mattya" ]
+        , check "ラーメン: ra-menn" <| \_ ->
+            Expect.equal "completed" (run "ラーメン" "ra-menn")
+        , check "a wrong letter is a miss" <| \_ ->
+            Expect.equal "missed at 1" (run "すし" "sy")
+        , check "view of きって after kit" <| \_ ->
+            Expect.equal (Just { done = "き", current = "って", rest = "", committed = "き", composing = "t" })
+                (viewAfter "きって" "kit")
+        , check "view of きって after kitt" <| \_ ->
+            Expect.equal (Just "っt") (viewAfter "きって" "kitt" |> Maybe.map .composing)
+        , check "view of かんじ after kan: the n is still a letter" <| \_ ->
+            Expect.equal (Just { done = "か", current = "ん", rest = "じ", committed = "か", composing = "n" })
+                (viewAfter "かんじ" "kan")
+        , check "view of かんじ after kanj" <| \_ ->
+            Expect.equal (Just { done = "かん", current = "じ", rest = "", committed = "かん", composing = "j" })
+                (viewAfter "かんじ" "kanj")
+        , check "expected after the n of かんじ is j" <| \_ ->
+            Expect.equal (Just (base KeyJ)) (progressAfter "かんじ" "kan" |> Maybe.andThen Typing.expected)
+        , check "ちず starts with c or t" <| \_ ->
+            Expect.equal (Ok [ base KeyC, base KeyT ]) (Typing.target UsQwerty.layout "ちず" |> Result.map Typing.firstKeystrokes)
+        , check "stroke count of かんじ is 5" <| \_ ->
+            Expect.equal (Ok 5) (Typing.target UsQwerty.layout "かんじ" |> Result.map Typing.strokeCount)
+        , check "every kana in the table is typeable on US QWERTY" <| \_ ->
+            let
+                kana =
+                    "あいうえおかきくけこがぎぐげごさしすせそざじずぜぞたちつてとだぢづでどなにぬねのはひふへほばびぶべぼぱぴぷぺぽまみむめもやゆよらりるれろわをんゔぁぃぅぇぉゃゅょゎっー"
+
+                katakana =
+                    "アイウエオカキクケコガギグゲゴサシスセソザジズゼゾタチツテトダヂヅデドナニヌネノハヒフヘホバビブベボパピプペポマミムメモヤユヨラリルレロワヲンヴァィゥェォャュョヮッ"
+            in
+            Expect.equal [] (String.toArray (kana ++ katakana) |> Array.keepIf (\c -> Typing.target UsQwerty.layout (String.fromChar c) |> isErr))
+        , check "kana cannot be typed on a Thai layout" <| \_ ->
+            Expect.equal (Err [ "か" ]) (Typing.target ThKedmanee.layout "か" |> Result.map .word)
+        ]
+
+
+isErr : Result e a -> Bool
+isErr r =
+    when r is
+        Err _ ->
+            True
+
+        Ok _ ->
+            False
+
+
+base : Key -> Keystroke
+base key =
+    { key = key, level = Base }
+
+
+{-| The keystrokes for some romaji on US QWERTY. -}
+keysOf : String -> Array Keystroke
+keysOf romaji =
+    String.toArray romaji
+        |> Array.mapAndFlatten (\c -> Layout.sequenceFor UsQwerty.layout (String.fromChar c) |> Maybe.withDefault [])
+
+
+type State
+    = Going { count : Int, progress : Typing.Progress }
+    | Done String
+
+
+{-| Type romaji at a word on US QWERTY and say how it ended. -}
+run : String -> String -> String
+run word romaji =
+    when Typing.target UsQwerty.layout word is
+        Err _ ->
+            "untypeable"
+
+        Ok t ->
+            Array.foldl
+                (\key state ->
+                    when state is
+                        Going going ->
+                            when Typing.press UsQwerty.layout key going.progress is
+                                Advanced next ->
+                                    Going { count = going.count + 1, progress = next }
+
+                                Completed ->
+                                    Done "completed"
+
+                                Missed ->
+                                    Done ("missed at " ++ String.fromInt going.count)
+
+                        Done _ ->
+                            state
+                )
+                (Going { count = 0, progress = Typing.start t })
+                (keysOf romaji)
+                |> (\state ->
+                        when state is
+                            Done s ->
+                                s
+
+                            Going _ ->
+                                "unfinished"
+                   )
+
+
+progressAfter : String -> String -> Maybe Typing.Progress
+progressAfter word romaji =
+    when Typing.target UsQwerty.layout word is
+        Err _ ->
+            Nothing
+
+        Ok t ->
+            Array.foldl
+                (\key progress ->
+                    Maybe.andThen
+                        (\p ->
+                            when Typing.press UsQwerty.layout key p is
+                                Advanced next ->
+                                    Just next
+
+                                _ ->
+                                    Nothing
+                        )
+                        progress
+                )
+                (Just (Typing.start t))
+                (keysOf romaji)
+
+
+viewAfter : String -> String -> Maybe Typing.View
+viewAfter word romaji =
+    progressAfter word romaji |> Maybe.map Typing.view
