@@ -1,0 +1,616 @@
+module Game exposing
+    ( Candidate
+    , Config
+    , Cue(..)
+    , Effect(..)
+    , Enemy
+    , Game
+    , Shown
+    , Stats
+    , Status(..)
+    , Step
+    , accuracy
+    , cornerPoint
+    , position
+    , press
+    , release
+    , shieldPoint
+    , start
+    , status
+    , strokesPerMinute
+    , tick
+    )
+
+{-| One round of the game, with no effects: the browser feeds it time and
+keystrokes, and draws it.
+
+A ship sits in the middle with a shield at each of its four corners. Enemies
+come in from the four corners of the screen, one per lane, each carrying a
+word, and fly at the shield of their lane. The player's first keystroke picks
+the enemy whose word starts with it, and the word then has to be finished:
+every keystroke goes to that enemy until it is shot down, or released. An
+enemy that reaches its shield breaks it; one that reaches a broken shield
+hits the ship, and the round is lost. The round is won when all its enemies
+have come and none is left.
+
+No two enemies on the screen start with the same keystroke, so the first
+keystroke always says which one is meant. Each enemy flies slowly enough for
+its word to be typed at the round's pace, which goes up with every word shot.
+
+@docs Config, Game, Candidate, Enemy, Effect, Shown, Stats, Cue, Status, Step
+@docs start, tick, press, release
+@docs status, position, cornerPoint, shieldPoint, accuracy, strokesPerMinute
+
+-}
+
+import Keyboard.Layout as Layout exposing (Keystroke, Layout)
+import Lesson
+import Random
+import Typing exposing (Outcome(..))
+
+
+{-| What a round is made of: the layout, the drills and words to draw from,
+how many enemies come, the pace to start at in keystrokes per minute, and a
+seed.
+-}
+type alias Config =
+    { layout : Layout
+    , items : Array Lesson.Item
+    , count : Int
+    , pace : Float
+    , seed : Random.Seed
+    }
+
+
+{-| A word the round can send, ready to type, and how likely it is to be
+picked.
+-}
+type alias Candidate =
+    { target : Typing.Target
+    , weight : Float
+    }
+
+
+{-| An enemy: its lane (0 top left, 1 top right, 2 bottom left, 3 bottom
+right), how far it has come (0 at the corner of the screen, 1 at the shield),
+how fast (per millisecond), and its word, as typed so far.
+-}
+type alias Enemy =
+    { id : Int
+    , lane : Int
+    , distance : Float
+    , speed : Float
+    , progress : Typing.Progress
+    }
+
+
+{-| Something to draw for a moment: a shot at an enemy, an enemy blowing up,
+a shield breaking, the ship hit.
+-}
+type Effect
+    = Laser { lane : Int, distance : Float }
+    | Explosion { lane : Int, distance : Float }
+    | ShieldDown Int
+    | ShipDown
+
+
+{-| An effect and when it happened, on the round's clock. -}
+type alias Shown =
+    { effect : Effect
+    , at : Float
+    }
+
+
+{-| How the player is doing: right keystrokes, misses, words shot, the
+keystrokes expected where a miss happened, and the time an enemy was on the
+screen, in milliseconds.
+-}
+type alias Stats =
+    { strokes : Int
+    , misses : Int
+    , words : Int
+    , missed : Array Keystroke
+    , time : Float
+    }
+
+
+{-| A round. -}
+type alias Game =
+    { layout : Layout
+    , candidates : Array Candidate
+    , seed : Random.Seed
+    , enemies : Array Enemy
+    , locked : Maybe Int
+    , shields : Array Bool
+    , shipAlive : Bool
+    , nextId : Int
+    , spawned : Int
+    , count : Int
+    , clock : Float
+    , nextSpawn : Float
+    , pace : Float
+    , stats : Stats
+    , effects : Array Shown
+    }
+
+
+{-| What happened that can be heard. -}
+type Cue
+    = KeyRight
+    | KeyWrong
+    | Shot
+    | ShieldLost
+    | ShipLost
+    | RoundWon
+
+
+{-| Whether the round is on, won or lost. -}
+type Status
+    = Playing
+    | Won
+    | Lost
+
+
+{-| A round after a tick or a keystroke, and what to play. -}
+type alias Step =
+    { game : Game
+    , cues : Array Cue
+    }
+
+
+{-| A new round. The items the layout cannot type are left out. -}
+start : Config -> Game
+start config =
+    { layout = config.layout
+    , candidates =
+        Array.mapAndKeepJust
+            (\item ->
+                when Typing.target config.layout item.text is
+                    Ok target ->
+                        Just { target = target, weight = 0.3 + item.emphasis }
+
+                    Err _ ->
+                        Nothing
+            )
+            config.items
+    , seed = config.seed
+    , enemies = []
+    , locked = Nothing
+    , shields = [ True, True, True, True ]
+    , shipAlive = True
+    , nextId = 0
+    , spawned = 0
+    , count = config.count
+    , clock = 0
+    , nextSpawn = 800
+    , pace = config.pace
+    , stats = { strokes = 0, misses = 0, words = 0, missed = [], time = 0 }
+    , effects = []
+    }
+
+
+{-| Whether the round is on, won or lost. -}
+status : Game -> Status
+status game =
+    if not game.shipAlive then
+        Lost
+
+    else if game.spawned >= game.count && Array.isEmpty game.enemies then
+        Won
+
+    else
+        Playing
+
+
+{-| Let time pass, in milliseconds: enemies fly, arrive and come. Once the
+round is over only the effects go on, to their end.
+-}
+tick : Float -> Game -> Step
+tick dt game =
+    if status game /= Playing then
+        -- the round is over, but what it was drawing finishes
+        let
+            clock =
+                game.clock + dt
+        in
+        { game = { game | clock = clock, effects = Array.keepIf (\s -> clock - s.at < 700) game.effects }
+        , cues = []
+        }
+
+    else
+        let
+            clock =
+                game.clock + dt
+
+            moved =
+                Array.map (\e -> { e | distance = e.distance + e.speed * dt }) game.enemies
+
+            arrived =
+                Array.keepIf (\e -> e.distance >= 1) moved
+
+            flying =
+                Array.keepIf (\e -> e.distance < 1) moved
+
+            stats =
+                game.stats
+
+            afterMove =
+                { game
+                    | clock = clock
+                    , enemies = flying
+                    , stats =
+                        if Array.isEmpty game.enemies then
+                            stats
+
+                        else
+                            { stats | time = stats.time + dt }
+                    , effects = Array.keepIf (\s -> clock - s.at < 700) game.effects
+                }
+
+            afterArrivals =
+                Array.foldl arrive { game = afterMove, cues = [] } arrived
+
+            afterSpawn =
+                if status afterArrivals.game == Playing then
+                    spawn afterArrivals.game
+
+                else
+                    afterArrivals.game
+        in
+        { game = afterSpawn
+        , cues = afterArrivals.cues ++ wonCue game afterSpawn
+        }
+
+
+wonCue : Game -> Game -> Array Cue
+wonCue before after =
+    if status before == Playing && status after == Won then
+        [ RoundWon ]
+
+    else
+        []
+
+
+arrive : Enemy -> Step -> Step
+arrive enemy step =
+    let
+        game =
+            step.game
+
+        unlocked =
+            if game.locked == Just enemy.id then
+                Nothing
+
+            else
+                game.locked
+    in
+    if Array.get enemy.lane game.shields == Just True then
+        { game =
+            { game
+                | shields = Array.set enemy.lane False game.shields
+                , locked = unlocked
+                , effects = Array.pushLast { effect = ShieldDown enemy.lane, at = game.clock } game.effects
+            }
+        , cues = Array.pushLast ShieldLost step.cues
+        }
+
+    else if game.shipAlive then
+        { game =
+            { game
+                | shipAlive = False
+                , locked = unlocked
+                , effects = Array.pushLast { effect = ShipDown, at = game.clock } game.effects
+            }
+        , cues = Array.pushLast ShipLost step.cues
+        }
+
+    else
+        step
+
+
+{-| Send the next enemy if it is time and a lane is free. -}
+spawn : Game -> Game
+spawn game =
+    if game.clock < game.nextSpawn || game.spawned >= game.count then
+        game
+
+    else
+        let
+            freeLanes =
+                [ 0, 1, 2, 3 ]
+                    |> Array.keepIf (\lane -> not (Array.any (\e -> e.lane == lane) game.enemies))
+        in
+        when Array.popFirst freeLanes is
+            Nothing ->
+                { game | nextSpawn = game.clock + 250 }
+
+            Just lanes ->
+                let
+                    pick =
+                        pickCandidate game
+                in
+                when pick.found is
+                    Nothing ->
+                        { game | nextSpawn = game.clock + 250, seed = pick.seed }
+
+                    Just candidate ->
+                        let
+                            laneStep =
+                                Random.step (Random.uniform lanes.first lanes.rest) pick.seed
+
+                            strokes =
+                                Typing.strokeCount candidate.target
+
+                            flight =
+                                2500 + toFloat strokes * 60000 / game.pace
+
+                            enemy =
+                                { id = game.nextId
+                                , lane = laneStep.value
+                                , distance = 0
+                                , speed = 1 / flight
+                                , progress = Typing.start candidate.target
+                                }
+                        in
+                        { game
+                            | enemies = Array.pushLast enemy game.enemies
+                            , nextId = game.nextId + 1
+                            , spawned = game.spawned + 1
+                            , nextSpawn = game.clock + max 900 (flight * 0.45)
+                            , seed = laneStep.seed
+                        }
+
+
+{-| A candidate whose word is not on the screen and starts with no keystroke
+an enemy's word on the screen starts with. A few tries, then none.
+-}
+pickCandidate : Game -> { found : Maybe Candidate, seed : Random.Seed }
+pickCandidate game =
+    when Array.popFirst game.candidates is
+        Nothing ->
+            { found = Nothing, seed = game.seed }
+
+        Just { first, rest } ->
+            let
+                generator =
+                    Random.weighted
+                        { weight = first.weight, value = first }
+                        (Array.map (\c -> { weight = c.weight, value = c }) rest)
+
+                clashes candidate =
+                    Array.any
+                        (\e ->
+                            e.progress.target.word == candidate.target.word
+                                || startsAlike game.layout e.progress.target candidate.target
+                        )
+                        game.enemies
+
+                attempt tries seed =
+                    let
+                        picked =
+                            Random.step generator seed
+                    in
+                    if not (clashes picked.value) then
+                        { found = Just picked.value, seed = picked.seed }
+
+                    else if tries <= 1 then
+                        { found = Nothing, seed = picked.seed }
+
+                    else
+                        attempt (tries - 1) picked.seed
+            in
+            attempt 12 game.seed
+
+
+startsAlike : Layout -> Typing.Target -> Typing.Target -> Bool
+startsAlike layout a b =
+    Array.any
+        (\x -> Array.any (\y -> Layout.same layout x y || Layout.same layout y x) (Typing.firstKeystrokes b))
+        (Typing.firstKeystrokes a)
+
+
+{-| A keystroke. With no enemy picked it picks the one whose word starts with
+it, the nearest if more than one could; with one picked it goes to that one.
+A keystroke that fits nothing is a miss.
+-}
+press : Keystroke -> Game -> Step
+press stroke game =
+    if status game /= Playing then
+        { game = game, cues = [] }
+
+    else
+        let
+            locked =
+                game.locked
+                    |> Maybe.andThen (\lockedId -> Array.findFirst (\e -> e.id == lockedId) game.enemies)
+                    |> Maybe.map .value
+
+            chosen =
+                when locked is
+                    Just enemy ->
+                        Just { enemy = enemy, outcome = Typing.press game.layout stroke enemy.progress }
+
+                    Nothing ->
+                        game.enemies
+                            |> Array.sortBy (\e -> 0 - e.distance)
+                            |> Array.mapAndKeepJust
+                                (\e ->
+                                    when Typing.press game.layout stroke e.progress is
+                                        Missed ->
+                                            Nothing
+
+                                        outcome ->
+                                            Just { enemy = e, outcome = outcome }
+                                )
+                            |> Array.first
+        in
+        when chosen is
+            Nothing ->
+                if Array.isEmpty game.enemies then
+                    { game = game, cues = [] }
+
+                else
+                    { game = miss Nothing game, cues = [ KeyWrong ] }
+
+            Just { enemy, outcome } ->
+                when outcome is
+                    Missed ->
+                        { game = miss (Typing.expected enemy.progress) game, cues = [ KeyWrong ] }
+
+                    Advanced next ->
+                        { game =
+                            { game
+                                | enemies =
+                                    Array.map
+                                        (\e ->
+                                            if e.id == enemy.id then
+                                                { e | progress = next }
+
+                                            else
+                                                e
+                                        )
+                                        game.enemies
+                                , locked = Just enemy.id
+                                , stats = addStroke game.stats
+                            }
+                        , cues = [ KeyRight ]
+                        }
+
+                    Completed ->
+                        let
+                            stats =
+                                addStroke game.stats
+
+                            after =
+                                { game
+                                    | enemies = Array.keepIf (\e -> e.id /= enemy.id) game.enemies
+                                    , locked = Nothing
+                                    , stats = { stats | words = stats.words + 1 }
+                                    , pace = game.pace + 1.5
+                                    , effects =
+                                        game.effects
+                                            ++ [ { effect = Laser { lane = enemy.lane, distance = enemy.distance }, at = game.clock }
+                                               , { effect = Explosion { lane = enemy.lane, distance = enemy.distance }, at = game.clock }
+                                               ]
+                                }
+                        in
+                        { game = after, cues = [ Shot ] ++ wonCue game after }
+
+
+addStroke : Stats -> Stats
+addStroke stats =
+    { stats | strokes = stats.strokes + 1 }
+
+
+miss : Maybe Keystroke -> Game -> Game
+miss wanted game =
+    let
+        stats =
+            game.stats
+    in
+    { game
+        | stats =
+            { stats
+                | misses = stats.misses + 1
+                , missed =
+                    when wanted is
+                        Just stroke ->
+                            Array.pushLast stroke stats.missed
+
+                        Nothing ->
+                            stats.missed
+            }
+    }
+
+
+{-| Let go of the enemy picked, its word back to the start, so the next
+keystroke can pick another.
+-}
+release : Game -> Game
+release game =
+    { game
+        | locked = Nothing
+        , enemies =
+            Array.map
+                (\e ->
+                    if game.locked == Just e.id then
+                        { e | progress = Typing.start e.progress.target }
+
+                    else
+                        e
+                )
+                game.enemies
+    }
+
+
+{-| Where a lane starts, on a square of side 1, `{ x = 0, y = 0 }` at the
+top left.
+-}
+cornerPoint : Int -> { x : Float, y : Float }
+cornerPoint lane =
+    { x =
+        if modBy 2 lane == 0 then
+            0.07
+
+        else
+            0.93
+    , y =
+        if lane < 2 then
+            0.07
+
+        else
+            0.93
+    }
+
+
+{-| Where a lane's shield is. -}
+shieldPoint : Int -> { x : Float, y : Float }
+shieldPoint lane =
+    { x =
+        if modBy 2 lane == 0 then
+            0.4
+
+        else
+            0.6
+    , y =
+        if lane < 2 then
+            0.4
+
+        else
+            0.6
+    }
+
+
+{-| Where an enemy is in its lane. -}
+position : { lane : Int, distance : Float } -> { x : Float, y : Float }
+position { lane, distance } =
+    let
+        from =
+            cornerPoint lane
+
+        to =
+            shieldPoint lane
+    in
+    { x = from.x + (to.x - from.x) * distance
+    , y = from.y + (to.y - from.y) * distance
+    }
+
+
+{-| The share of keystrokes that were right, from 0 to 1 (1 before any). -}
+accuracy : Stats -> Float
+accuracy stats =
+    if stats.strokes + stats.misses == 0 then
+        1
+
+    else
+        toFloat stats.strokes / toFloat (stats.strokes + stats.misses)
+
+
+{-| Right keystrokes per minute of time with an enemy on the screen. -}
+strokesPerMinute : Stats -> Float
+strokesPerMinute stats =
+    if stats.time <= 0 then
+        0
+
+    else
+        toFloat stats.strokes * 60000 / stats.time

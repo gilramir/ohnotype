@@ -1,0 +1,727 @@
+module Main exposing (main)
+
+{-| The game in the browser: a menu of courses and lessons, the play screen,
+and the results of a round. The rules are `Game`'s; this draws them, feeds
+them time and keystrokes, and plays their sounds.
+-}
+
+import Browser
+import Browser.Events
+import Command exposing (Command, Listener)
+import Courses
+import Game exposing (Cue(..), Effect(..), Game, Status(..))
+import Html exposing (Html)
+import Html.Attributes as Attr
+import Html.Events
+import I18Next exposing (Delims(..), Translations)
+import Json.Decode
+import Keyboard.Key as Key
+import Keyboard.Layout as Layout exposing (KeyDown, Keystroke, Layout, Output(..))
+import Keyboard.Layout.UsQwerty as UsQwerty
+import Keys
+import Lesson exposing (Course, Focus(..), Lesson)
+import Locales
+import Math
+import Random
+import Sound
+import Task
+import Typing
+
+
+main : Task.Task Never {}
+main =
+    Browser.element
+        { node = "app"
+        , init = init
+        , update = update
+        , view = view
+        }
+
+
+-- MODEL
+
+
+type alias Model =
+    { translations : Translations
+    , screen : Screen
+    , course : Int
+    , sound : Bool
+    , lastFrame : Maybe Float
+    }
+
+
+type Screen
+    = Menu
+    | InPlay Round
+    | Paused Round
+    | Results Round
+
+
+{-| A round of a lesson. -}
+type alias Round =
+    { course : Int
+    , lesson : Int
+    , game : Game
+    }
+
+
+type Msg
+    = Frame Float
+    | KeyPressed KeyDown
+    | Blurred
+    | Listening Listener
+    | PickCourse Int
+    | Start { course : Int, lesson : Int }
+    | Started { course : Int, lesson : Int, seed : Random.Seed }
+    | ToMenu
+    | ToggleSound
+    | Played
+
+
+{-| How many enemies a round sends. -}
+roundLength : Int
+roundLength =
+    20
+
+
+init : { model : Model, command : Command Msg }
+init =
+    { model =
+        { translations = translationsFor "en"
+        , screen = Menu
+        , course = 0
+        , sound = True
+        , lastFrame = Nothing
+        }
+    , command =
+        Command.batch
+            [ Command.listen (Keys.onKeyDown KeyPressed) Listening
+            , Command.listen (Keys.onBlur Blurred) Listening
+            , Command.listen (Browser.Events.onAnimationFrame Frame) Listening
+            ]
+    }
+
+
+translationsFor : String -> Translations
+translationsFor language =
+    Locales.all
+        |> Array.findFirst (\l -> l.language == language)
+        |> Maybe.andThen (\found -> Json.Decode.decodeString I18Next.translationsDecoder found.value.json |> Result.toMaybe)
+        |> Maybe.withDefault I18Next.initialTranslations
+
+
+courseAt : Int -> Course
+courseAt index =
+    Array.get index Courses.all |> Maybe.withDefault Courses.english
+
+
+layoutOf : Course -> Layout
+layoutOf course =
+    Maybe.withDefault UsQwerty.layout course.layout
+
+
+-- UPDATE
+
+
+update : Msg -> Model -> { model : Model, command : Command Msg }
+update msg model =
+    when msg is
+        Frame time ->
+            let
+                dt =
+                    when model.lastFrame is
+                        Just last ->
+                            min 100 (time - last)
+
+                        Nothing ->
+                            0
+
+                framed =
+                    { model | lastFrame = Just time }
+            in
+            when model.screen is
+                InPlay round ->
+                    afterStep framed round (Game.tick dt round.game)
+
+                Results round ->
+                    { model = { framed | screen = Results { round | game = (Game.tick dt round.game).game } }, command = Command.none }
+
+                _ ->
+                    { model = framed, command = Command.none }
+
+        KeyPressed event ->
+            pressed event model
+
+        Blurred ->
+            when model.screen is
+                InPlay round ->
+                    { model = { model | screen = Paused round }, command = Command.none }
+
+                _ ->
+                    { model = model, command = Command.none }
+
+        Listening _ ->
+            { model = model, command = Command.none }
+
+        PickCourse index ->
+            { model = { model | course = index, screen = Menu }, command = Command.none }
+
+        Start which ->
+            { model = model
+            , command =
+                Command.perform
+                    (Random.seedFromEntropy
+                        |> Task.map (\seed -> Started { course = which.course, lesson = which.lesson, seed = seed })
+                    )
+            }
+
+        Started which ->
+            let
+                course =
+                    courseAt which.course
+
+                layout =
+                    layoutOf course
+
+                game =
+                    Game.start
+                        { layout = layout
+                        , items = Lesson.drills layout course which.lesson ++ Lesson.words layout course which.lesson
+                        , count = roundLength
+                        , pace = 30
+                        , seed = which.seed
+                        }
+            in
+            { model =
+                { model
+                    | course = which.course
+                    , screen = InPlay { course = which.course, lesson = which.lesson, game = game }
+                }
+            , command = Command.none
+            }
+
+        ToMenu ->
+            { model = { model | screen = Menu }, command = Command.none }
+
+        ToggleSound ->
+            { model = { model | sound = not model.sound }, command = Command.none }
+
+        Played ->
+            { model = model, command = Command.none }
+
+
+pressed : KeyDown -> Model -> { model : Model, command : Command Msg }
+pressed event model =
+    let
+        unchanged =
+            { model = model, command = Command.none }
+    in
+    when model.screen is
+        InPlay round ->
+            if event.code == "Escape" then
+                { model = { model | screen = Paused round }, command = Command.none }
+
+            else if event.code == "Backspace" then
+                { model = { model | screen = InPlay { round | game = Game.release round.game } }, command = Command.none }
+
+            else
+                when Layout.fromKeyDown event is
+                    Just stroke ->
+                        afterStep model round (Game.press stroke round.game)
+
+                    -- a modifier on its own, or a shortcut: not a keystroke, and not a miss
+                    Nothing ->
+                        unchanged
+
+        Paused round ->
+            if event.code == "Space" || event.code == "Enter" then
+                { model = { model | screen = InPlay round, lastFrame = Nothing }, command = Command.none }
+
+            else if event.code == "Escape" then
+                { model = { model | screen = Menu }, command = Command.none }
+
+            else
+                unchanged
+
+        Results round ->
+            if event.code == "Enter" then
+                update (Start (nextOf round)) model
+
+            else if event.code == "Space" then
+                update (Start { course = round.course, lesson = round.lesson }) model
+
+            else if event.code == "Escape" then
+                { model = { model | screen = Menu }, command = Command.none }
+
+            else
+                unchanged
+
+        Menu ->
+            unchanged
+
+
+{-| The lesson after a round: the next one if it was won, the same if not. -}
+nextOf : Round -> { course : Int, lesson : Int }
+nextOf round =
+    let
+        last =
+            Array.length (courseAt round.course).lessons - 1
+    in
+    if Game.status round.game == Won then
+        { course = round.course, lesson = min last (round.lesson + 1) }
+
+    else
+        { course = round.course, lesson = round.lesson }
+
+
+afterStep : Model -> Round -> Game.Step -> { model : Model, command : Command Msg }
+afterStep model round step =
+    let
+        next =
+            { round | game = step.game }
+    in
+    { model =
+        { model
+            | screen =
+                if Game.status step.game == Playing then
+                    InPlay next
+
+                else
+                    Results next
+        }
+    , command =
+        if model.sound then
+            Command.batch (Array.map (\cue -> Command.perform (Sound.play (soundOf cue) |> Task.map (\_ -> Played))) step.cues)
+
+        else
+            Command.none
+    }
+
+
+soundOf : Cue -> Sound.Sound
+soundOf cue =
+    when cue is
+        KeyRight ->
+            Sound.Key
+
+        KeyWrong ->
+            Sound.Miss
+
+        Shot ->
+            Sound.Shot
+
+        ShieldLost ->
+            Sound.ShieldLost
+
+        ShipLost ->
+            Sound.ShipLost
+
+        RoundWon ->
+            Sound.Won
+
+
+-- VIEW
+
+
+view : Model -> Html Msg
+view model =
+    when model.screen is
+        Menu ->
+            viewMenu model
+
+        InPlay round ->
+            viewRound model round Nothing
+
+        Paused round ->
+            viewRound model round (Just (viewPaused model))
+
+        Results round ->
+            viewRound model round (Just (viewResults model round))
+
+
+t : Model -> String -> String
+t model key =
+    I18Next.t model.translations key
+
+
+tr : Model -> String -> String -> String -> String
+tr model key placeholder replacement =
+    I18Next.tr model.translations Curly key [ { placeholder = placeholder, replacement = replacement } ]
+
+
+{-| The language a course's text is in, for the `lang` attribute, which
+picks the right fonts.
+-}
+languageOf : Course -> String
+languageOf course =
+    String.split "-" course.id |> Array.first |> Maybe.withDefault "en"
+
+
+lessonTitle : Model -> Lesson -> String
+lessonTitle model lesson =
+    if lesson.new == "" then
+        t model ("lessons." ++ lesson.id)
+
+    else
+        tr model "lessons.new" "symbols" lesson.new
+
+
+soundButton : Model -> Html Msg
+soundButton model =
+    Html.button [ Attr.class "sound", Html.Events.onClick ToggleSound ]
+        [ Html.text
+            (if model.sound then
+                t model "ui.soundOn"
+
+             else
+                t model "ui.soundOff"
+            )
+        ]
+
+
+viewMenu : Model -> Html Msg
+viewMenu model =
+    let
+        course =
+            courseAt model.course
+    in
+    Html.div [ Attr.class "menu" ]
+        [ Html.header []
+            [ Html.h1 [] [ Html.text (t model "ui.title") ]
+            , soundButton model
+            ]
+        , Html.p [ Attr.class "tagline" ] [ Html.text (t model "ui.tagline") ]
+        , Html.h2 [] [ Html.text (t model "ui.course") ]
+        , Html.div [ Attr.class "courses" ]
+            (Array.indexedMap
+                (\i c ->
+                    Html.button
+                        [ Attr.classList [ { name = "course", on = True }, { name = "chosen", on = i == model.course } ]
+                        , Html.Events.onClick (PickCourse i)
+                        ]
+                        [ Html.text (t model ("courses." ++ c.id)) ]
+                )
+                Courses.all
+            )
+        , Html.div [ Attr.class "notes" ]
+            (Array.map (\key -> Html.p [] [ Html.text (t model key) ]) (course.notes ++ [ "ui.keyboardNote" ]))
+        , Html.h2 [] [ Html.text (t model "ui.lessons") ]
+        , Html.ol [ Attr.class "lessons", Attr.lang (languageOf course) ]
+            (Array.indexedMap
+                (\i lesson ->
+                    Html.li []
+                        [ Html.button
+                            [ Attr.classList [ { name = "lesson", on = True }, { name = "review", on = lesson.new == "" } ]
+                            , Html.Events.onClick (Start { course = model.course, lesson = i })
+                            ]
+                            [ Html.text (lessonTitle model lesson) ]
+                        ]
+                )
+                course.lessons
+            )
+        ]
+
+
+pct : Float -> String
+pct f =
+    String.fromFloat (toFloat (Math.round (f * 10000)) / 100) ++ "%"
+
+
+at : { x : Float, y : Float } -> Array (Html.Attribute msg)
+at point =
+    [ Attr.style "left" (pct point.x), Attr.style "top" (pct point.y) ]
+
+
+viewRound : Model -> Round -> Maybe (Html Msg) -> Html Msg
+viewRound model round overlay =
+    let
+        course =
+            courseAt round.course
+
+        game =
+            round.game
+
+        lesson =
+            Array.get round.lesson course.lessons
+
+        locked =
+            game.locked
+                |> Maybe.andThen (\lockedId -> Array.findFirst (\e -> e.id == lockedId) game.enemies)
+                |> Maybe.map .value
+
+        remaining =
+            game.count - game.spawned + Array.length game.enemies
+    in
+    Html.div [ Attr.class "play" ]
+        [ Html.header [ Attr.class "hud" ]
+            [ Html.span [ Attr.class "lesson-title", Attr.lang (languageOf course) ]
+                [ Html.text (Maybe.map (lessonTitle model) lesson |> Maybe.withDefault "") ]
+            , Html.span [] [ Html.text (tr model "ui.toGo" "n" (String.fromInt remaining)) ]
+            , Html.span [] [ Html.text (t model "ui.accuracy" ++ " " ++ percent (Game.accuracy game.stats)) ]
+            , Html.span [] [ Html.text (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
+            , soundButton model
+            ]
+        , Html.div [ Attr.class "arena", Attr.lang (languageOf course) ]
+            (Array.flatten
+                [ [ Html.img
+                        ([ Attr.src "img/ship.svg"
+                         , Attr.alt ""
+                         , Attr.classList [ { name = "ship", on = True }, { name = "down", on = not game.shipAlive } ]
+                         ]
+                            ++ at { x = 0.5, y = 0.5 }
+                        )
+                        []
+                  ]
+                , Array.indexedMap (viewShield game) game.shields
+                , Array.map (viewEnemy game) game.enemies
+                , Array.mapAndKeepJust (viewEffect game) game.effects
+                , when locked is
+                    Just enemy ->
+                        let
+                            shown =
+                                Typing.view enemy.progress
+                        in
+                        [ Html.div ([ Attr.class "typed" ] ++ at { x = 0.5, y = 0.69 })
+                            [ Html.span [] [ Html.text shown.committed ]
+                            , Html.span [ Attr.class "composing" ] [ Html.text shown.composing ]
+                            ]
+                        ]
+
+                    Nothing ->
+                        []
+                , when overlay is
+                    Just content ->
+                        [ content ]
+
+                    Nothing ->
+                        []
+                ]
+            )
+        , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.playHelp") ]
+        ]
+
+
+percent : Float -> String
+percent f =
+    String.fromInt (Math.round (f * 100)) ++ "%"
+
+
+viewShield : Game -> Int -> Bool -> Html Msg
+viewShield game lane up =
+    let
+        hit =
+            Array.any
+                (\shown ->
+                    when shown.effect is
+                        ShieldDown l ->
+                            l == lane && game.clock - shown.at < 600
+
+                        _ ->
+                            False
+                )
+                game.effects
+    in
+    Html.div
+        ([ Attr.classList
+            [ { name = "shield", on = True }
+            , { name = "shield-" ++ String.fromInt lane, on = True }
+            , { name = "down", on = not up }
+            , { name = "hit", on = hit }
+            ]
+         ]
+            ++ at (Game.shieldPoint lane)
+        )
+        []
+
+
+viewEnemy : Game -> Game.Enemy -> Html Msg
+viewEnemy game enemy =
+    let
+        shown =
+            Typing.view enemy.progress
+
+        isLocked =
+            game.locked == Just enemy.id
+    in
+    Html.div
+        ([ Attr.classList [ { name = "enemy", on = True }, { name = "locked", on = isLocked } ] ]
+            ++ at (Game.position { lane = enemy.lane, distance = enemy.distance })
+        )
+        [ Html.img [ Attr.src "img/enemy.svg", Attr.alt "", Attr.class "enemy-ship" ] []
+        , Html.div [ Attr.class "word" ]
+            [ Html.span [ Attr.class "done" ] [ Html.text shown.done ]
+            , Html.span
+                [ Attr.classList [ { name = "current", on = isLocked } ] ]
+                [ Html.text shown.current ]
+            , Html.span [] [ Html.text shown.rest ]
+            ]
+        ]
+
+
+viewEffect : Game -> Game.Shown -> Maybe (Html Msg)
+viewEffect game shown =
+    let
+        age =
+            game.clock - shown.at
+    in
+    when shown.effect is
+        Laser where_ ->
+            if age > 220 then
+                Nothing
+
+            else
+                let
+                    to =
+                        Game.position where_
+
+                    dx =
+                        to.x - 0.5
+
+                    dy =
+                        to.y - 0.5
+                in
+                Just
+                    (Html.div
+                        ([ Attr.class "laser"
+                         , Attr.style "width" (pct (Math.sqrt (dx * dx + dy * dy)))
+                         , Attr.style "transform" ("rotate(" ++ String.fromFloat (Math.atan2 dy dx * 180 / Math.pi) ++ "deg)")
+                         , Attr.style "opacity" (String.fromFloat (1 - age / 220))
+                         ]
+                            ++ at { x = 0.5, y = 0.5 }
+                        )
+                        []
+                    )
+
+        Explosion where_ ->
+            if age > 650 then
+                Nothing
+
+            else
+                Just
+                    (Html.div
+                        ([ Attr.class "boom"
+                         , Attr.style "transform" ("translate(-50%, -50%) scale(" ++ String.fromFloat (0.4 + age / 300) ++ ")")
+                         , Attr.style "opacity" (String.fromFloat (1 - age / 650))
+                         ]
+                            ++ at (Game.position where_)
+                        )
+                        []
+                    )
+
+        ShieldDown _ ->
+            Nothing
+
+        ShipDown ->
+            Just
+                (Html.div
+                    ([ Attr.class "boom big"
+                     , Attr.style "transform" ("translate(-50%, -50%) scale(" ++ String.fromFloat (0.6 + min 1 (age / 400)) ++ ")")
+                     ]
+                        ++ at { x = 0.5, y = 0.5 }
+                    )
+                    []
+                )
+
+
+viewPaused : Model -> Html Msg
+viewPaused model =
+    Html.div [ Attr.class "overlay" ]
+        [ Html.h2 [] [ Html.text (t model "ui.paused") ]
+        , Html.p [] [ Html.text (t model "ui.pausedHelp") ]
+        ]
+
+
+viewResults : Model -> Round -> Html Msg
+viewResults model round =
+    let
+        stats =
+            round.game.stats
+
+        layout =
+            round.game.layout
+
+        won =
+            Game.status round.game == Won
+
+        missed =
+            mostMissed layout stats.missed
+    in
+    Html.div [ Attr.class "overlay" ]
+        (Array.flatten
+            [ [ Html.h2 []
+                    [ Html.text
+                        (if won then
+                            t model "ui.won"
+
+                         else
+                            t model "ui.lost"
+                        )
+                    ]
+              , Html.dl []
+                    [ Html.dt [] [ Html.text (t model "ui.words") ]
+                    , Html.dd [] [ Html.text (String.fromInt stats.words) ]
+                    , Html.dt [] [ Html.text (t model "ui.accuracy") ]
+                    , Html.dd [] [ Html.text (percent (Game.accuracy stats)) ]
+                    , Html.dt [] [ Html.text (t model "ui.speed") ]
+                    , Html.dd [] [ Html.text (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute stats)))) ]
+                    ]
+              ]
+            , if Array.isEmpty missed then
+                []
+
+              else
+                [ Html.p [ Attr.class "missed" ]
+                    ([ Html.text (t model "ui.missedKeys" ++ ": ") ]
+                        ++ Array.map (\label -> Html.span [ Attr.class "keycap" ] [ Html.text label ]) missed
+                    )
+                ]
+            , [ Html.div [ Attr.class "buttons" ]
+                    [ Html.button [ Html.Events.onClick (Start { course = round.course, lesson = round.lesson }) ] [ Html.text (t model "ui.again") ]
+                    , if won then
+                        Html.button [ Html.Events.onClick (Start (nextOf round)) ] [ Html.text (t model "ui.next") ]
+
+                      else
+                        Html.text ""
+                    , Html.button [ Html.Events.onClick ToMenu ] [ Html.text (t model "ui.menu") ]
+                    ]
+              , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.resultsHelp") ]
+              ]
+            ]
+        )
+
+
+{-| The keys missed most, at most five, as the layout labels them. -}
+mostMissed : Layout -> Array Keystroke -> Array String
+mostMissed layout missed =
+    missed
+        |> Array.foldl
+            (\stroke counts ->
+                let
+                    i =
+                        Array.findIndex (\c -> c.stroke == stroke) counts
+                in
+                if i < 0 then
+                    Array.pushLast { stroke = stroke, n = 1 } counts
+
+                else
+                    Array.update i (\c -> { c | n = c.n + 1 }) counts
+            )
+            []
+        |> Array.sortBy (\c -> 0 - c.n)
+        |> Array.takeFirst 5
+        |> Array.map
+            (\c ->
+                when Layout.output layout c.stroke is
+                    Just (Text s) ->
+                        if s == " " then
+                            "Space"
+
+                        else
+                            s
+
+                    Just (Dead s) ->
+                        s
+
+                    Nothing ->
+                        Key.toCode c.stroke.key
+            )

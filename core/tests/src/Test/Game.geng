@@ -1,0 +1,183 @@
+module Test.Game exposing (suite)
+
+import Expect
+import Game exposing (Cue(..), Game, Status(..))
+import Keyboard.Key exposing (Key(..))
+import Keyboard.Layout as Layout exposing (Keystroke, Level(..))
+import Keyboard.Layout.UsQwerty as UsQwerty
+import Random
+import Test.Runner.UnitNode as U
+import Test.Support exposing (check)
+
+
+suite : U.Suite
+suite =
+    Test.Support.suite "Game"
+        [ check "nothing comes before the first spawn, then one enemy" <| \_ ->
+            Expect.equal [ 0, 1 ]
+                [ Array.length (newGame [ "cat" ] 1).enemies
+                , Array.length (run 1000 (newGame [ "cat" ] 1)).enemies
+                ]
+        , check "typing an enemy's word shoots it, and the last one wins the round" <| \_ ->
+            let
+                step =
+                    typeText "cat" (run 1000 (newGame [ "cat" ] 1))
+            in
+            Expect.equal { status = Won, words = 1, strokes = 3, shot = True, won = True }
+                { status = Game.status step.game
+                , words = step.game.stats.words
+                , strokes = step.game.stats.strokes
+                , shot = Array.member Shot step.cues
+                , won = Array.member RoundWon step.cues
+                }
+        , check "an enemy that reaches its shield breaks it, and the round goes on" <| \_ ->
+            let
+                game =
+                    run 60000 (newGame [ "cat" ] 1)
+            in
+            Expect.equal { shieldsUp = 3, status = Won } { shieldsUp = shieldsUp game, status = Game.status game }
+        , check "an enemy that reaches a broken shield hits the ship" <| \_ ->
+            let
+                game =
+                    newGame [ "cat" ] 1
+            in
+            Expect.equal Lost (Game.status (run 60000 { game | shields = [ False, False, False, False ] }))
+        , check "the first keystroke picks the enemy, and the rest go to it" <| \_ ->
+            let
+                game =
+                    run 5000 (newGame [ "cat", "dog" ] 2)
+
+                afterD =
+                    (Game.press (key KeyD) game).game
+
+                afterC =
+                    (Game.press (key KeyC) afterD).game
+            in
+            Expect.equal { enemies = 2, misses = 1, lockedOnDog = True }
+                { enemies = Array.length game.enemies
+                , misses = afterC.stats.misses
+                , lockedOnDog = Array.any (\e -> Just e.id == afterC.locked && e.progress.target.word == "dog") afterC.enemies
+                }
+        , check "a missed keystroke records the keystroke that was wanted" <| \_ ->
+            let
+                game =
+                    run 1000 (newGame [ "cat" ] 1)
+            in
+            Expect.equal [ key KeyA ] (typeText "cx" game).game.stats.missed
+        , check "a keystroke with nothing on the screen is not a miss" <| \_ ->
+            Expect.equal 0 (Game.press (key KeyX) (newGame [ "cat" ] 1)).game.stats.misses
+        , check "release lets go, and the word starts over" <| \_ ->
+            let
+                game =
+                    run 1000 (newGame [ "cat" ] 1)
+
+                released =
+                    Game.release (typeText "ca" game).game
+            in
+            Expect.equal { locked = Nothing, stroke = 0, unit = 0 }
+                { locked = released.locked
+                , stroke = Array.first released.enemies |> Maybe.map (\e -> e.progress.stroke) |> Maybe.withDefault -1
+                , unit = Array.first released.enemies |> Maybe.map (\e -> e.progress.unit) |> Maybe.withDefault -1
+                }
+        , check "no two enemies on the screen start with the same keystroke" <| \_ ->
+            let
+                watch remaining game clashes =
+                    if remaining <= 0 then
+                        clashes
+
+                    else
+                        let
+                            next =
+                                (Game.tick 50 game).game
+
+                            firsts =
+                                Array.map (\e -> String.takeFirst 1 e.progress.target.word) next.enemies
+
+                            clash =
+                                Array.length firsts /= Array.length (dedupe firsts)
+                        in
+                        watch (remaining - 1)
+                            next
+                            (if clash then
+                                clashes + 1
+
+                             else
+                                clashes
+                            )
+            in
+            Expect.equal { clashes = 0, sawTwo = True }
+                { clashes = watch 400 (newGame [ "cat", "cow", "dog", "day", "egg" ] 12) 0
+                , sawTwo = Array.length (run 6000 (newGame [ "cat", "cow", "dog", "day", "egg" ] 12)).enemies >= 2
+                }
+        , check "words the layout cannot type are left out" <| \_ ->
+            Expect.equal 1 (Array.length (newGame [ "cat", "고양이" ] 1).candidates)
+        , check "accuracy and pace" <| \_ ->
+            Expect.equal { accuracy = 0.75, pace = 60 }
+                { accuracy = Game.accuracy { strokes = 3, misses = 1, words = 1, missed = [], time = 3000 }
+                , pace = Game.strokesPerMinute { strokes = 3, misses = 1, words = 1, missed = [], time = 3000 }
+                }
+        ]
+
+
+newGame : Array String -> Int -> Game
+newGame words count =
+    Game.start
+        { layout = UsQwerty.layout
+        , items = Array.map (\w -> { text = w, emphasis = 1 }) words
+        , count = count
+        , pace = 30
+        , seed = Random.initialSeed 42
+        }
+
+
+{-| Let this many milliseconds pass, a frame at a time. -}
+run : Float -> Game -> Game
+run ms game =
+    if ms <= 0 then
+        game
+
+    else
+        run (ms - 16) (Game.tick 16 game).game
+
+
+key : Key -> Keystroke
+key k =
+    { key = k, level = Base }
+
+
+typeText : String -> Game -> Game.Step
+typeText text game =
+    String.toArray text
+        |> Array.foldl
+            (\c step ->
+                when Layout.sequenceFor UsQwerty.layout (String.fromChar c) |> Maybe.andThen Array.first is
+                    Just stroke ->
+                        let
+                            next =
+                                Game.press stroke step.game
+                        in
+                        { game = next.game, cues = step.cues ++ next.cues }
+
+                    Nothing ->
+                        step
+            )
+            { game = game, cues = [] }
+
+
+shieldsUp : Game -> Int
+shieldsUp game =
+    Array.keepIf identity game.shields |> Array.length
+
+
+dedupe : Array String -> Array String
+dedupe items =
+    Array.foldl
+        (\item acc ->
+            if Array.member item acc then
+                acc
+
+            else
+                Array.pushLast item acc
+        )
+        []
+        items

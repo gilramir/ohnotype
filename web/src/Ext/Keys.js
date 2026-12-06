@@ -1,0 +1,44 @@
+// Keys' externs: the document's keydowns as the game reads them. See
+// Keys.geng for why this does not go through Browser.Events.
+
+// The keys that type something, whose browser default (scrolling, find as
+// you type, going back) must not happen while the game reads them.
+var TYPING =
+  /^(Key[A-Z]|Digit[0-9]|Space|Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Comma|Period|Slash|IntlBackslash|IntlRo|IntlYen|Backspace)$/;
+
+function onKeyDown(tagger, source, succeed, fail) {
+  function handle(e) {
+    var altGraph = typeof e.getModifierState === "function" && e.getModifierState("AltGraph");
+    var chord = !altGraph && (e.ctrlKey || e.altKey || e.metaKey);
+    if (TYPING.test(e.code) && !chord) {
+      e.preventDefault();
+    }
+    if (e.repeat) {
+      return;
+    }
+    source.emit(tagger(e.code, e.shiftKey, altGraph, e.ctrlKey, e.altKey, e.metaKey));
+  }
+  document.addEventListener("keydown", handle);
+  succeed({
+    stop: function () {
+      document.removeEventListener("keydown", handle);
+    },
+  });
+}
+
+function onBlur(msg, source, succeed, fail) {
+  function handle() {
+    source.emit(msg);
+  }
+  window.addEventListener("blur", handle);
+  succeed({
+    stop: function () {
+      window.removeEventListener("blur", handle);
+    },
+  });
+}
+
+function remove(handle, succeed, fail) {
+  handle.stop();
+  succeed({});
+}

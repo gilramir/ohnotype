@@ -1,0 +1,20 @@
+[package]
+name = "github.com/gilramir/ohnotype-web"
+version = "0.1.0"
+summary = "Oh No! Type! in the browser: keystrokes as the game reads them, and sound"
+license = "BSD-3-Clause"
+geng = "0.6.0 <= v < 0.7.0"
+
+[platform]
+runtime = "browser"
+
+[modules]
+exposed = ["Keys", "Sound"]
+
+[dependencies]
+"github.com/gilramir/ohnotype-core" = "0.1.0 <= v < 0.2.0"
+"github.com/geng-language/browser" = "0.1.0 <= v < 0.2.0"
+
+[sources]
+"github.com/gilramir/ohnotype-core" = { path = "../core" }
+"github.com/geng-language/browser" = { path = "../../geng-lang/packages/browser" }

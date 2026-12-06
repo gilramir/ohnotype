@@ -1,0 +1,53 @@
+module Sound exposing (Sound(..), play)
+
+{-| The game's sounds, made on the spot with the Web Audio API, so the site
+has no sound files to load. A sound that cannot play (no Web Audio, or a page
+the player has not touched yet) is silence, never an error.
+
+@docs Sound, play
+
+-}
+
+import Task exposing (Task)
+
+
+{-| A sound. -}
+type Sound
+    = Key
+    | Miss
+    | Shot
+    | ShieldLost
+    | ShipLost
+    | Won
+
+
+{-| Play a sound. -}
+play : Sound -> Task x {}
+play sound =
+    playExtern
+        (when sound is
+            Key ->
+                "key"
+
+            Miss ->
+                "miss"
+
+            Shot ->
+                "shot"
+
+            ShieldLost ->
+                "shield"
+
+            ShipLost ->
+                "lose"
+
+            Won ->
+                "win"
+        )
+
+
+-- EXTERNS
+
+
+@extern(js, "Sound", "play")
+playExtern : String -> Task x {}

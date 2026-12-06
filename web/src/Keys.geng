@@ -1,0 +1,67 @@
+module Keys exposing (onBlur, onKeyDown)
+
+{-| The keyboard as the game reads it, for `Command.listen`.
+
+Browser.Events' `onKeyDown` cannot do three things the game needs, so this
+listens itself:
+
+  - It reads `getModifierState("AltGraph")`, a method no decoder can call,
+    since AltGr is a level of its own on many keyboards.
+  - It calls `preventDefault` on the keys that type, so Space does not scroll
+    the page, `/` and `'` do not open Firefox's find bar, and Backspace does
+    not go back. A chord with Control, Alt or Meta is left alone, so the
+    browser's shortcuts still work; AltGr, which Windows reports as Control and
+    Alt, is not a chord.
+  - It drops the keydowns of a key held down (`repeat`), which would
+    otherwise come as a stream of misses.
+
+Every other keydown comes through, modifiers among them: turning one into a
+keystroke, or into nothing, is `Keyboard.Layout.fromKeyDown`'s job.
+
+@docs onKeyDown, onBlur
+
+-}
+
+import Command exposing (Listener)
+import Extern exposing (Handle)
+import Keyboard.Layout exposing (KeyDown)
+import Source exposing (Source)
+import Task exposing (Task)
+
+
+{-| Every keydown in the document, held keys' repeats left out. -}
+onKeyDown : (KeyDown -> msg) -> Source msg -> Task x Listener
+onKeyDown tagger source =
+    onKeyDownExtern
+        (\code shift altGraph ctrl alt meta ->
+            tagger { code = code, shift = shift, altGraph = altGraph, ctrl = ctrl, alt = alt, meta = meta }
+        )
+        source
+        |> Task.map remover
+
+
+{-| The window losing focus, after which no keydown comes until it is back. -}
+onBlur : msg -> Source msg -> Task x Listener
+onBlur msg source =
+    onBlurExtern msg source
+        |> Task.map remover
+
+
+remover : Handle -> Listener
+remover handle =
+    Command.listener (removeExtern handle)
+
+
+-- EXTERNS
+
+
+@extern(js, "Keys", "onKeyDown")
+onKeyDownExtern : (String -> Bool -> Bool -> Bool -> Bool -> Bool -> msg) -> Source msg -> Task x Handle
+
+
+@extern(js, "Keys", "onBlur")
+onBlurExtern : msg -> Source msg -> Task x Handle
+
+
+@extern(js, "Keys", "remove")
+removeExtern : Handle -> Task x {}

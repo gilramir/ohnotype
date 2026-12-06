@@ -2,6 +2,7 @@ module Main exposing (main)
 
 import Node
 import Task exposing (Task)
+import Test.Game
 import Test.Hangul
 import Test.Kana
 import Test.Key
@@ -26,6 +27,7 @@ main =
                         , Test.Kana.suite
                         , Test.Typing.suite
                         , Test.Lesson.suite
+                        , Test.Game.suite
                         ]
                     }
             )

@@ -20,6 +20,7 @@ exposed = [
     "Typing",
     "Lesson",
     "Courses",
+    "Game",
     "Vocabulary.En",
     "Vocabulary.Ko",
     "Vocabulary.Th",

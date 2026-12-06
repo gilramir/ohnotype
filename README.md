@@ -15,7 +15,11 @@ successor to Gren and Elm.
 |---|---|
 | `core/` | the language core, a Geng package with no effects: keys, layouts, scripts, typing targets |
 | `core/tests/` | its tests, on [gren-unit-node](https://github.com/gilramir/gren-unit-node) |
+| `web/` | a browser package: keydowns as the game reads them, and sound (JavaScript externs) |
+| `game/` | the browser program: menu, play screen, results |
+| `site/` | the static files around it: page, styles, SVG sprites |
 | `locales/` | the game's text, one i18next JSON file per language, for gren-i18next |
+| `tools/` | `embed-locales.py` builds the translations into the game; `browser-play.js` plays it in real browsers |
 
 ## Building
 
@@ -23,6 +27,9 @@ Geng is run from a checkout of `geng-lang` (default `~/prj/geng-lang`, with
 its compiler built and its devbox's Node 22):
 
 ```sh
+make site                       # build the game into build/site, a static directory
+make serve                      # … and serve it on http://localhost:8000
+make browser-test               # play rounds in Chromium and Firefox (Playwright from geng-lang)
 make test                       # build and run the core's tests
 make test ARGS="-v 'Typing.*'"  # one suite, a line per test
 make GENG_LANG=/elsewhere test
@@ -109,3 +116,24 @@ layout, and that every lesson has something to practise.
 
 Instructions for players are keys into `locales/` (`notes.ja.nn` says how to
 type ん, including that a word-final ん needs `nn`).
+
+## The game
+
+`Game` (in the core, with no effects) is one round: a ship in the middle with
+a shield at each corner, enemies coming in from the four corners of the
+screen, one per lane, each carrying a word. The first keystroke picks the
+enemy whose word starts with it, and the word must then be finished (Backspace
+lets go). No two enemies on the screen start with the same keystroke. An enemy
+that reaches its shield breaks it; one that reaches a broken shield hits the
+ship and the round is lost. Each enemy flies slowly enough for its word to be
+typed at the round's pace, which starts at 30 keystrokes a minute and goes up
+with every word shot.
+
+The browser program (`game/`) feeds it animation frames and keystrokes and
+draws it in HTML, with the ship and enemies as SVG images. It reads keydowns
+through `web/`'s `Keys`, not `Browser.Events`, so that it can call
+`preventDefault` (Space, `/` and Backspace keep their browser meanings
+otherwise), read AltGr, and drop a held key's repeats.
+
+The translations are built into `game.js` (`tools/embed-locales.py`), as the
+browser package has no HTTP yet.
