@@ -324,7 +324,8 @@ drills nothing: its practice is words.
   - Latin: each new letter three times (`fff`), and two letters, one of
     them new (`fj`, `jf`), when the lesson brings in only a few. Capitals of
     letters already known are drilled as they are used, at the start of a
-    word from the vocabulary (`Cat`), not three times over.
+    word from the vocabulary (`Cat`), not three times over; punctuation as
+    it is used, after or between words (`cat?`, `dog!`, `cat's`, `red-hot`).
   - Hangul: the syllables a new jamo makes with the jamo brought in so far
     (마, 머), and a new consonant as a final (암).
   - Thai: a new consonant alone and with า, a new mark on each consonant
@@ -355,6 +356,9 @@ drills layout course index =
                 Latin ->
                     if Array.length new > 0 && Array.all (\s -> isCapitalOf old s) new then
                         capitalDrills new have course.vocabulary
+
+                    else if Array.length new > 0 && Array.all isPunctuation new then
+                        punctuationDrills new have course.vocabulary
 
                     else
                         letterDrills new old
@@ -398,6 +402,40 @@ capitalDrills new have vocabulary =
                 else
                     Nothing
             )
+
+
+isPunctuation : String -> Bool
+isPunctuation s =
+    String.all (\c -> not (Char.isAlphaNum c)) s
+
+
+{-| Punctuation as it is used: after a word (`cat?`, `dog!`), a possessive
+(`cat's`), or between two words (`red-hot`), with words from the vocabulary
+the symbols known so far can type, the more basic first.
+-}
+punctuationDrills : Array String -> Array String -> Array String -> Array String
+punctuationDrills new have vocabulary =
+    let
+        known =
+            vocabulary
+                |> Array.keepIf (\word -> String.count word <= 6 && Array.all (\sym -> Array.member sym have && not (Array.member sym new)) (symbolsOf word))
+                |> Array.takeFirst 24
+
+        pairs =
+            Array.map2 (\a b -> a ++ "-" ++ b) known (Array.dropFirst 1 known)
+    in
+    Array.mapAndFlatten
+        (\mark ->
+            if mark == "-" then
+                pairs
+
+            else if mark == "'" then
+                Array.map (\word -> word ++ "'s") known
+
+            else
+                Array.map (\word -> word ++ mark) known
+        )
+        new
 
 
 letterDrills : Array String -> Array String -> Array String

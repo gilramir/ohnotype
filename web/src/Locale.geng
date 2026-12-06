@@ -1,0 +1,24 @@
+module Locale exposing (preferred)
+
+{-| The languages the player's browser asks for, most wanted first, as
+language tags (`ko-KR`, `en`): the game's own text is shown in the first it
+has, unless the player chooses another.
+
+@docs preferred
+
+-}
+
+import Task exposing (Task)
+
+
+{-| The browser's languages, from `navigator.languages`. -}
+preferred : Task x (Array String)
+preferred =
+    preferredExtern
+
+
+-- EXTERNS
+
+
+@extern(js, "Locale", "preferred")
+preferredExtern : Task x (Array String)

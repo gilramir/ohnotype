@@ -111,7 +111,8 @@ course that brings in both forms of each row together and adds short phrases
 such as パンをたべる.
 
 A lesson's practice (`Lesson`) is **drills**, made up from its new symbols
-(`fff`, `fj`, 마, กิ, かき, きゃ), and **words** from the course's vocabulary,
+(`fff`, `fj`, 마, กิ, かき, きゃ; capitals and punctuation as they are used,
+`Cat`, `cat?`, `dog!`, `cat's`, `red-hot`), and **words** from the course's vocabulary,
 kept to the ones its symbols can type and ranked by how much they use the
 lesson's **focus**: its new symbols, or a row, hand or finger for a review.
 
@@ -185,6 +186,24 @@ picks its own letters; `tools/embed-locales.py` refuses a translation in which
 two buttons on one screen share a letter. The menu also takes a language's
 number (pressed again, the language's next course), ← and → for a unit, ↑
 and ↓ for a lesson, and Enter to start it.
+
+## Speed
+
+As in MasterType, the game can be played slower: Game speed on the menu (G)
+goes through very slow, slow, normal and fast, kept with the player's other
+settings. A slower game sends its enemies that much slower and further
+apart (`Game.Config.speed`), for a player still finding a lesson's keys; and
+after a lost round, "Play again, slower" (S) does both at once.
+
+## The game's own language
+
+The game's text is in `locales/*.json`, one file a language, and a language
+need not have everything: what it does not have is shown in English. The
+game shows the first language the browser asks for that it has, and Display
+language on the menu (D) chooses another. The switches' marks are
+translations too: a green ✓ or a red ✗, and for Korean a green ◯, as Korean
+marks "yes". `locales/ko.json` has only that so far; the translations wait
+until the text settles.
 
 ## Players and progress
 

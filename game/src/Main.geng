@@ -21,6 +21,7 @@ import Keyboard.Layout as Layout exposing (KeyDown, Keystroke, Layout, Output(..
 import Keyboard.Layout.UsQwerty as UsQwerty
 import Keys
 import Lesson exposing (Course, Focus(..), Lesson)
+import Locale
 import Locales
 import Math
 import Players exposing (Player, Players)
@@ -46,7 +47,10 @@ main =
 
 
 type alias Model =
-    { translations : Translations
+    { translations : Array Translations
+    , display : String
+    , browserLanguages : Array String
+    , speed : Speed
     , screen : Screen
     , choice : Choice
     , sound : Bool
@@ -92,6 +96,52 @@ type ThaiFont
     | Loopless
 
 
+{-| How fast the game is played, as MasterType let a player choose: slower
+for a player still finding a lesson's keys, faster once they have them. -}
+type Speed
+    = VerySlow
+    | Slow
+    | Normal
+    | Fast
+
+
+speedFactor : Speed -> Float
+speedFactor speed =
+    when speed is
+        VerySlow ->
+            0.5
+
+        Slow ->
+            0.7
+
+        Normal ->
+            1
+
+        Fast ->
+            1.3
+
+
+speedName : Speed -> String
+speedName speed =
+    when speed is
+        VerySlow ->
+            "verySlow"
+
+        Slow ->
+            "slow"
+
+        Normal ->
+            "normal"
+
+        Fast ->
+            "fast"
+
+
+allSpeeds : Array Speed
+allSpeeds =
+    [ VerySlow, Slow, Normal, Fast ]
+
+
 type Screen
     = Menu
     | InPlay Round
@@ -135,6 +185,10 @@ type Msg
     | ShowKeyboard Bool
     | ToggleThaiFont
     | ToggleKeys
+    | CycleSpeed
+    | CycleDisplay
+    | Preferred (Array String)
+    | Slower Choice
     | Loaded { players : String, settings : String }
     | SetPanel Panel
     | TypedName String
@@ -153,7 +207,10 @@ roundLength =
 init : { model : Model, command : Command Msg }
 init =
     { model =
-        { translations = translationsFor "en"
+        { translations = [ translationsFor "en" ]
+        , display = "auto"
+        , browserLanguages = []
+        , speed = Normal
         , screen = Menu
         , choice = { course = Courses.english, lesson = 0 }
         , sound = True
@@ -171,6 +228,7 @@ init =
             [ Command.listen (Keys.onKeyDown KeyPressed) Listening
             , Command.listen (Keys.onBlur Blurred) Listening
             , Command.listen (Browser.Events.onAnimationFrame Frame) Listening
+            , Command.perform (Locale.preferred |> Task.map Preferred)
             , Command.perform
                 (Storage.get Players.storageKey
                     |> Task.andThen (\stored -> Storage.get settingsKey |> Task.map (\settings -> Loaded { players = stored, settings = settings }))
@@ -190,7 +248,7 @@ settingsKey =
     "ohnotype.settings"
 
 
-{-| The settings as stored: `sound=on;music=on;thai=looped;keys=on`. -}
+{-| The settings as stored: `sound=on;music=on;thai=looped;keys=on;speed=normal;ui=auto`. -}
 encodeSettings : Model -> String
 encodeSettings model =
     "sound="
@@ -207,6 +265,10 @@ encodeSettings model =
            )
         ++ ";keys="
         ++ onOff model.keysShown
+        ++ ";speed="
+        ++ speedName model.speed
+        ++ ";ui="
+        ++ model.display
 
 
 {-| Stored settings over the model's; what is missing or unknown is left as
@@ -241,6 +303,17 @@ decodeSettings stored model =
 
                     [ "keys", "off" ] ->
                         { m | keysShown = False }
+
+                    [ "speed", name ] ->
+                        when Array.findFirst (\sp -> speedName sp == name) allSpeeds is
+                            Just found ->
+                                { m | speed = found.value }
+
+                            Nothing ->
+                                meant Reason.Stored m
+
+                    [ "ui", code ] ->
+                        { m | display = code }
 
                     _ ->
                         m
@@ -287,7 +360,7 @@ applyPlayers players model =
             players.current
 
         settled =
-            decodeSettings player.settings { model | sound = True, music = True, thaiFont = Looped, keysShown = True }
+            decodeSettings player.settings { model | sound = True, music = True, thaiFont = Looped, keysShown = True, speed = Normal, display = "auto" }
 
         course =
             Courses.all
@@ -295,7 +368,7 @@ applyPlayers players model =
                 |> Maybe.map .value
                 |> Maybe.withDefault (meant Reason.Absent Courses.english)
     in
-    { settled | players = players, choice = choiceFor player course }
+    withTranslations { settled | players = players, choice = choiceFor player course }
 
 
 {-| A course's lesson a player comes back to: the one they last played, or
@@ -409,6 +482,53 @@ playerName model player =
 
     else
         player.name
+
+
+{-| The languages the game's own text is in, `locales/*.json`. -}
+displayLanguages : Array String
+displayLanguages =
+    Array.map .language Locales.all
+
+
+{-| The language the game's text is shown in: the one the player chose, or
+on "auto" the first the browser asks for that the game has, or English.
+-}
+displayLanguage : Model -> String
+displayLanguage model =
+    if model.display /= "auto" && Array.member model.display displayLanguages then
+        model.display
+
+    else
+        model.browserLanguages
+            |> Array.map (\tag -> String.split "-" tag |> Array.first |> Maybe.withDefault tag |> String.toLower)
+            |> Array.findFirst (\code -> Array.member code displayLanguages)
+            |> Maybe.map .value
+            |> Maybe.withDefault (meant Reason.Absent "en")
+
+
+{-| The text in the display language, and in English for what it does not
+have yet.
+-}
+withTranslations : Model -> Model
+withTranslations model =
+    let
+        language =
+            displayLanguage model
+    in
+    { model
+        | translations =
+            if language == "en" then
+                [ translationsFor "en" ]
+
+            else
+                [ translationsFor language, translationsFor "en" ]
+    }
+
+
+{-| A language's name, in that language. -}
+languageName : String -> String
+languageName code =
+    I18Next.t (translationsFor code) "ui.languageName"
 
 
 translationsFor : String -> Translations
@@ -639,6 +759,28 @@ react msg model =
         ToggleKeys ->
             saveSettings { model | keysShown = not model.keysShown }
 
+        CycleSpeed ->
+            saveSettings { model | speed = cycle model.speed allSpeeds }
+
+        CycleDisplay ->
+            saveSettings (withTranslations { model | display = cycle model.display (Array.pushFirst "auto" displayLanguages) })
+
+        Preferred tags ->
+            { model = withTranslations { model | browserLanguages = tags }, command = Command.none }
+
+        Slower choice ->
+            let
+                saved =
+                    saveSettings { model | speed = slower model.speed }
+            in
+            { model = saved.model
+            , command =
+                Command.batch
+                    [ saved.command
+                    , Command.perform (Random.seedFromEntropy |> Task.map (\seed -> Started { choice = choice, seed = seed }))
+                    ]
+            }
+
         Loaded stored ->
             let
                 blank =
@@ -717,6 +859,36 @@ submitName naming model =
                         meant Reason.Absent (Players.add name model.players)
         in
         savePlayers { model | players = players, panel = NoPanel }
+
+
+{-| The one after in a list, round to the first. -}
+cycle : Eq a => a -> Array a -> a
+cycle current options =
+    when Array.findFirst (\o -> o == current) options is
+        Just found ->
+            when Array.get (found.index + 1) options is
+                Just next ->
+                    next
+
+                -- past the last
+                Nothing ->
+                    meant Reason.NoneLeft (Array.first options |> Maybe.withDefault current)
+
+        Nothing ->
+            meant Reason.Absent (Array.first options |> Maybe.withDefault (meant Reason.Absent current))
+
+
+slower : Speed -> Speed
+slower speed =
+    when speed is
+        Fast ->
+            Normal
+
+        Normal ->
+            Slow
+
+        _ ->
+            VerySlow
 
 
 pressed : KeyDown -> Model -> { model : Model, command : Command Msg }
@@ -988,6 +1160,11 @@ resultActions model round =
 
           else
             []
+        , if Game.status round.game == Lost && model.speed /= VerySlow then
+            [ { label = t model "ui.againSlower", keys = [], msg = Slower (again round) } ]
+
+          else
+            []
         , [ { label = t model "ui.menu", keys = [ "Escape" ], msg = ToMenuAt (nextOf round) } ]
         , keyboardAction model round.course
         ]
@@ -1122,15 +1299,20 @@ choosingActions model selected =
                 meant Reason.Absent [ { label = "", keys = [ "Enter", "Space" ], msg = SetPanel newName } ]
         , move "ArrowUp" (selected - 1)
         , move "ArrowDown" (selected + 1)
-        , [ { label = t model "ui.newPlayer", keys = [], msg = SetPanel newName } ]
         , when picked is
+            -- a player with no name is named; there is no one else to add yet
             Just player ->
-                [ { label = t model "ui.rename", keys = [], msg = SetPanel (Naming { name = player.name, renaming = Just player.name, problem = "" }) }
-                , { label = t model "ui.delete", keys = [], msg = SetPanel (Deleting player.name) }
-                ]
+                if player.name == "" then
+                    [ { label = t model "ui.nameThis", keys = [], msg = SetPanel (Naming { name = "", renaming = Just "", problem = "" }) } ]
+
+                else
+                    [ { label = t model "ui.newPlayer", keys = [], msg = SetPanel newName }
+                    , { label = t model "ui.rename", keys = [], msg = SetPanel (Naming { name = player.name, renaming = Just player.name, problem = "" }) }
+                    , { label = t model "ui.delete", keys = [], msg = SetPanel (Deleting player.name) }
+                    ]
 
             Nothing ->
-                meant Reason.Absent []
+                meant Reason.Absent [ { label = t model "ui.newPlayer", keys = [], msg = SetPanel newName } ]
         , [ { label = t model "ui.close", keys = [ "Escape" ], msg = SetPanel NoPanel } ]
         ]
 
@@ -1152,7 +1334,32 @@ deletingActions model name =
 
 settingsActions : Model -> Course -> Array Action
 settingsActions model course =
-    thaiFontAction model course ++ keysAction model course ++ [ soundAction model, musicAction model ]
+    thaiFontAction model course ++ keysAction model course ++ [ soundAction model, musicAction model, speedAction model, displayAction model ]
+
+
+speedAction : Model -> Action
+speedAction model =
+    { label = tr model "ui.speed" "speed" (t model ("speeds." ++ speedName model.speed)), keys = [], msg = CycleSpeed }
+
+
+{-| The language of the game's own text: automatic (the browser's), or one
+the player chose.
+-}
+displayAction : Model -> Action
+displayAction model =
+    { label =
+        tr model
+            "ui.display"
+            "name"
+            (if model.display == "auto" then
+                tr model "ui.displayAuto" "name" (languageName (displayLanguage model))
+
+             else
+                languageName model.display
+            )
+    , keys = []
+    , msg = CycleDisplay
+    }
 
 
 {-| Showing the on-screen keyboard under the board, for a course that
@@ -1161,16 +1368,7 @@ teaches a keyboard.
 keysAction : Model -> Course -> Array Action
 keysAction model course =
     if teachesKeyboard course then
-        [ { label =
-                if model.keysShown then
-                    t model "ui.keysOn"
-
-                else
-                    t model "ui.keysOff"
-          , keys = []
-          , msg = ToggleKeys
-          }
-        ]
+        [ { label = t model "ui.keys", keys = [], msg = ToggleKeys } ]
 
     else
         []
@@ -1190,28 +1388,12 @@ teachesKeyboard course =
 
 musicAction : Model -> Action
 musicAction model =
-    { label =
-        if model.music then
-            t model "ui.musicOn"
-
-        else
-            t model "ui.musicOff"
-    , keys = []
-    , msg = ToggleMusic
-    }
+    { label = t model "ui.music", keys = [], msg = ToggleMusic }
 
 
 soundAction : Model -> Action
 soundAction model =
-    { label =
-        if model.sound then
-            t model "ui.soundOn"
-
-        else
-            t model "ui.soundOff"
-    , keys = []
-    , msg = ToggleSound
-    }
+    { label = t model "ui.sound", keys = [], msg = ToggleSound }
 
 
 {-| Switching Thai between looped and loopless letters, for a Thai course. -}
@@ -1246,8 +1428,40 @@ viewSettings label model course =
         )
         (thaiFontAction model course)
         ++ Array.map
-            (\action -> Html.button [ Attr.class "sound", Html.Events.onClick action.msg ] (label action.label))
-            (keysAction model course ++ [ soundAction model, musicAction model ])
+            (\switch ->
+                Html.button [ Attr.class "sound", Html.Events.onClick switch.action.msg ]
+                    (label switch.action.label ++ [ viewMark model switch.on ])
+            )
+            (Array.map (\action -> { action = action, on = model.keysShown }) (keysAction model course)
+                ++ [ { action = soundAction model, on = model.sound }
+                   , { action = musicAction model, on = model.music }
+                   ]
+            )
+
+
+{-| A switch's state: a green ✓ or a red ✗, as the translation draws them
+(Korean marks "yes" with ○).
+-}
+viewMark : Model -> Bool -> Html Msg
+viewMark model on =
+    Html.span
+        [ Attr.classList [ { name = "mark", on = True }, { name = "on", on = on }, { name = "off", on = not on } ]
+        , Attr.attribute "aria-label"
+            (if on then
+                t model "ui.switchOn"
+
+             else
+                t model "ui.switchOff"
+            )
+        ]
+        [ Html.text
+            (if on then
+                t model "ui.markOn"
+
+             else
+                t model "ui.markOff"
+            )
+        ]
 
 
 {- A Round or Choice matched out of a `Screen` or a `Msg` does not keep its
@@ -1272,6 +1486,7 @@ startRound choice seed model =
                 , items = Lesson.drills layout course choice.lesson ++ Lesson.words layout course choice.lesson
                 , count = roundLength
                 , pace = 30
+                , speed = speedFactor model.speed
                 , seed = seed
                 }
     in
@@ -1411,12 +1626,18 @@ view model =
 
 t : Model -> String -> String
 t model key =
-    I18Next.t model.translations key
+    I18Next.tf model.translations key
 
 
 tr : Model -> String -> String -> String -> String
 tr model key placeholder replacement =
-    I18Next.tr model.translations Curly key [ { placeholder = placeholder, replacement = replacement } ]
+    I18Next.trf model.translations Curly key [ { placeholder = placeholder, replacement = replacement } ]
+
+
+{-| A translation with several placeholders. -}
+trs : Model -> String -> Array { placeholder : String, replacement : String } -> String
+trs model key replacements =
+    I18Next.trf model.translations Curly key replacements
 
 
 {-| The language a course's text is in, for the `lang` attribute, which
@@ -1477,7 +1698,10 @@ viewMenu model =
     Html.div [ Attr.class "menu" ]
         [ Html.header []
             [ Html.div [ Attr.class "topbar" ]
-                [ Html.button [ Attr.class "player", Html.Events.onClick (playerAction model).msg ] (keyedLabel (playerAction model).label)
+                [ Html.div [ Attr.class "who" ]
+                    [ Html.button [ Attr.class "player", Html.Events.onClick (playerAction model).msg ] (keyedLabel (playerAction model).label)
+                    , actionButton (displayAction model)
+                    ]
                 , Html.div [ Attr.class "settings" ] (viewSettings keyedLabel model course)
                 ]
             , Html.h1 []
@@ -1529,7 +1753,7 @@ viewMenu model =
                        )
                 )
             )
-        , Html.div [ Attr.class "tools" ] (Array.map actionButton (keyboardAction model course))
+        , Html.div [ Attr.class "tools" ] (Array.map actionButton ([ speedAction model ] ++ keyboardAction model course))
         , Html.h2 [] [ Html.text (t model "ui.lessons") ]
         , Html.div [ Attr.class "units" ]
             (Array.map
@@ -1666,31 +1890,32 @@ viewPlayers model =
                 everyone =
                     Players.all model.players
 
-                row index name detail isCurrent msg =
-                    Html.li
-                        [ Attr.classList
-                            [ { name = "selected", on = index == selected }
-                            , { name = "current", on = isCurrent }
-                            ]
-                        , Html.Events.onClick msg
-                        ]
-                        [ Html.span [ Attr.class "name" ] [ Html.text name ]
-                        , Html.span [ Attr.class "detail" ] [ Html.text detail ]
-                        ]
+                nameless =
+                    Maybe.map .name (Array.get selected everyone) == Just ""
             in
             modal
                 [ Html.h2 [] [ Html.text (t model "ui.whoIsPlaying") ]
                 , Html.ul [ Attr.class "player-list" ]
                     (Array.indexedMap
                         (\index player ->
-                            row index
-                                (playerName model player)
-                                (tr model "ui.clearedCount" "n" (String.fromInt (Array.length (Array.keepIf .cleared (Dict.values player.records)))))
-                                (player.name == model.players.current.name)
-                                (ChoosePlayer player.name)
+                            Html.li
+                                [ Attr.classList
+                                    [ { name = "selected", on = index == selected }
+                                    , { name = "current", on = player.name == model.players.current.name }
+                                    ]
+                                , Html.Events.onClick (ChoosePlayer player.name)
+                                ]
+                                [ Html.span [ Attr.class "name" ] [ Html.text (playerName model player) ]
+                                , viewProgress model player
+                                ]
                         )
                         everyone
                     )
+                , if nameless then
+                    Html.p [ Attr.class "explain" ] [ Html.text (t model "ui.namelessHelp") ]
+
+                  else
+                    Html.text ""
                 , buttons (choosingActions model selected)
                 , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.playersHelp") ]
                 ]
@@ -1699,7 +1924,7 @@ viewPlayers model =
             modal
                 [ Html.h2 []
                     [ Html.text
-                        (if naming.renaming == Nothing then
+                        (if naming.renaming == Nothing || naming.renaming == Just "" then
                             t model "ui.newPlayerTitle"
 
                          else
@@ -1730,6 +1955,51 @@ viewPlayers model =
                 [ Html.h2 [] [ Html.text (tr model "ui.deleteAsk" "name" (playerName model { blankPlayer | name = name })) ]
                 , buttons (deletingActions model name)
                 ]
+
+
+{-| How far a player has got: each course they have played, with its
+lessons cleared, and the rounds they have played in all.
+-}
+viewProgress : Model -> Player -> Html Msg
+viewProgress model player =
+    let
+        played =
+            Courses.all
+                |> Array.keepIf (\c -> Array.any (\l -> Players.recordFor c.id l.id player /= Nothing) c.lessons)
+
+        courseName c =
+            t model ("languages." ++ c.language)
+                ++ (if Array.length (coursesIn c.language) > 1 then
+                        ", " ++ t model ("courses." ++ c.id)
+
+                    else
+                        ""
+                   )
+
+        rounds =
+            Array.foldl (\r n -> n + r.plays) 0 (Dict.values player.records)
+    in
+    if Array.length played == 0 then
+        Html.span [ Attr.class "detail" ] [ Html.text (t model "ui.nothingYet") ]
+
+    else
+        Html.span [ Attr.class "detail" ]
+            (Array.map
+                (\c ->
+                    Html.span [ Attr.class "progress" ]
+                        [ Html.text
+                            (trs model
+                                "ui.clearedIn"
+                                [ { placeholder = "course", replacement = courseName c }
+                                , { placeholder = "n", replacement = String.fromInt (Array.length (Array.keepIf (\l -> Maybe.map .cleared (Players.recordFor c.id l.id player) == Just True) c.lessons)) }
+                                , { placeholder = "total", replacement = String.fromInt (Array.length c.lessons) }
+                                ]
+                            )
+                        ]
+                )
+                played
+                ++ [ Html.span [ Attr.class "progress rounds" ] [ Html.text (tr model "ui.roundsPlayed" "n" (String.fromInt rounds)) ] ]
+            )
 
 
 blankPlayer : Player

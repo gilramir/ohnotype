@@ -49,14 +49,16 @@ import Typing exposing (Outcome(..))
 
 
 {-| What a round is made of: the layout, the drills and words to draw from,
-how many enemies come, the pace to start at in keystrokes per minute, and a
-seed.
+how many enemies come, the pace to start at in keystrokes per minute, how
+fast the game is played (1 the usual, 0.5 half as fast: the enemies fly and
+come that much slower, for a player still finding the keys), and a seed.
 -}
 type alias Config =
     { layout : Layout
     , items : Array Lesson.Item
     , count : Int
     , pace : Float
+    , speed : Float
     , seed : Random.Seed
     }
 
@@ -132,6 +134,7 @@ type alias Game =
     , clock : Float
     , nextSpawn : Float
     , pace : Float
+    , speed : Float
     , stats : Stats
     , effects : Array Shown
     }
@@ -188,6 +191,7 @@ start config =
     , clock = 0
     , nextSpawn = 800
     , pace = config.pace
+    , speed = config.speed
     , stats = { strokes = 0, misses = 0, words = 0, missed = [], time = 0 }
     , effects = []
     }
@@ -346,7 +350,7 @@ spawn game =
                                 Typing.strokeCount candidate.target
 
                             flight =
-                                2500 + toFloat strokes * 60000 / game.pace
+                                (2500 + toFloat strokes * 60000 / game.pace) / max 0.1 game.speed
 
                             enemy =
                                 { id = game.nextId

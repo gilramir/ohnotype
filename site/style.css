@@ -934,3 +934,50 @@ button:focus-visible {
   color: #ff8a8a;
   margin: 0.3rem 0;
 }
+
+/* A switch's state: green for on, red for off. */
+.mark {
+  margin-left: 0.45em;
+  font-weight: 700;
+}
+
+.mark.on {
+  color: #5fe07a;
+}
+
+.mark.off {
+  color: #ff6a6a;
+}
+
+/* A player's progress, a line for each course played. */
+.player-list .detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+}
+
+.player-list .progress.rounds {
+  opacity: 0.8;
+}
+
+.overlay.players .explain {
+  font-size: 0.95rem;
+  max-width: 30rem;
+  margin: 0.4rem auto 0.8rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.menu .who {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.menu .topbar {
+  flex-wrap: wrap;
+}
+
+.menu .topbar .settings {
+  margin-left: auto;
+}

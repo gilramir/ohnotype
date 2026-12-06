@@ -5,6 +5,7 @@ import Game exposing (Cue(..), Game, Status(..))
 import Keyboard.Key exposing (Key(..))
 import Keyboard.Layout as Layout exposing (Keystroke, Level(..))
 import Keyboard.Layout.UsQwerty as UsQwerty
+import Math
 import Random
 import Test.Runner.UnitNode as U
 import Test.Support exposing (check)
@@ -141,6 +142,20 @@ suite =
                 { clashes = watch 400 (newGame [ "cat", "cow", "dog", "day", "egg" ] 12) 0
                 , sawTwo = Array.length (run 6000 (newGame [ "cat", "cow", "dog", "day", "egg" ] 12)).enemies >= 2
                 }
+        , check "at half speed an enemy takes twice as long to come" <| \_ ->
+            let
+                flightAt speed =
+                    let
+                        game =
+                            newGame [ "cat" ] 1
+                    in
+                    run 1000 { game | speed = speed }
+                        |> .enemies
+                        |> Array.first
+                        |> Maybe.map (\e -> Math.round (1 / e.speed))
+                        |> Maybe.withDefault 0
+            in
+            Expect.equal True (Math.abs (flightAt 0.5 - 2 * flightAt 1) <= 2)
         , check "words the layout cannot type are left out" <| \_ ->
             Expect.equal 1 (Array.length (newGame [ "cat", "고양이" ] 1).candidates)
         , check "accuracy and pace" <| \_ ->
@@ -158,6 +173,7 @@ newGame words count =
         , items = Array.map (\w -> { text = w, emphasis = 1 }) words
         , count = count
         , pace = 30
+        , speed = 1
         , seed = Random.initialSeed 42
         }
 

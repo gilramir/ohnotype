@@ -28,13 +28,14 @@ def geng_string(text):
 # one of several labels (sound on or off) is a list of them, and every
 # choice of them is checked.
 SCREENS = {
-    "paused": ["ui.goOn", "ui.menu", ["ui.keysOn", "ui.keysOff"], "ui.keyboard"],
+    "paused": ["ui.goOn", "ui.menu", "ui.keys", "ui.keyboard"],
     "shield down": ["ui.goOn", "ui.quit", "ui.keyboard"],
-    "results": ["ui.again", "ui.next", "ui.menu", "ui.keyboard"],
+    "results": ["ui.again", "ui.next", "ui.againSlower", "ui.menu", "ui.keyboard"],
     "keyboard": ["ui.close"],
     "players": ["ui.newPlayer", "ui.rename", "ui.delete", "ui.close"],
+    "players, with no name": ["ui.nameThis", "ui.close"],
     "delete player": ["ui.delete", "ui.keep"],
-    "menu": ["ui.player", ["ui.soundOn", "ui.soundOff"], ["ui.musicOn", "ui.musicOff"], ["ui.thaiLooped", "ui.thaiLoopless"], ["ui.keysOn", "ui.keysOff"], "ui.keyboard"],
+    "menu": ["ui.player", ["ui.thaiLooped", "ui.thaiLoopless"], "ui.keys", "ui.sound", "ui.music", "ui.speed", "ui.display", "ui.keyboard"],
 }
 
 
@@ -56,6 +57,14 @@ def access_keys(label):
         else:
             i += 1
     return keys
+
+
+def merged(base, over):
+    """A translation over English: what it does not have, English's."""
+    out = dict(base)
+    for key, value in over.items():
+        out[key] = merged(base.get(key, {}), value) if isinstance(value, dict) else value
+    return out
 
 
 def check_keys(language, translations):
@@ -88,9 +97,11 @@ def check_screen(language, translations, screen, labels):
 def main():
     source, output = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     entries, problems = [], []
+    english = json.loads((source / "en.json").read_text(encoding="utf-8"))
     for path in sorted(source.glob("*.json")):
         translations = json.loads(path.read_text(encoding="utf-8"))
-        problems.extend(check_keys(path.stem, translations))
+        # the game shows English for what a translation does not have yet
+        problems.extend(check_keys(path.stem, merged(english, translations)))
         text = json.dumps(translations, ensure_ascii=False)
         entries.append("{ language = %s, json = %s }" % (geng_string(path.stem), geng_string(text)))
     if problems:
