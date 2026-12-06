@@ -15,6 +15,7 @@ successor to Gren and Elm.
 |---|---|
 | `core/` | the language core, a Geng package with no effects: keys, layouts, scripts, typing targets |
 | `core/tests/` | its tests, on [gren-unit-node](https://github.com/gilramir/gren-unit-node) |
+| `locales/` | the game's text, one i18next JSON file per language, for gren-i18next |
 
 ## Building
 
@@ -85,3 +86,26 @@ taught.
 
 Layouts so far: US QWERTY, Korean 두벌식, Thai Kedmanee. Layouts are Geng
 source, so the type checker and the tests cover them.
+
+## Lessons
+
+A course (`Courses`) is a list of lessons. Each lesson brings in a few new
+symbols: keys' characters for English and Thai, jamo for Korean, kana for
+Japanese. The keyboard courses go the way touch typing is taught, the home row
+first, with a review of each row and of each hand. The Japanese courses go by
+the rows of the kana table (あ, か, さ…) instead: hiragana, katakana, and a mixed
+course that brings in both forms of each row together and adds short phrases
+such as パンをたべる.
+
+A lesson's practice (`Lesson`) is **drills**, made up from its new symbols
+(`fff`, `fj`, 마, กิ, かき, きゃ), and **words** from the course's vocabulary,
+kept to the ones its symbols can type and ranked by how much they use the
+lesson's **focus**: its new symbols, or a row, hand or finger for a review.
+
+The vocabularies (`Vocabulary.*`) are hand-picked basic textbook words,
+grouped by topic, one line per group, meant to be edited. The tests check
+that every word can be reached by the end of its course and typed on its
+layout, and that every lesson has something to practise.
+
+Instructions for players are keys into `locales/` (`notes.ja.nn` says how to
+type ん, including that a word-final ん needs `nn`).

@@ -6,6 +6,7 @@ import Test.Hangul
 import Test.Kana
 import Test.Key
 import Test.Layout
+import Test.Lesson
 import Test.Runner.UnitNode.Program as Program
 import Test.Typing
 
@@ -24,6 +25,7 @@ main =
                         , Test.Hangul.suite
                         , Test.Kana.suite
                         , Test.Typing.suite
+                        , Test.Lesson.suite
                         ]
                     }
             )

@@ -1,0 +1,83 @@
+module Vocabulary.Ja exposing (hiragana, katakana, phrases)
+
+{-| Basic Japanese words, as a first textbook has them, written in kana only.
+Words usually written with kanji are written here as a beginner's textbook
+writes them before the kanji are taught: やま, not 山.
+
+@docs hiragana, katakana, phrases
+
+-}
+
+import Lesson
+
+
+{-| Words in hiragana, grouped by the kana row that first lets them be
+typed, then by topic.
+-}
+hiragana : Array String
+hiragana =
+    Lesson.wordList
+        -- あ to わ, in the order the rows come
+        [ "あい あう いう いえ うえ あお え"
+        , "あか かお いけ えき かき きく こえ ここ いく あき"
+        , "いす すし あさ かさ しお うし いし すこし あし さけ おかし"
+        , "たこ とけい くつ した うた つくえ て たかい ちいさい そと ちかてつ"
+        , "なつ ねこ いぬ さかな くに なに あなた おなか にく"
+        , "はな はし ひと ふね ほし ふく ひこうき はは ちち"
+        , "みみ むし め もの うみ もも さむい あまい なまえ いま くま みせ あたま"
+        , "やま やさい ゆき ゆめ へや やすみ"
+        , "くるま さくら そら よる はる とり きいろ しろ くろ ひる"
+        , "わたし かわ にわ ほん みかん せんせい にほん りんご おんな"
+        -- with the dakuten and handakuten
+        , "かぞく ごはん かぎ えいご じかん みず かぜ かがみ ともだち まど どこ からだ かばん ぶた"
+        , "へび えんぴつ さんぽ げんき おとこ"
+        -- with ゃ ゅ ょ and っ
+        , "でんしゃ きょう しゃしん としょかん びょういん ぎゅうにゅう りょこう おちゃ きゅう じゅう"
+        , "がっこう きって ざっし きっぷ いっしょ にっき ちょっと"
+        -- doing
+        , "たべる のむ みる くる ねる おきる かく よむ はなす かう あるく はしる およぐ あそぶ"
+        -- describing
+        , "おおきい あつい やすい あたらしい ふるい おいしい いい"
+        -- words to say
+        , "ありがとう おはよう こんにちは こんばんは さようなら すみません はい いいえ"
+        -- numbers
+        , "いち に さん よん ご ろく なな はち ひゃく"
+        -- colours and time
+        , "みどり あした きのう あさ まいにち"
+        ]
+
+
+{-| Words in katakana, loanwords and country names. -}
+katakana : Array String
+katakana =
+    Lesson.wordList
+        [ "ケーキ ココア カカオ アイス スキー"
+        , "タクシー テスト スーツ テキスト コート セーター"
+        , "ネクタイ テニス カヌー"
+        , "コーヒー ノート"
+        , "トマト マスク メモ"
+        , "カメラ ミルク ホテル"
+        , "ラーメン レモン メロン ワイン ライオン"
+        -- with the dakuten and handakuten
+        , "テレビ ゲーム ビル バス バナナ ギター ドア デパート ボール ゴルフ チーズ サイズ"
+        , "パン ペン ピアノ プール スプーン"
+        -- with ャ ュ ョ, ッ and the small vowels
+        , "シャツ ジャム ニュース メニュー チョコレート コンピューター ジュース シャワー"
+        , "ベッド カップ コップ サッカー ロボット チケット ポケット スリッパ"
+        , "パーティー フォーク ファイル ソファー チェス フィルム ヴァイオリン"
+        -- countries
+        , "アメリカ イギリス フランス ドイツ カナダ タイ"
+        ]
+
+
+{-| Short phrases with both: a katakana noun, a particle and a verb, for
+the course that mixes the two.
+-}
+phrases : Array String
+phrases =
+    Lesson.wordList
+        [ "パンをたべる コーヒーをのむ テレビをみる ノートにかく バスにのる ケーキをかう"
+        , "ピアノをひく ギターをひく サッカーをする テニスをする シャワーをあびる ジュースをのむ"
+        , "ラーメンがすき カメラをかう ドアをあける ゲームであそぶ テストがある バナナをたべる"
+        , "アイスがすき ホテルにとまる"
+        ]

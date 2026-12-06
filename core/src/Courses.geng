@@ -1,0 +1,201 @@
+module Courses exposing
+    ( all
+    , english
+    , japaneseHiragana
+    , japaneseKatakana
+    , japaneseMixed
+    , korean
+    , thai
+    )
+
+{-| The courses of the game.
+
+Keyboard courses bring keys in a few at a time, the home row first, as touch
+typing is taught, with a review of each row once it is done. The Japanese
+courses go by the rows of the kana table instead (あ, か, さ…), as romaji
+keys have little to do with which kana a learner knows; one course is
+hiragana, one katakana, and one brings in both forms of each row together.
+
+@docs all, english, korean, thai
+@docs japaneseHiragana, japaneseKatakana, japaneseMixed
+
+-}
+
+import Keyboard.Key as Key
+import Keyboard.Layout.KoDubeolsik as KoDubeolsik
+import Keyboard.Layout.ThKedmanee as ThKedmanee
+import Keyboard.Layout.UsQwerty as UsQwerty
+import Lesson exposing (Course, Focus(..), Lesson, Writing(..), introduce, review)
+import Vocabulary.En
+import Vocabulary.Ja
+import Vocabulary.Ko
+import Vocabulary.Th
+
+
+{-| Every course, in the order a menu lists them. -}
+all : Array Course
+all =
+    [ english, korean, thai, japaneseHiragana, japaneseKatakana, japaneseMixed ]
+
+
+handReviews : Array Lesson
+handReviews =
+    [ review "review-left" (OnHand Key.Left)
+    , review "review-right" (OnHand Key.Right)
+    ]
+
+
+{-| English on US QWERTY. -}
+english : Course
+english =
+    { id = "en-us"
+    , writing = Latin
+    , layout = Just UsQwerty.layout
+    , vocabulary = Vocabulary.En.words
+    , notes = []
+    , lessons =
+        [ introduce "home-fj" "f j"
+        , introduce "home-dk" "d k"
+        , introduce "home-sl" "s l"
+        , introduce "home-a" "a ;"
+        , introduce "home-gh" "g h"
+        , review "review-home" (OnRow Key.HomeRow)
+        , introduce "top-ei" "e i"
+        , introduce "top-ru" "r u"
+        , introduce "top-to" "t o"
+        , introduce "top-yw" "y w"
+        , introduce "top-qp" "q p"
+        , review "review-top" (OnRow Key.TopRow)
+        , introduce "bottom-vm" "v m"
+        , introduce "bottom-cn" "c n"
+        , introduce "bottom-b" "b ,"
+        , introduce "bottom-x" "x ."
+        , introduce "bottom-z" "z /"
+        , review "review-bottom" (OnRow Key.BottomRow)
+        ]
+            ++ handReviews
+            ++ [ introduce "capitals" "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"
+               , introduce "punctuation" "' - ? !"
+               , introduce "numbers" "1 2 3 4 5 6 7 8 9 0"
+               , review "review-numbers" (OnRow Key.NumberRow)
+               ]
+    }
+
+
+{-| Korean on 두벌식. -}
+korean : Course
+korean =
+    { id = "ko-dubeolsik"
+    , writing = Korean
+    , layout = Just KoDubeolsik.layout
+    , vocabulary = Vocabulary.Ko.words
+    , notes = [ "notes.ko.syllables" ]
+    , lessons =
+        [ introduce "home-1" "ㄹ ㅓ ㅇ ㅏ"
+        , introduce "home-2" "ㄴ ㅣ"
+        , introduce "home-3" "ㅁ ㅎ ㅗ"
+        , review "review-home" (OnRow Key.HomeRow)
+        , introduce "top-1" "ㄱ ㅅ"
+        , introduce "top-2" "ㅂ ㅈ ㄷ"
+        , introduce "bottom-1" "ㅜ ㅡ"
+        , introduce "top-3" "ㅐ ㅔ"
+        , introduce "top-4" "ㅕ ㅑ ㅛ"
+        , review "review-top" (OnRow Key.TopRow)
+        , introduce "bottom-2" "ㅋ ㅌ ㅊ ㅍ"
+        , introduce "bottom-3" "ㅠ"
+        , review "review-bottom" (OnRow Key.BottomRow)
+        , introduce "shift-1" "ㅆ ㄲ"
+        , introduce "shift-2" "ㄸ ㅃ ㅉ"
+        , introduce "shift-3" "ㅒ ㅖ"
+        ]
+            ++ handReviews
+    }
+
+
+{-| Thai on Kedmanee. -}
+thai : Course
+thai =
+    { id = "th-kedmanee"
+    , writing = Thai
+    , layout = Just ThKedmanee.layout
+    , vocabulary = Vocabulary.Th.words
+    , notes = []
+    , lessons =
+        [ introduce "home-1" "ก ด า ่"
+        , introduce "home-2" "ห ส เ ้"
+        , introduce "home-3" "ฟ ว ง"
+        , review "review-home" (OnRow Key.HomeRow)
+        , introduce "top-1" "ี ร น ั"
+        , introduce "top-2" "ไ ำ พ ะ"
+        , introduce "top-3" "ย บ ล ๆ"
+        , review "review-top" (OnRow Key.TopRow)
+        , introduce "bottom-1" "อ ิ ท ม"
+        , introduce "bottom-2" "ผ ป แ ื ใ ฝ"
+        , review "review-bottom" (OnRow Key.BottomRow)
+        , introduce "number-1" "ุ ู ึ ค ต"
+        , introduce "number-2" "จ ข ช ภ ถ"
+        , review "review-number" (OnRow Key.NumberRow)
+        , introduce "shift-1" "็ ์ โ ๊ ๋"
+        , introduce "shift-2" "ศ ษ ซ ฉ ณ ญ ธ"
+        , introduce "shift-3" "ฮ ฐ ฆ ฎ ฑ ฒ ฏ ฬ ฤ"
+        ]
+            ++ handReviews
+    }
+
+
+{-| The rows of the kana table, as hiragana and katakana. -}
+kanaRows : Array { id : String, hiragana : String, katakana : String, notes : Array String }
+kanaRows =
+    [ { id = "a", hiragana = "あいうえお", katakana = "アイウエオー", notes = [] }
+    , { id = "ka", hiragana = "かきくけこ", katakana = "カキクケコ", notes = [] }
+    , { id = "sa", hiragana = "さしすせそ", katakana = "サシスセソ", notes = [] }
+    , { id = "ta", hiragana = "たちつてと", katakana = "タチツテト", notes = [] }
+    , { id = "na", hiragana = "なにぬねの", katakana = "ナニヌネノ", notes = [] }
+    , { id = "ha", hiragana = "はひふへほ", katakana = "ハヒフヘホ", notes = [] }
+    , { id = "ma", hiragana = "まみむめも", katakana = "マミムメモ", notes = [] }
+    , { id = "ya", hiragana = "やゆよ", katakana = "ヤユヨ", notes = [] }
+    , { id = "ra", hiragana = "らりるれろ", katakana = "ラリルレロ", notes = [] }
+    , { id = "wa", hiragana = "わをん", katakana = "ワヲン", notes = [ "notes.ja.nn" ] }
+    , { id = "dakuten-1", hiragana = "がぎぐげご ざじずぜぞ", katakana = "ガギグゲゴ ザジズゼゾ", notes = [] }
+    , { id = "dakuten-2", hiragana = "だぢづでど ばびぶべぼ", katakana = "ダヂヅデド バビブベボ", notes = [] }
+    , { id = "handakuten", hiragana = "ぱぴぷぺぽ", katakana = "パピプペポ", notes = [] }
+    , { id = "small-y", hiragana = "ゃゅょ", katakana = "ャュョ", notes = [] }
+    , { id = "small-tsu", hiragana = "っ", katakana = "ッ", notes = [ "notes.ja.smallTsu" ] }
+    , { id = "small-vowels", hiragana = "", katakana = "ァィゥェォ ヴ", notes = [] }
+    ]
+
+
+kanaCourse : String -> ({ id : String, hiragana : String, katakana : String, notes : Array String } -> String) -> Array String -> Course
+kanaCourse courseId pick vocabulary =
+    { id = courseId
+    , writing = Japanese
+    , layout = Nothing
+    , vocabulary = vocabulary
+    , notes = [ "notes.ja.romaji" ]
+    , lessons =
+        kanaRows
+            |> Array.keepIf (\row -> pick row /= "")
+            |> Array.map (\row -> { id = row.id, new = pick row, focus = NewSymbols, notes = row.notes })
+    }
+
+
+{-| Hiragana, typed in romaji. -}
+japaneseHiragana : Course
+japaneseHiragana =
+    kanaCourse "ja-hiragana" .hiragana Vocabulary.Ja.hiragana
+
+
+{-| Katakana, typed in romaji. -}
+japaneseKatakana : Course
+japaneseKatakana =
+    kanaCourse "ja-katakana" .katakana Vocabulary.Ja.katakana
+
+
+{-| Hiragana and katakana together: each lesson brings in a row in both, and
+the words are both kinds and short phrases that mix them.
+-}
+japaneseMixed : Course
+japaneseMixed =
+    kanaCourse "ja-mixed"
+        (\row -> row.hiragana ++ " " ++ row.katakana)
+        (Vocabulary.Ja.phrases ++ Vocabulary.Ja.hiragana ++ Vocabulary.Ja.katakana)

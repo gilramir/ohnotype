@@ -18,4 +18,10 @@ exposed = [
     "Hangul",
     "Kana",
     "Typing",
+    "Lesson",
+    "Courses",
+    "Vocabulary.En",
+    "Vocabulary.Ko",
+    "Vocabulary.Th",
+    "Vocabulary.Ja",
 ]

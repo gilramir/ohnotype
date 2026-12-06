@@ -1,0 +1,52 @@
+module Vocabulary.Ko exposing (words)
+
+{-| Basic Korean words, as a first textbook has them, grouped by topic. The
+first lines are words the home row can type (ㅁㄴㅇㄹㅎ and ㅗㅓㅏㅣ), so the
+early lessons have real words.
+
+@docs words
+
+-}
+
+import Lesson
+
+
+{-| The words. -}
+words : Array String
+words =
+    Lesson.wordList
+        -- the home row alone
+        [ "아이 오이 나 너 이 일 안 알 언니 나라 어린이 아니 나이 하나 엄마 머리 오리 할머니 놀이 말"
+        , "이마 하마 마리 미리 오늘 노란"
+        -- family and people
+        , "어머니 아버지 엄마 아빠 할머니 할아버지 언니 오빠 누나 형 동생 아기 가족 아들 딸"
+        , "사람 친구 선생님 학생 남자 여자 아이 어른 의사 경찰"
+        -- the body
+        , "머리 눈 코 입 귀 손 발 다리 팔 얼굴 배 목 어깨"
+        -- home
+        , "집 방 문 창문 침대 의자 책상 부엌 화장실 거실 시계"
+        -- food
+        , "밥 물 우유 빵 사과 바나나 김치 고기 생선 과일 달걀 계란 라면 국 차 커피 주스 떡 쌀 찌개"
+        -- animals
+        , "개 고양이 새 소 돼지 닭 토끼 호랑이 곰 물고기 쥐 까치"
+        -- nature
+        , "해 달 별 하늘 비 바람 나무 꽃 산 강 바다 돌 구름 뿌리"
+        -- colours
+        , "빨간색 파란색 노란색 하얀색 검은색 초록색"
+        -- school
+        , "학교 책 연필 공책 가방 교실 숙제 시험 공부 수업"
+        -- numbers
+        , "하나 둘 셋 넷 다섯 여섯 일곱 여덟 아홉 열 일 이 삼 사 오 육 칠 팔 구 십 백 천 만"
+        -- time
+        , "오늘 내일 어제 아침 점심 저녁 밤 낮 시간 주말 봄 여름 가을 겨울"
+        , "월요일 화요일 수요일 목요일 금요일 토요일 일요일"
+        -- doing
+        , "가다 오다 먹다 마시다 자다 보다 읽다 쓰다 듣다 말하다 하다 있다 없다 앉다 서다 놀다"
+        , "알다 모르다 사다 팔다 주다 받다 만나다 배우다 가르치다 살다 웃다 울다 짜다"
+        -- describing
+        , "좋다 싫다 크다 작다 많다 적다 덥다 춥다 예쁘다 맛있다 재미있다 바쁘다 아프다 빨리"
+        -- words to say
+        , "네 아니요 안녕 안녕하세요 감사합니다 고맙습니다 미안합니다 죄송합니다 괜찮아요"
+        , "사랑 행복 한국 한국어 서울 이름 우리 여기 거기 저기 이것 그것 무엇 누구 어디 언제 왜"
+        , "얘기 세계 예"
+        ]

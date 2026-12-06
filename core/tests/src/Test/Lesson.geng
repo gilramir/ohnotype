@@ -1,0 +1,181 @@
+module Test.Lesson exposing (suite)
+
+import Courses
+import Expect
+import Keyboard.Layout exposing (Layout)
+import Keyboard.Layout.UsQwerty as UsQwerty
+import Lesson exposing (Course)
+import Set
+import Test.Runner.UnitNode as U
+import Test.Support exposing (check)
+import Typing
+
+
+suite : U.Suite
+suite =
+    Test.Support.suite "Lesson"
+        [ check "every course: every word can be typed by its last lesson" <| \_ ->
+            Expect.equal []
+                (Courses.all
+                    |> Array.mapAndFlatten
+                        (\course ->
+                            let
+                                have =
+                                    Lesson.unlocked course (Array.length course.lessons - 1)
+                            in
+                            course.vocabulary
+                                |> Array.keepIf (\w -> not (Array.all (\s -> Set.member s have) (Lesson.symbolsOf w)))
+                                |> Array.map (\w -> course.id ++ ": " ++ w)
+                        )
+                )
+        , check "every course: every word is typeable on its layout" <| \_ ->
+            Expect.equal []
+                (Courses.all
+                    |> Array.mapAndFlatten
+                        (\course ->
+                            course.vocabulary
+                                |> Array.keepIf (\w -> isErr (Typing.target (layoutOf course) w))
+                                |> Array.map (\w -> course.id ++ ": " ++ w)
+                        )
+                )
+        , check "every course: every new symbol is typeable on its layout" <| \_ ->
+            Expect.equal []
+                (Courses.all
+                    |> Array.mapAndFlatten
+                        (\course ->
+                            Array.mapAndFlatten (\l -> String.toArray l.new |> Array.keepIf (\c -> c /= ' ') |> Array.map String.fromChar) course.lessons
+                                |> Array.keepIf (\s -> isErr (Typing.target (layoutOf course) s))
+                                |> Array.map (\s -> course.id ++ ": " ++ s)
+                        )
+                )
+        , check "every course: no symbol is brought in twice" <| \_ ->
+            Expect.equal []
+                (Courses.all
+                    |> Array.mapAndFlatten
+                        (\course ->
+                            let
+                                symbols =
+                                    Array.mapAndFlatten (\l -> String.toArray l.new |> Array.keepIf (\c -> c /= ' ')) course.lessons
+                            in
+                            symbols
+                                |> Array.indexedKeepIf (\i c -> Array.member c (Array.takeFirst i symbols))
+                                |> Array.map (\c -> course.id ++ ": " ++ String.fromChar c)
+                        )
+                )
+        , check "every lesson has something to practise: drills, or five words" <| \_ ->
+            Expect.equal []
+                (Courses.all
+                    |> Array.mapAndFlatten
+                        (\course ->
+                            Array.indexedMap
+                                (\i l ->
+                                    let
+                                        drillCount =
+                                            Array.length (Lesson.drills (layoutOf course) course i)
+
+                                        wordCount =
+                                            Array.length (Lesson.words (layoutOf course) course i)
+                                    in
+                                    if drillCount > 0 || wordCount >= 5 then
+                                        Nothing
+
+                                    else
+                                        Just (course.id ++ ": " ++ l.id)
+                                )
+                                course.lessons
+                                |> Array.mapAndKeepJust identity
+                        )
+                )
+        , check "English: the first lesson drills fff and fj" <| \_ ->
+            Expect.equal [ True, True ]
+                (let
+                    texts =
+                        Lesson.drills UsQwerty.layout Courses.english 0 |> Array.map .text
+                 in
+                 [ Array.member "fff" texts, Array.member "fj" texts ]
+                )
+        , check "English: the home row review has salad and no e" <| \_ ->
+            Expect.equal [ True, False ]
+                (let
+                    texts =
+                        Lesson.words UsQwerty.layout Courses.english 5 |> Array.map .text
+                 in
+                 [ Array.member "salad" texts, Array.any (String.contains "e") texts ]
+                )
+        , check "English: the e and i lesson ranks the words that use them most first" <| \_ ->
+            Expect.equal (Just True)
+                (Lesson.words UsQwerty.layout Courses.english 6
+                    |> Array.get 0
+                    |> Maybe.map (\item -> item.emphasis >= 0.5 && (String.contains "e" item.text || String.contains "i" item.text))
+                )
+        , check "Korean: lesson 2 has 나라 and 아이, not 엄마" <| \_ ->
+            Expect.equal [ True, True, False ]
+                (let
+                    texts =
+                        Lesson.words (layoutOf Courses.korean) Courses.korean 1 |> Array.map .text
+                 in
+                 [ Array.member "나라" texts, Array.member "아이" texts, Array.member "엄마" texts ]
+                )
+        , check "Korean: the first lesson drills 라 and 알" <| \_ ->
+            Expect.equal [ True, True ]
+                (let
+                    texts =
+                        Lesson.drills (layoutOf Courses.korean) Courses.korean 0 |> Array.map .text
+                 in
+                 [ Array.member "라" texts, Array.member "알" texts ]
+                )
+        , check "Korean: the top row review ranks top-row words first" <| \_ ->
+            Expect.equal (Just True)
+                (Lesson.words (layoutOf Courses.korean) Courses.korean 9
+                    |> Array.get 0
+                    |> Maybe.map (\item -> item.emphasis >= 0.5)
+                )
+        , check "Korean: symbols of 왔 are its jamo" <| \_ ->
+            Expect.equal [ "ㅇ", "ㅗ", "ㅏ", "ㅆ" ] (Lesson.symbolsOf "왔")
+        , check "Thai: the first lesson drills ก่า" <| \_ ->
+            Expect.equal True
+                (Lesson.drills (layoutOf Courses.thai) Courses.thai 0 |> Array.any (\item -> item.text == "ก่า"))
+        , check "Japanese: small kana drill after the kana they go with" <| \_ ->
+            Expect.equal [ True, False ]
+                (let
+                    texts =
+                        Lesson.drills UsQwerty.layout Courses.japaneseHiragana 13 |> Array.map .text
+                 in
+                 [ Array.member "きゃ" texts, Array.member "かゃ" texts ]
+                )
+        , check "Japanese: っ drills as かっか, ん as かん" <| \_ ->
+            Expect.equal [ True, True ]
+                [ Lesson.drills UsQwerty.layout Courses.japaneseHiragana 14 |> Array.any (\item -> item.text == "かっか")
+                , Lesson.drills UsQwerty.layout Courses.japaneseHiragana 9 |> Array.any (\item -> item.text == "かん")
+                ]
+        , check "Japanese: the ん lesson carries the note about nn" <| \_ ->
+            Expect.equal (Just [ "notes.ja.nn" ]) (Array.get 9 Courses.japaneseHiragana.lessons |> Maybe.map .notes)
+        , check "Japanese: the mixed course brings in both forms of a row" <| \_ ->
+            Expect.equal [ True, True ]
+                (let
+                    have =
+                        Lesson.unlocked Courses.japaneseMixed 1
+                 in
+                 [ Set.member "か" have, Set.member "カ" have ]
+                )
+        , check "Japanese: the mixed course has phrases" <| \_ ->
+            Expect.equal True
+                (Lesson.words UsQwerty.layout Courses.japaneseMixed (Array.length Courses.japaneseMixed.lessons - 1)
+                    |> Array.any (\item -> item.text == "パンをたべる")
+                )
+        ]
+
+
+layoutOf : Course -> Layout
+layoutOf course =
+    Maybe.withDefault UsQwerty.layout course.layout
+
+
+isErr : Result e a -> Bool
+isErr r =
+    when r is
+        Err _ ->
+            True
+
+        Ok _ ->
+            False

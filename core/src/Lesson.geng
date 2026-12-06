@@ -1,0 +1,563 @@
+module Lesson exposing
+    ( Course
+    , Focus(..)
+    , Item
+    , Lesson
+    , Writing(..)
+    , drills
+    , introduce
+    , review
+    , symbolsOf
+    , unlocked
+    , wordList
+    , words
+    )
+
+{-| Courses and lessons: what a lesson teaches, and what to practise in it.
+
+A course is a list of lessons in order. Each lesson brings in some new
+**symbols**, the things a learner adds to what they can type: characters of
+the layout for English and Thai, jamo for Korean, kana for Japanese. A lesson
+can use every symbol brought in so far.
+
+Each lesson has a **focus**, what its practice leans on: the new symbols, or
+a row of the keyboard, a hand or a finger, for the lessons that review.
+
+Practice comes in two kinds. **Drills** are made up from the new symbols,
+not words: `fff`, `fj`, 마, กิ, かき. **Words** come from the course's
+vocabulary, a hand-picked list of basic words, kept to those the lesson's
+symbols can type and ranked by how much they use the focus.
+
+@docs Course, Writing, Lesson, Focus
+@docs introduce, review, wordList
+@docs unlocked, symbolsOf
+@docs Item, words, drills
+
+-}
+
+import Hangul
+import Kana
+import Keyboard.Key as Key
+import Keyboard.Layout exposing (Layout)
+import Math
+import Set exposing (Set)
+import Typing
+
+
+{-| How a course's text is written, which says how drills are made. -}
+type Writing
+    = Latin
+    | Korean
+    | Thai
+    | Japanese
+
+
+{-| A course: its lessons in order, and the vocabulary its words come from,
+the more basic first. `notes` are keys of the course's instructions in the
+translations (`notes.ja.nn`), for the game to show. `layout` is the layout
+the course is for; a Japanese course has none, as romaji is typed on whatever
+layout with Latin letters the player has.
+-}
+type alias Course =
+    { id : String
+    , writing : Writing
+    , layout : Maybe Layout
+    , vocabulary : Array String
+    , lessons : Array Lesson
+    , notes : Array String
+    }
+
+
+{-| What a lesson's practice leans on. -}
+type Focus
+    = NewSymbols
+    | OnRow Key.Row
+    | OnHand Key.Hand
+    | OnFinger Key.Finger
+
+
+{-| A lesson: an identifier for saving progress, the symbols it brings in
+(written as one string, spaces ignored), its focus, and keys of notes to show
+with it.
+-}
+type alias Lesson =
+    { id : String
+    , new : String
+    , focus : Focus
+    , notes : Array String
+    }
+
+
+{-| A lesson that brings in symbols and practises them. -}
+introduce : String -> String -> Lesson
+introduce lessonId new =
+    { id = lessonId, new = new, focus = NewSymbols, notes = [] }
+
+
+{-| A lesson that brings in nothing and practises a row, a hand or a finger. -}
+review : String -> Focus -> Lesson
+review lessonId focus =
+    { id = lessonId, new = "", focus = focus, notes = [] }
+
+
+{-| A vocabulary written as lines of words separated by spaces, so a list
+can be grouped by topic: `wordList [ "cat dog bird", "red blue green" ]`.
+-}
+wordList : Array String -> Array String
+wordList lines =
+    Array.mapAndFlatten (String.split " ") lines
+        |> Array.keepIf (\w -> w /= "")
+
+
+newSymbols : Lesson -> Array String
+newSymbols lesson =
+    String.toArray lesson.new
+        |> Array.keepIf (\c -> c /= ' ')
+        |> Array.map String.fromChar
+
+
+{-| The symbols a course has brought in by the lesson at this index. -}
+unlocked : Course -> Int -> Set String
+unlocked course index =
+    Array.takeFirst (index + 1) course.lessons
+        |> Array.mapAndFlatten newSymbols
+        |> Set.fromArray
+
+
+{-| The symbols a word is made of: its characters, but a Hangul syllable as
+the jamo typed for it, so 왔 is ㅇ, ㅗ, ㅏ and ㅆ.
+-}
+symbolsOf : String -> Array String
+symbolsOf word =
+    String.toArray word
+        |> Array.mapAndFlatten
+            (\c ->
+                when Hangul.typingStages c is
+                    Just stages ->
+                        Array.map (\s -> String.fromChar s.jamo) stages
+
+                    Nothing ->
+                        Hangul.splitJamo c |> Array.map String.fromChar
+            )
+
+
+{-| A piece of practice and how much it uses the lesson's focus, from 0 to 1.
+-}
+type alias Item =
+    { text : String
+    , emphasis : Float
+    }
+
+
+{-| The words of the vocabulary the lesson at this index can use, that the
+layout can type, the ones that use its focus most first. Words that do not use
+the focus at all come last, with an emphasis of 0, for variety.
+-}
+words : Layout -> Course -> Int -> Array Item
+words layout course index =
+    let
+        have =
+            unlocked course index
+    in
+    course.vocabulary
+        |> Array.keepIf (\word -> Array.all (\s -> Set.member s have) (symbolsOf word))
+        |> rank layout course index
+
+
+rank : Layout -> Course -> Int -> Array String -> Array Item
+rank layout course index texts =
+    let
+        lesson =
+            Array.get index course.lessons
+    in
+    texts
+        |> Array.mapAndKeepJust
+            (\text ->
+                when Typing.target layout text is
+                    Ok t ->
+                        Just
+                            { text = text
+                            , emphasis =
+                                when lesson is
+                                    Just l ->
+                                        emphasis l t
+
+                                    Nothing ->
+                                        0
+                            }
+
+                    Err _ ->
+                        Nothing
+            )
+        |> Array.indexedMap (\i item -> { item = item, order = i })
+        |> Array.sortBy (\x -> (1000 - Math.round (x.item.emphasis * 1000)) * 1000000 + x.order)
+        |> Array.map .item
+        |> dedupeItems
+
+
+dedupeItems : Array Item -> Array Item
+dedupeItems items =
+    Array.foldl
+        (\item acc ->
+            if Set.member item.text acc.seen then
+                acc
+
+            else
+                { seen = Set.set item.text acc.seen, items = Array.pushLast item acc.items }
+        )
+        { seen = Set.empty, items = [] }
+        items
+        |> .items
+
+
+emphasis : Lesson -> Typing.Target -> Float
+emphasis lesson t =
+    let
+        fraction hits total =
+            if total == 0 then
+                0
+
+            else
+                toFloat hits / toFloat total
+    in
+    when lesson.focus is
+        NewSymbols ->
+            let
+                symbols =
+                    symbolsOf t.word
+
+                new =
+                    newSymbols lesson
+            in
+            fraction (Array.length (Array.keepIf (\s -> Array.member s new) symbols)) (Array.length symbols)
+
+        OnRow r ->
+            onKeys (\key -> Key.row key == r) t
+
+        OnHand h ->
+            onKeys (\key -> Key.hand key == h) t
+
+        OnFinger f ->
+            onKeys (\key -> Key.finger key == f) t
+
+
+{-| The share of a target's keystrokes, by its usual spelling, on keys that
+pass the test.
+-}
+onKeys : (Key.Key -> Bool) -> Typing.Target -> Float
+onKeys test t =
+    let
+        strokes =
+            Array.mapAndFlatten
+                (\u -> Array.get 0 u.spellings |> Maybe.map .keystrokes |> Maybe.withDefault [])
+                t.units
+                |> Array.keepIf (\s -> s.key /= Key.Space)
+
+        hits =
+            Array.keepIf (\s -> test s.key) strokes
+    in
+    if Array.isEmpty strokes then
+        0
+
+    else
+        toFloat (Array.length hits) / toFloat (Array.length strokes)
+
+
+{-| Drills for the lesson at this index, made up from its new symbols and the
+ones before them, that the layout can type. A lesson that brings in nothing
+drills nothing: its practice is words.
+
+  - Latin: each new letter three times (`fff`), and two letters, one of
+    them new (`fj`, `jf`), when the lesson brings in only a few.
+  - Hangul: the syllables a new jamo makes with the jamo brought in so far
+    (마, 머), and a new consonant as a final (암).
+  - Thai: a new consonant alone and with า, a new mark on each consonant
+    (กิ, ก่า), a new leading vowel before each consonant (เก).
+  - Kana: each new kana alone and with the other new kana and the vowels
+    (かき, かあ), a small kana
+    after the kana it goes with (きゃ), っ between two of the same kana
+    (かっか), ー and ん after a kana.
+
+-}
+drills : Layout -> Course -> Int -> Array Item
+drills layout course index =
+    when Array.get index course.lessons is
+        Nothing ->
+            []
+
+        Just lesson ->
+            let
+                new =
+                    newSymbols lesson
+
+                have =
+                    unlocked course index |> Set.toArray
+
+                old =
+                    Array.keepIf (\s -> not (Array.member s new)) have
+
+                texts =
+                    when course.writing is
+                        Latin ->
+                            letterDrills new old
+
+                        Korean ->
+                            hangulDrills new have
+
+                        Thai ->
+                            thaiDrills new have
+
+                        Japanese ->
+                            kanaDrills new old
+            in
+            rank layout course index texts
+
+
+letterDrills : Array String -> Array String -> Array String
+letterDrills new old =
+    let
+        triples =
+            Array.map (\s -> s ++ s ++ s) new
+
+        pairs =
+            if Array.length new <= 6 then
+                Array.mapAndFlatten
+                    (\a ->
+                        Array.mapAndKeepJust
+                            (\b ->
+                                if a == b then
+                                    Nothing
+
+                                else
+                                    Just (a ++ b)
+                            )
+                            new
+                    )
+                    new
+
+            else
+                []
+
+        withOld =
+            if Array.length new <= 4 then
+                Array.mapAndFlatten (\a -> Array.mapAndFlatten (\b -> [ a ++ b, b ++ a ]) old) new
+
+            else
+                []
+    in
+    triples ++ pairs ++ withOld
+
+
+isConsonantJamo : String -> Bool
+isConsonantJamo s =
+    String.any (\c -> 0x3131 <= Char.toCode c && Char.toCode c <= 0x314E) s
+
+
+hangulDrills : Array String -> Array String -> Array String
+hangulDrills new have =
+    let
+        consonants =
+            Array.keepIf isConsonantJamo have
+
+        vowels =
+            Array.keepIf (\s -> not (isConsonantJamo s)) have
+
+        char s =
+            String.popFirst s |> Maybe.map .first
+
+        syllable initial medial final =
+            Maybe.map2
+                (\i m ->
+                    Hangul.compose { initial = i, medial = m, final = Maybe.andThen char final }
+                )
+                (char initial)
+                (char medial)
+                |> Maybe.andThen identity
+                |> Maybe.map String.fromChar
+
+        isNew s =
+            Array.member s new
+
+        open =
+            Array.mapAndFlatten
+                (\c ->
+                    Array.mapAndKeepJust
+                        (\v ->
+                            if isNew c || isNew v then
+                                syllable c v Nothing
+
+                            else
+                                Nothing
+                        )
+                        vowels
+                )
+                consonants
+
+        closed =
+            Array.mapAndFlatten
+                (\f ->
+                    if isNew f then
+                        Array.mapAndKeepJust (\v -> syllable "ㅇ" v (Just f)) vowels
+
+                    else
+                        []
+                )
+                consonants
+    in
+    if Array.member "ㅇ" consonants then
+        open ++ closed
+
+    else
+        open
+
+
+thaiClass : String -> ThaiClass
+thaiClass s =
+    let
+        code =
+            String.popFirst s |> Maybe.map (\p -> Char.toCode p.first) |> Maybe.withDefault 0
+    in
+    if 0x0E01 <= code && code <= 0x0E2E then
+        Consonant
+
+    else if 0x0E40 <= code && code <= 0x0E44 then
+        Leading
+
+    else if code == 0x0E31 || (0x0E34 <= code && code <= 0x0E3A) || (0x0E47 <= code && code <= 0x0E4E) then
+        Mark
+
+    else if code == 0x0E30 || code == 0x0E32 || code == 0x0E33 || code == 0x0E45 then
+        Following
+
+    else
+        Other
+
+
+type ThaiClass
+    = Consonant
+    | Leading
+    | Mark
+    | Following
+    | Other
+
+
+thaiDrills : Array String -> Array String -> Array String
+thaiDrills new have =
+    let
+        consonants =
+            Array.keepIf (\s -> thaiClass s == Consonant) have
+
+        withA =
+            Array.member "า" have
+
+        isTone s =
+            String.contains s "่้๊๋"
+    in
+    Array.mapAndFlatten
+        (\s ->
+            when thaiClass s is
+                Consonant ->
+                    if withA then
+                        [ s, s ++ "า" ]
+
+                    else
+                        [ s ]
+
+                Mark ->
+                    Array.mapAndFlatten
+                        (\c ->
+                            if isTone s && withA then
+                                [ c ++ s, c ++ s ++ "า" ]
+
+                            else
+                                [ c ++ s ]
+                        )
+                        consonants
+
+                Leading ->
+                    Array.map (\c -> s ++ c) consonants
+
+                Following ->
+                    Array.map (\c -> c ++ s) consonants
+
+                Other ->
+                    [ s ]
+        )
+        new
+
+
+kanaDrills : Array String -> Array String -> Array String
+kanaDrills new old =
+    let
+        firstChar s =
+            String.popFirst s |> Maybe.map .first |> Maybe.withDefault ' '
+
+        plain s =
+            let
+                c =
+                    firstChar s
+            in
+            not (Kana.isSmall c) && not (String.contains s "っッーんン")
+
+        sameScript a b =
+            Kana.isHiragana (firstChar a) == Kana.isHiragana (firstChar b)
+
+        plainNew =
+            Array.keepIf plain new
+
+        plainAll =
+            Array.keepIf plain (new ++ old)
+
+        vowels =
+            Array.keepIf (\s -> String.contains (Kana.toHiragana s) "あいうえお") plainAll
+
+        partners =
+            plainNew ++ Array.keepIf (\v -> not (Array.member v plainNew)) vowels
+
+        alone =
+            plainNew
+
+        pairs =
+            Array.mapAndFlatten
+                (\a ->
+                    Array.mapAndKeepJust
+                        (\b ->
+                            if a /= b && sameScript a b then
+                                Just (a ++ b)
+
+                            else
+                                Nothing
+                        )
+                        partners
+                )
+                plainNew
+
+        special =
+            Array.mapAndFlatten
+                (\s ->
+                    let
+                        c =
+                            firstChar s
+                    in
+                    if Kana.isSmall c then
+                        Array.keepIf (\b -> sameScript b s && Kana.hasOwnSpelling (b ++ s)) plainAll
+                            |> Array.map (\b -> b ++ s)
+
+                    else if s == "っ" || s == "ッ" then
+                        Array.keepIf (\b -> sameScript b s && not (String.contains (Kana.toHiragana b) "あいうえおなにぬねの")) plainAll
+                            |> Array.map (\b -> b ++ s ++ b)
+
+                    else if s == "ー" then
+                        Array.keepIf (\b -> Kana.isKatakana (firstChar b)) plainAll
+                            |> Array.map (\b -> b ++ s)
+
+                    else if s == "ん" || s == "ン" then
+                        Array.keepIf (\b -> sameScript b s) plainAll
+                            |> Array.map (\b -> b ++ s)
+
+                    else
+                        []
+                )
+                new
+    in
+    alone ++ pairs ++ special

@@ -1,0 +1,67 @@
+module Vocabulary.En exposing (words)
+
+{-| Basic English words, as a first textbook has them, grouped by topic. The
+first lines are words the home row and the first top-row keys can type, so
+the early lessons have real words.
+
+@docs words
+
+-}
+
+import Lesson
+
+
+{-| The words. -}
+words : Array String
+words =
+    Lesson.wordList
+        -- the home row alone
+        [ "a as ask add all dad sad had has gas lad flag flask glass glad half hall fall shall salad dash flash"
+        -- the home row with e, i, r, u, t, o
+        , "see sea seed feed feel head heal deal lead leaf self shelf desk fish dish kid kids lid hid his is if"
+        , "idea side said sail fail like lake hike file life ride red rule use sure hurt full fresh her here"
+        , "read real art tea the that this three tree true old told hot dot lot to too toe out our tooth foot"
+        -- family and people
+        , "mother father sister brother baby family friend teacher student boy girl man woman child children"
+        , "people grandma grandpa aunt uncle doctor"
+        -- the body
+        , "head hair eye eyes ear nose mouth hand hands foot feet leg arm face teeth"
+        -- home
+        , "house home room door window bed chair table kitchen bath garden wall floor"
+        -- food
+        , "apple banana bread milk water egg rice fish meat cake juice soup salt sugar orange cheese"
+        , "lunch dinner breakfast"
+        -- animals
+        , "cat dog bird horse cow pig sheep duck lion tiger bear mouse rabbit frog snake"
+        -- nature
+        , "sun moon star sky rain snow wind flower grass river hill mountain"
+        -- colours
+        , "blue green yellow black white brown pink purple gray"
+        -- school
+        , "book pen pencil paper class school lesson word letter page write"
+        -- doing
+        , "go come look run walk jump sit stand eat drink sleep play work sing swim love want have"
+        , "make take give get put open close help talk say tell know think"
+        -- describing
+        , "big small little good bad happy cold new long short fast slow tall young"
+        -- time
+        , "day night today morning week year time hour minute"
+        -- little words
+        , "yes no and of in on at for with from up down there what who where when why how"
+        -- numbers in words
+        , "one two four five six seven eight nine ten"
+        -- for the rarer letters
+        , "box fox six taxi zoo zebra size lazy pizza quiz prize zero next text fix mix exit"
+        , "quick queen quiet question very five seven love give live van visit"
+        -- one hand only
+        , "were water after great sweet street fast best test card start bread"
+        , "you only oil pool join kilo hook milk"
+        -- with capitals
+        , "I Monday Tuesday Wednesday Thursday Friday Saturday Sunday"
+        , "January February March April May June July August September October November December"
+        , "English London Paris Japan Korea Thailand America"
+        -- with punctuation
+        , "don't can't it's I'm let's what? why? who? stop! yes! T-shirt"
+        -- numbers
+        , "1 2 3 4 5 6 7 8 9 10 12 20 25 50 100 365 1000"
+        ]

@@ -1,0 +1,30 @@
+{
+  "courses": {
+    "en-us": "English (US keyboard)",
+    "ko-dubeolsik": "Korean (두벌식)",
+    "th-kedmanee": "Thai (Kedmanee)",
+    "ja-hiragana": "Japanese: hiragana",
+    "ja-katakana": "Japanese: katakana",
+    "ja-mixed": "Japanese: hiragana and katakana"
+  },
+  "lessons": {
+    "new": "New: {{symbols}}",
+    "review-home": "Review: the home row",
+    "review-top": "Review: the top row",
+    "review-bottom": "Review: the bottom row",
+    "review-number": "Review: the number row",
+    "review-numbers": "Review: the number row",
+    "review-left": "Review: the left hand",
+    "review-right": "Review: the right hand"
+  },
+  "notes": {
+    "ko": {
+      "syllables": "Type each syllable one letter at a time, as on a Korean keyboard. The syllable builds as you type, the way a Korean input method shows it: after ㄱ ㅏ ㄴ you see 간, and when the next vowel comes the ㄴ moves on to start the next syllable."
+    },
+    "ja": {
+      "romaji": "Type Japanese in romaji: ka for か, ki for き, and so on. The common spellings all work: shi or si for し, chi or ti for ち, tsu or tu for つ, fu or hu for ふ.",
+      "nn": "ん takes some care. Before most consonants a single n is enough: kanji for かんじ, onna for おんな. At the end of a word, type nn: nihonn for にほん, honn for ほん. Before a vowel, type n' (ten'in for てんいん), because nn followed by a vowel reads as ん and a kana of the な row. Before y, type nn or n'.",
+      "smallTsu": "A small っ doubles the consonant after it: kitte for きって, matcha or maccha for まっちゃ. On its own it is xtu or ltu."
+    }
+  }
+}

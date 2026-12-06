@@ -1,8 +1,10 @@
 module Kana exposing
     ( Spelling
+    , hasOwnSpelling
     , isHiragana
     , isKana
     , isKatakana
+    , isSmall
     , spellings
     , toHiragana
     , units
@@ -25,7 +27,7 @@ both おんな: the first `n` is ん either way.
 
 Katakana is typed with the same romaji as hiragana, and ー with `-`.
 
-@docs isKana, isHiragana, isKatakana, toHiragana
+@docs isKana, isHiragana, isKatakana, isSmall, toHiragana, hasOwnSpelling
 @docs units
 @docs Spelling, spellings
 
@@ -82,6 +84,9 @@ toHiragana text =
         text
 
 
+{-| Whether a character is a small kana that goes after another (ゃ, ァ);
+っ is not one of them.
+-}
 isSmall : Char -> Bool
 isSmall c =
     String.contains (String.fromChar c) "ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ"
@@ -587,3 +592,11 @@ entries =
     , "すぃ swi"
     , "ずぃ zwi"
     ]
+
+
+{-| Whether a kana, or a kana and a small kana, has a romaji spelling of its
+own: きゃ (`kya`) and ファ (`fa`) do, かぁ does not, and is typed as its parts.
+-}
+hasOwnSpelling : String -> Bool
+hasOwnSpelling text =
+    Dict.member (toHiragana text) table
