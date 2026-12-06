@@ -175,6 +175,18 @@ picks its own letters; `tools/embed-locales.py` refuses a translation in which
 two buttons on one screen share a letter. The menu also takes a course's
 number, the arrows to choose a lesson, and Enter to start it.
 
+## Seeing the keyboard
+
+A course that teaches a keyboard shows it two ways. Under the board, the
+on-screen keyboard (a setting, on unless turned off, on the menu and the pause
+screen) lights the key to press next in the word being typed, and the Shift
+to hold with it on the other hand, as touch typists are taught; with no word
+begun, it marks in cyan the keys that start the words on the screen. The board
+gives up the height it takes. And the Keyboard button (K) on the menu, the
+pause, "Shield down!" and the results opens a larger picture of the layout,
+tinted by finger, with the lesson's new keys and the round's missed keys
+marked. A romaji course has neither: it is typed on the player's own keyboard.
+
 ## The board
 
 The board is as wide as the window, between 4:3 and 2.4:1. The enemies come

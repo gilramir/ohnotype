@@ -50,6 +50,7 @@ type alias Model =
     , sound : Bool
     , music : Bool
     , thaiFont : ThaiFont
+    , keysShown : Bool
     , lastFrame : Maybe Float
     , now : Float
     , keyboardShown : Bool
@@ -106,6 +107,7 @@ type Msg
     | ToggleMusic
     | ShowKeyboard Bool
     | ToggleThaiFont
+    | ToggleKeys
     | SettingsLoaded String
     | Played
 
@@ -125,6 +127,7 @@ init =
         , sound = True
         , music = True
         , thaiFont = Looped
+        , keysShown = True
         , lastFrame = Nothing
         , now = 0
         , keyboardShown = False
@@ -147,7 +150,7 @@ settingsKey =
     "ohnotype.settings"
 
 
-{-| The settings as stored: `sound=on;music=on;thai=looped`. -}
+{-| The settings as stored: `sound=on;music=on;thai=looped;keys=on`. -}
 encodeSettings : Model -> String
 encodeSettings model =
     "sound="
@@ -162,6 +165,8 @@ encodeSettings model =
                 Loopless ->
                     "loopless"
            )
+        ++ ";keys="
+        ++ onOff model.keysShown
 
 
 {-| Stored settings over the model's; what is missing or unknown is left as
@@ -190,6 +195,12 @@ decodeSettings stored model =
 
                     [ "thai", "loopless" ] ->
                         { m | thaiFont = Loopless }
+
+                    [ "keys", "on" ] ->
+                        { m | keysShown = True }
+
+                    [ "keys", "off" ] ->
+                        { m | keysShown = False }
 
                     _ ->
                         m
@@ -387,6 +398,9 @@ react msg model =
                             Loopless ->
                                 Looped
                 }
+
+        ToggleKeys ->
+            saveSettings { model | keysShown = not model.keysShown }
 
         SettingsLoaded stored ->
             { model = decodeSettings stored model, command = Command.none }
@@ -631,7 +645,7 @@ pausedActions model =
     ]
         ++ (when model.screen is
                 Paused round ->
-                    keyboardAction model round.course
+                    keysAction model round.course ++ keyboardAction model round.course
 
                 _ ->
                     []
@@ -723,7 +737,40 @@ lessonColumns =
 
 settingsActions : Model -> Course -> Array Action
 settingsActions model course =
-    thaiFontAction model course ++ [ soundAction model, musicAction model ]
+    thaiFontAction model course ++ keysAction model course ++ [ soundAction model, musicAction model ]
+
+
+{-| Showing the on-screen keyboard under the board, for a course that
+teaches a keyboard.
+-}
+keysAction : Model -> Course -> Array Action
+keysAction model course =
+    if teachesKeyboard course then
+        [ { label =
+                if model.keysShown then
+                    t model "ui.keysOn"
+
+                else
+                    t model "ui.keysOff"
+          , keys = []
+          , msg = ToggleKeys
+          }
+        ]
+
+    else
+        []
+
+
+{-| Whether a course teaches a keyboard of its own (not romaji, typed on the
+player's). -}
+teachesKeyboard : Course -> Bool
+teachesKeyboard course =
+    when course.layout is
+        Just _ ->
+            True
+
+        Nothing ->
+            meant Reason.Absent False
 
 
 musicAction : Model -> Action
@@ -1015,7 +1062,7 @@ viewMenu model =
                        )
                 )
             )
-        , Html.div [ Attr.class "tools" ] (Array.map actionButton (keyboardAction model course))
+        , Html.div [ Attr.class "tools" ] (Array.map actionButton (keysAction model course ++ keyboardAction model course))
         , Html.h2 [] [ Html.text (t model "ui.lessons") ]
         , Html.ol [ Attr.class "lessons", Attr.lang (languageOf course) ]
             (Array.indexedMap
@@ -1213,8 +1260,11 @@ viewRound model round overlay =
 
         remaining =
             game.count - game.spawned + Array.length game.enemies
+
+        showsKeys =
+            model.keysShown && teachesKeyboard course
     in
-    Html.div [ Attr.class "play" ]
+    Html.div [ Attr.classList [ { name = "play", on = True }, { name = "with-keys", on = showsKeys } ] ]
         [ Html.header [ Attr.class "hud" ]
             ([ Html.span [ Attr.class "lesson-title", Attr.lang (languageOf course) ]
                 [ Html.text (lessonTitle model lesson) ]
@@ -1260,6 +1310,11 @@ viewRound model round overlay =
                         meant Reason.Absent []
                 ]
             )
+        , if showsKeys then
+            viewOnScreen course lesson game
+
+          else
+            Html.text ""
         , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.playHelp") ]
         ]
 
@@ -1463,42 +1518,15 @@ viewKeyboard model course lesson missed =
             Array.map .key strokes
 
         newKeys =
-            String.split " " lesson.new
-                |> Array.mapAndFlatten (\symbol -> Layout.sequenceFor layout symbol |> Maybe.map keysOf |> Maybe.withDefault (meant Reason.Untypeable []))
+            newKeysOf layout lesson
 
         missedKeys =
             keysOf missed
 
-        shown level key =
-            when Layout.output layout { key = key, level = level } is
-                Just (Text text) ->
-                    onDottedCircle text
-
-                Just (Dead accent) ->
-                    accent
-
-                Nothing ->
-                    meant Reason.Absent ""
-
         keycap key =
             let
-                base =
-                    shown Layout.Base key
-
-                shifted =
-                    shown Layout.Shift key
-
-                -- a Latin letter's capital is what its key is printed with,
-                -- and a key that types the same with Shift shows it once
                 printed =
-                    if shifted == String.toUpper base && shifted /= base then
-                        { top = "", bottom = shifted }
-
-                    else if shifted == base then
-                        { top = "", bottom = base }
-
-                    else
-                        { top = shifted, bottom = base }
+                    printedKey layout key
             in
             Html.div
                 [ Attr.classList
@@ -1537,6 +1565,135 @@ viewKeyboard model course lesson missed =
                    )
             )
         , Html.div [ Attr.class "buttons" ] (Array.map actionButton (keyboardActions model))
+        ]
+
+
+{-| The keys that type a lesson's new letters. -}
+newKeysOf : Layout -> Lesson -> Array Key.Key
+newKeysOf layout lesson =
+    String.split " " lesson.new
+        |> Array.mapAndFlatten (\symbol -> Layout.sequenceFor layout symbol |> Maybe.map (Array.map .key) |> Maybe.withDefault (meant Reason.Untypeable []))
+
+
+{-| What a key is printed with on a layout: what it types with Shift above,
+alone below. A Latin letter shows its capital only, as keys are printed, and
+a key that types the same with Shift shows it once.
+-}
+printedKey : Layout -> Key.Key -> { top : String, bottom : String }
+printedKey layout key =
+    let
+        shown level =
+            when Layout.output layout { key = key, level = level } is
+                Just (Text text) ->
+                    onDottedCircle text
+
+                Just (Dead accent) ->
+                    accent
+
+                Nothing ->
+                    meant Reason.Absent ""
+
+        base =
+            shown Layout.Base
+
+        shifted =
+            shown Layout.Shift
+    in
+    if shifted == String.toUpper base && shifted /= base then
+        { top = "", bottom = shifted }
+
+    else if shifted == base then
+        { top = "", bottom = base }
+
+    else
+        { top = shifted, bottom = base }
+
+
+{-| The on-screen keyboard under the board. It lights the key to press next
+in the word being typed, and the Shift key to hold with it, on the other
+hand as touch typists do; with no word begun, it marks faintly the keys that
+begin the words on the screen. The lesson's new keys are outlined, as in the
+keyboard's picture.
+-}
+viewOnScreen : Course -> Lesson -> Game -> Html Msg
+viewOnScreen course lesson game =
+    let
+        layout =
+            layoutOf course
+
+        next =
+            game.locked
+                |> Maybe.andThen (\lockedId -> Array.findFirst (\e -> e.id == lockedId) game.enemies)
+                |> Maybe.andThen (\found -> Typing.expected found.value.progress)
+
+        could =
+            if next == Nothing then
+                Array.mapAndKeepJust (\e -> Array.get 0 (Typing.firstKeystrokes e.progress.target) |> Maybe.map .key) game.enemies
+
+            else
+                []
+
+        newKeys =
+            newKeysOf layout lesson
+
+        isNext key =
+            Maybe.map .key next == Just key
+
+        -- the Shift to hold: the other hand's
+        shiftSide =
+            next
+                |> Maybe.andThen
+                    (\stroke ->
+                        if stroke.level == Layout.Shift || stroke.level == Layout.ShiftAltGr then
+                            if Key.hand stroke.key == Key.Right then
+                                Just "left"
+
+                            else
+                                Just "right"
+
+                        else
+                            Nothing
+                    )
+
+        keycap key =
+            let
+                printed =
+                    printedKey layout key
+            in
+            Html.div
+                [ Attr.classList
+                    [ { name = "keycap-big", on = True }
+                    , { name = "finger-" ++ fingerName (Key.finger key), on = True }
+                    , { name = "new", on = Array.member key newKeys }
+                    , { name = "next", on = isNext key }
+                    , { name = "could", on = Array.member key could }
+                    , { name = "bump", on = key == Key.KeyF || key == Key.KeyJ }
+                    ]
+                ]
+                [ Html.span [ Attr.class "upper" ] [ Html.text printed.top ]
+                , Html.span [ Attr.class "lower" ] [ Html.text printed.bottom ]
+                ]
+
+        modifier name label lit =
+            Html.div
+                [ Attr.classList
+                    [ { name = "keycap-big", on = True }
+                    , { name = "mod", on = True }
+                    , { name = name, on = True }
+                    , { name = "next", on = lit }
+                    ]
+                ]
+                [ Html.span [ Attr.class "lower" ] [ Html.text label ] ]
+
+        row keys =
+            Html.div [ Attr.class "oskrow" ] keys
+    in
+    Html.div [ Attr.class "osk", Attr.lang (languageOf course), Attr.attribute "aria-hidden" "true" ]
+        [ row (Array.map keycap Key.numberRow ++ [ modifier "backspace" "⌫" False ])
+        , row ([ modifier "tab" "⇥" False ] ++ Array.map keycap Key.topRow)
+        , row ([ modifier "caps" "⇪" False ] ++ Array.map keycap Key.homeRow ++ [ modifier "enter" "⏎" False ])
+        , row ([ modifier "shift-left" "⇧" (shiftSide == Just "left") ] ++ Array.map keycap Key.bottomRow ++ [ modifier "shift-right" "⇧" (shiftSide == Just "right") ])
+        , row [ modifier "space" "" False ]
         ]
 
 

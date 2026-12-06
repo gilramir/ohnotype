@@ -33,6 +33,8 @@
     "shieldsLeft": "Shields left: {{n}}",
     "damagedHelp": "Take a breath. Press a button's underlined letter; Escape, Space or Enter go on.",
     "keyboard": "&Keyboard",
+    "keysOn": "&On-screen keyboard: on",
+    "keysOff": "&On-screen keyboard: off",
     "close": "&Close",
     "keyboardNew": "this lesson's new keys",
     "keyboardMissed": "keys missed this round"
