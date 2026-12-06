@@ -156,6 +156,25 @@ suite =
                         |> Maybe.withDefault 0
             in
             Expect.equal True (Math.abs (flightAt 0.5 - 2 * flightAt 1) <= 2)
+        , check "slowing a round in play slows the enemies already in flight, from where they are" <| \_ ->
+            let
+                flying =
+                    run 1000 (newGame [ "cat" ] 1)
+
+                slowed =
+                    Game.setSpeed 0.5 flying
+
+                speedOf game =
+                    game.enemies |> Array.first |> Maybe.map .speed |> Maybe.withDefault 0
+
+                distanceOf game =
+                    game.enemies |> Array.first |> Maybe.map .distance |> Maybe.withDefault -1
+            in
+            Expect.equal { halved = True, stayed = True, speed = 0.5 }
+                { halved = Math.abs (speedOf slowed * 2 - speedOf flying) < 1.0e-9
+                , stayed = distanceOf slowed == distanceOf flying
+                , speed = slowed.speed
+                }
         , check "words the layout cannot type are left out" <| \_ ->
             Expect.equal 1 (Array.length (newGame [ "cat", "고양이" ] 1).candidates)
         , check "accuracy and pace" <| \_ ->

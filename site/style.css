@@ -1042,14 +1042,14 @@ button:focus-visible {
 .pips {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 3px;
+  gap: 2px;
   max-width: 16rem;
   vertical-align: middle;
 }
 
 .pip {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   border: 1.5px solid #ff7ac0;
   box-sizing: border-box;
@@ -1063,4 +1063,11 @@ button:focus-visible {
 .pip.gone {
   border-color: #3a3f66;
   background: #3a3f66;
+}
+
+/* The speed in play: its animal alone, as the bar is full; the words are
+   its tooltip and its name. */
+.hud button.speed {
+  font-size: 1rem;
+  padding: 0.15rem 0.45rem;
 }

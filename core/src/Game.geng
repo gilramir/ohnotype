@@ -12,6 +12,7 @@ module Game exposing
     , accuracy
     , press
     , release
+    , setSpeed
     , start
     , status
     , stray
@@ -155,6 +156,26 @@ type Status
     = Playing
     | Won
     | Lost
+
+
+{-| The round at another speed, now: the enemies in flight go on from where
+they are at the new speed, and the wait for the next one stretches or
+shrinks with it, so a player struggling can slow the round they are in.
+-}
+setSpeed : Float -> Game -> Game
+setSpeed speed game =
+    let
+        new =
+            max 0.1 speed
+
+        ratio =
+            new / max 0.1 game.speed
+    in
+    { game
+        | speed = new
+        , enemies = Array.map (\e -> { e | speed = e.speed * ratio }) game.enemies
+        , nextSpawn = game.clock + max 0 (game.nextSpawn - game.clock) / ratio
+    }
 
 
 {-| A round after a tick or a keystroke, and what to play. -}

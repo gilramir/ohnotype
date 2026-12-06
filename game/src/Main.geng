@@ -760,7 +760,30 @@ react msg model =
             saveSettings { model | keysShown = not model.keysShown }
 
         CycleSpeed ->
-            saveSettings { model | speed = cycle model.speed allSpeeds }
+            let
+                speed =
+                    cycle model.speed allSpeeds
+
+                retimed round =
+                    { round | game = Game.setSpeed (speedFactor speed) round.game }
+            in
+            saveSettings
+                { model
+                    | speed = speed
+                    , screen =
+                        when model.screen is
+                            InPlay round ->
+                                InPlay (retimed round)
+
+                            Paused round ->
+                                Paused (retimed round)
+
+                            Damaged damaged ->
+                                Damaged { damaged | round = retimed damaged.round }
+
+                            other ->
+                                other
+                }
 
         SetDisplay code ->
             saveSettings (withTranslations { model | display = code })
@@ -1070,6 +1093,16 @@ keyedLabel text =
         ]
 
 
+{-| A label's text, its key unmarked. -}
+plainText : String -> String
+plainText text =
+    let
+        parts =
+            labelParts text
+    in
+    parts.before ++ parts.key ++ parts.after
+
+
 {-| A label without its key marked, for a screen where letters type. -}
 plainLabel : String -> Array (Html msg)
 plainLabel text =
@@ -1132,11 +1165,12 @@ keyboardActions model =
 pausedActions : Model -> Array Action
 pausedActions model =
     [ { label = t model "ui.goOn", keys = [ "Escape", "Space", "Enter" ], msg = Resume }
+    , speedAction model
     , { label = t model "ui.menu", keys = [], msg = ToMenu }
     ]
         ++ (when model.screen is
                 Paused round ->
-                    keysAction model round.course ++ keyboardAction model round.course
+                    thaiFontAction model round.course ++ keysAction model round.course ++ keyboardAction model round.course
 
                 _ ->
                     []
@@ -1446,14 +1480,6 @@ thaiFontAction model course =
 
     else
         []
-
-
-{-| The settings' buttons, drawn with a label function: keyed in the menu,
-plain while letters type. The Thai one shows a few letters in its font.
--}
-viewSettings : (String -> Array (Html Msg)) -> Model -> Course -> Array (Html Msg)
-viewSettings label model course =
-    viewThaiFont label model course ++ viewSwitches label model course
 
 
 viewThaiFont : (String -> Array (Html Msg)) -> Model -> Course -> Array (Html Msg)
@@ -2230,9 +2256,17 @@ viewRound model round overlay =
              , viewPips game
              , Html.span [] [ Html.text (tr model "ui.toGo" "n" (String.fromInt remaining)) ]
              , Html.span [] [ Html.text (t model "ui.accuracy" ++ " " ++ percent (Game.accuracy game.stats)) ]
-             , Html.span [] [ Html.text (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
+             , Html.span [ Attr.title (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
+                [ Html.text (tr model "ui.perMinuteShort" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
+             , Html.button
+                [ Attr.class "speed"
+                , Html.Events.onClick CycleSpeed
+                , Attr.title (plainText (speedAction model).label)
+                , Attr.attribute "aria-label" (plainText (speedAction model).label)
+                ]
+                [ Html.text (speedAnimal model.speed) ]
              ]
-                ++ viewSettings plainLabel model course
+                ++ viewSwitches plainLabel model course
             )
         , Html.div [ Attr.class "arena", Attr.lang (languageOf course) ]
             (Array.flatten

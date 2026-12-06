@@ -8,7 +8,7 @@
     "playHelp": "Type the word on an enemy to shoot it. Backspace lets go of a word, Escape pauses.",
     "toGo": "{{n}} to go",
     "accuracy": "Accuracy",
-    "speed": "&Game speed: {{speed}}",
+    "speed": "Game s&peed: {{speed}}",
     "perMinute": "{{n}} keystrokes a minute",
     "words": "Words",
     "paused": "Paused",
