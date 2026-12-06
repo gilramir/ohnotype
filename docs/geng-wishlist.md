@@ -44,3 +44,9 @@ package rather than here. Geng is being changed elsewhere for now (December
 
 8. **A dependency that does not parse** says only "does not parse" unless
    `GENG_DEP_ERRORS=1` is set.
+
+9. **Refinement errors in a path package.** A refinement the checker cannot
+   prove in `core/`, a package taken by path from the same repository, is
+   reported as "in … a dependency, and this project cannot fix it. Its
+   author can". Here the author is this project: `geng checks` already
+   counts such packages as our own code, and `geng make` could say the same.
