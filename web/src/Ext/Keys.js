@@ -9,7 +9,7 @@ var TYPING =
 function onKeyDown(tagger, source, succeed, fail) {
   function handle(e) {
     var target = e.target;
-    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) {
       // the field keeps its keys; Enter and Escape still answer it
       if (e.isComposing || (e.code !== "Enter" && e.code !== "NumpadEnter" && e.code !== "Escape")) {
         return;
@@ -25,10 +25,18 @@ function onKeyDown(tagger, source, succeed, fail) {
     }
     source.emit(tagger(e.code, e.key, e.shiftKey, altGraph, e.ctrlKey, e.altKey, e.metaKey));
   }
+  // a list, once chosen from, gives the keys back to the game
+  function chosen(e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      e.target.blur();
+    }
+  }
   document.addEventListener("keydown", handle);
+  document.addEventListener("change", chosen);
   succeed({
     stop: function () {
       document.removeEventListener("keydown", handle);
+      document.removeEventListener("change", chosen);
     },
   });
 }

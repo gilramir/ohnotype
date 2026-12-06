@@ -199,8 +199,9 @@ after a lost round, "Play again, slower" (S) does both at once.
 
 The game's text is in `locales/*.json`, one file a language, and a language
 need not have everything: what it does not have is shown in English. The
-game shows the first language the browser asks for that it has, and Display
-language on the menu (D) chooses another. The switches' marks are
+game shows the first language the browser asks for that it has, and the
+Display language list at the top of the menu chooses another (a list, as there
+will be many; with no key, as it is chosen seldom). The switches' marks are
 translations too: a green ✓ or a red ✗, and for Korean a green ◯, as Korean
 marks "yes". `locales/ko.json` has only that so far; the translations wait
 until the text settles.
@@ -208,7 +209,7 @@ until the text settles.
 ## Players and progress
 
 People who share a computer each keep their own record (`game/src/Players.geng`).
-The player's name is at the top of the menu, and P opens the list of players
+The player's name is at the top of the menu, and choosing it opens the list of players
 on this browser: ↑ and ↓ and Enter play as one, and there are buttons to
 add, rename and delete players. Nothing has to be set up: the game opens as
 a player with no name, the first name typed takes over that player's record,

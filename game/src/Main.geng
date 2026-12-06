@@ -186,7 +186,7 @@ type Msg
     | ToggleThaiFont
     | ToggleKeys
     | CycleSpeed
-    | CycleDisplay
+    | SetDisplay String
     | Preferred (Array String)
     | Slower Choice
     | Loaded { players : String, settings : String }
@@ -762,8 +762,8 @@ react msg model =
         CycleSpeed ->
             saveSettings { model | speed = cycle model.speed allSpeeds }
 
-        CycleDisplay ->
-            saveSettings (withTranslations { model | display = cycle model.display (Array.pushFirst "auto" displayLanguages) })
+        SetDisplay code ->
+            saveSettings (withTranslations { model | display = code })
 
         Preferred tags ->
             { model = withTranslations { model | browserLanguages = tags }, command = Command.none }
@@ -1109,7 +1109,16 @@ keyboardAction : Model -> Course -> Array Action
 keyboardAction model course =
     when course.layout is
         Just _ ->
-            [ { label = t model "ui.keyboard", keys = [], msg = ShowKeyboard True } ]
+            [ { label =
+                    if screenName model.screen == "menu" then
+                        t model "ui.seeKeyboard"
+
+                    else
+                        t model "ui.keyboard"
+              , keys = []
+              , msg = ShowKeyboard True
+              }
+            ]
 
         Nothing ->
             meant Reason.Absent []
@@ -1187,14 +1196,13 @@ menuActions model =
             deletingActions model name
 
 
-{-| The menu: the player and the settings by their letters, a language by
+{-| The menu: the settings by their letters, a typing language by
 its number (again, for its next course), a unit by ← and →, a lesson by ↑
 and ↓, and Enter or Space to start it.
 -}
 mainMenuActions : Model -> Array Action
 mainMenuActions model =
-    [ playerAction model ]
-        ++ settingsActions model model.choice.course
+    settingsActions model model.choice.course
         ++ keyboardAction model model.choice.course
         ++ Array.indexedMap
             (\i language -> { label = t model ("languages." ++ language), keys = [ "Digit" ++ String.fromInt (i + 1) ], msg = PickLanguage language })
@@ -1334,7 +1342,7 @@ deletingActions model name =
 
 settingsActions : Model -> Course -> Array Action
 settingsActions model course =
-    thaiFontAction model course ++ keysAction model course ++ [ soundAction model, musicAction model, speedAction model, displayAction model ]
+    thaiFontAction model course ++ keysAction model course ++ [ soundAction model, musicAction model, speedAction model ]
 
 
 speedAction : Model -> Action
@@ -1342,24 +1350,30 @@ speedAction model =
     { label = tr model "ui.speed" "speed" (t model ("speeds." ++ speedName model.speed)), keys = [], msg = CycleSpeed }
 
 
-{-| The language of the game's own text: automatic (the browser's), or one
-the player chose.
+{-| The language of the game's own text, as a list to choose from:
+automatic (the browser's), or one of the translations. It is chosen seldom,
+so it has no key; a list, as there will be many.
 -}
-displayAction : Model -> Action
-displayAction model =
-    { label =
-        tr model
-            "ui.display"
-            "name"
-            (if model.display == "auto" then
-                tr model "ui.displayAuto" "name" (languageName (displayLanguage model))
+viewDisplayLanguage : Model -> Html Msg
+viewDisplayLanguage model =
+    Html.label [ Attr.class "display-language" ]
+        [ Html.span [] [ Html.text (t model "ui.display") ]
+        , Html.select [ Html.Events.on "change" (Html.Events.map SetDisplay Html.Events.targetValue) ]
+            (Array.map
+                (\code ->
+                    Html.option [ Attr.value code, Attr.selected (code == model.display) ]
+                        [ Html.text
+                            (if code == "auto" then
+                                tr model "ui.displayAuto" "name" (languageName (displayLanguage model))
 
-             else
-                languageName model.display
+                             else
+                                languageName code
+                            )
+                        ]
+                )
+                (Array.pushFirst "auto" displayLanguages)
             )
-    , keys = []
-    , msg = CycleDisplay
-    }
+        ]
 
 
 {-| Showing the on-screen keyboard under the board, for a course that
@@ -1421,22 +1435,32 @@ plain while letters type. The Thai one shows a few letters in its font.
 -}
 viewSettings : (String -> Array (Html Msg)) -> Model -> Course -> Array (Html Msg)
 viewSettings label model course =
+    viewThaiFont label model course ++ viewSwitches label model course
+
+
+viewThaiFont : (String -> Array (Html Msg)) -> Model -> Course -> Array (Html Msg)
+viewThaiFont label model course =
     Array.map
         (\action ->
             Html.button [ Attr.class "thai-font", Html.Events.onClick action.msg ]
                 (label action.label ++ [ Html.span [ Attr.lang "th", Attr.class "sample" ] [ Html.text " กขค สวัสดี" ] ])
         )
         (thaiFontAction model course)
-        ++ Array.map
-            (\switch ->
-                Html.button [ Attr.class "sound", Html.Events.onClick switch.action.msg ]
-                    (label switch.action.label ++ [ viewMark model switch.on ])
-            )
-            (Array.map (\action -> { action = action, on = model.keysShown }) (keysAction model course)
-                ++ [ { action = soundAction model, on = model.sound }
-                   , { action = musicAction model, on = model.music }
-                   ]
-            )
+
+
+{-| The switches: the on-screen keyboard, sound and music. -}
+viewSwitches : (String -> Array (Html Msg)) -> Model -> Course -> Array (Html Msg)
+viewSwitches label model course =
+    Array.map
+        (\switch ->
+            Html.button [ Attr.class "sound", Html.Events.onClick switch.action.msg ]
+                (label switch.action.label ++ [ viewMark model switch.on ])
+        )
+        (Array.map (\action -> { action = action, on = model.keysShown }) (keysAction model course)
+            ++ [ { action = soundAction model, on = model.sound }
+               , { action = musicAction model, on = model.music }
+               ]
+        )
 
 
 {-| A switch's state: a green ✓ or a red ✗, as the translation draws them
@@ -1699,16 +1723,16 @@ viewMenu model =
         [ Html.header []
             [ Html.div [ Attr.class "topbar" ]
                 [ Html.div [ Attr.class "who" ]
-                    [ Html.button [ Attr.class "player", Html.Events.onClick (playerAction model).msg ] (keyedLabel (playerAction model).label)
-                    , actionButton (displayAction model)
+                    [ Html.button [ Attr.class "player", Html.Events.onClick (playerAction model).msg ] [ Html.text (playerAction model).label ]
+                    , viewDisplayLanguage model
                     ]
-                , Html.div [ Attr.class "settings" ] (viewSettings keyedLabel model course)
+                , Html.div [ Attr.class "settings" ] (viewSwitches keyedLabel model course)
                 ]
             , Html.h1 []
                 [ Html.img [ Attr.src "img/logo.jpg", Attr.alt (t model "ui.title"), Attr.class "logo" ] [] ]
             ]
         , Html.p [ Attr.class "tagline" ] [ Html.text (t model "ui.tagline") ]
-        , Html.h2 [] [ Html.text (t model "ui.language") ]
+        , Html.h2 [] [ Html.text (t model "ui.typingLanguage") ]
         , Html.div [ Attr.class "courses" ]
             (Array.indexedMap
                 (\i language ->
@@ -1740,6 +1764,7 @@ viewMenu model =
                     else
                         []
                    )
+                ++ viewThaiFont keyedLabel model course
             )
         , Html.div [ Attr.class "notes" ]
             (Array.map (\key -> Html.p [] [ Html.text (t model key) ])

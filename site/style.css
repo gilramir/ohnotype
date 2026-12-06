@@ -981,3 +981,35 @@ button:focus-visible {
 .menu .topbar .settings {
   margin-left: auto;
 }
+
+/* The display language: a list, beside the player. */
+.display-language {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.display-language select {
+  font: inherit;
+  color: var(--ink);
+  background: #1a2350;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 0.3rem 0.4rem;
+}
+
+.subcourses .thai-font {
+  margin-left: auto;
+}
+
+/* The menu's top line, compact so it keeps to one line. */
+.menu .topbar button {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.65rem;
+}
+
+.menu .topbar .display-language {
+  font-size: 0.85rem;
+}
