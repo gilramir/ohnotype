@@ -33,6 +33,7 @@ import Keyboard.Layout.ThKedmanee as ThKedmanee
 import Keyboard.Layout.UsQwerty as UsQwerty
 import Lesson exposing (Course, Focus(..), Lesson, Reading(..), Writing(..), inUnit, introduce, review)
 import Pinyin
+import Reason
 import Set
 import Vocabulary.En
 import Vocabulary.Ja
@@ -270,54 +271,64 @@ japaneseMixed =
         (Vocabulary.Ja.phrases ++ Vocabulary.Ja.hiragana ++ Vocabulary.Ja.katakana)
 
 
-{-| A Chinese course: a lesson for each topic of HSK 1, bringing in the
-characters of its words that are new, with a review halfway and one at the
-end. `spell` makes a word as the course types it (with its tones or not).
+{-| A Chinese course: HSK 1 unit by unit, a lesson for each topic, bringing
+in the characters of its words that are new, and a review at the end of each
+unit. `spell` makes a word as the course types it (with its tones or not).
 -}
 chineseCourse : String -> (String -> String) -> Array String -> Course
 chineseCourse courseId spell notes =
     let
-        unit lesson =
-            { lesson | unit = "hsk1" }
-
-        topicLessons =
+        lessonsOf =
             Array.foldl
-                (\topic acc ->
+                (\unit outer ->
                     let
-                        fresh =
-                            topic.words
-                                |> Array.mapAndFlatten (\w -> Pinyin.characters w |> String.toArray |> Array.map String.fromChar)
-                                |> Array.foldl
-                                    (\c found ->
-                                        if Set.member c acc.seen || Array.member c found then
-                                            found
+                        inner =
+                            Array.foldl
+                                (\topic acc ->
+                                    let
+                                        fresh =
+                                            topic.words
+                                                |> Array.mapAndFlatten (\w -> Pinyin.characters w |> String.toArray |> Array.map String.fromChar)
+                                                |> Array.foldl
+                                                    (\c found ->
+                                                        if Set.member c acc.seen || Array.member c found then
+                                                            found
 
-                                        else
-                                            Array.pushLast c found
-                                    )
-                                    []
+                                                        else
+                                                            Array.pushLast c found
+                                                    )
+                                                    []
+                                    in
+                                    { seen = Array.foldl Set.set acc.seen fresh
+                                    , lessons = Array.pushLast { id = "zh-" ++ topic.id, new = String.join " " fresh, focus = NewSymbols, notes = [], unit = unit.id } acc.lessons
+                                    }
+                                )
+                                outer
+                                unit.topics
                     in
-                    { seen = Array.foldl Set.set acc.seen fresh
-                    , lessons = Array.pushLast (unit (introduce ("zh-" ++ topic.id) (String.join " " fresh))) acc.lessons
+                    { seen = inner.seen
+                    , lessons = Array.pushLast { id = "zh-review-" ++ unit.id, new = "", focus = NewSymbols, notes = [], unit = unit.id } inner.lessons
                     }
                 )
                 { seen = Set.empty, lessons = [] }
-                Vocabulary.Zh.topics
+                Vocabulary.Zh.units
                 |> .lessons
-
-        halfway =
-            unit (review "zh-review-half" NewSymbols)
     in
     { id = courseId
     , language = "zh"
     , writing = Chinese
     , reads = Characters
     , layout = Nothing
-    , vocabulary = Array.mapAndFlatten .words Vocabulary.Zh.topics |> Array.map spell
+    , vocabulary = Array.mapAndFlatten .topics Vocabulary.Zh.units |> Array.mapAndFlatten .words |> Array.map spell
     , notes = notes
     , lessons =
-        Array.pushLast (unit (review "zh-review-all" NewSymbols))
-            (Array.takeFirst 4 topicLessons ++ [ halfway ] ++ Array.dropFirst 4 topicLessons)
+        when Array.popLast lessonsOf is
+            Just p ->
+                Array.pushLast p.last p.initial
+
+            -- HSK 1 has units, so this is never run
+            Nothing ->
+                meant Reason.Absent [ introduce "zh" "" ]
     }
 
 

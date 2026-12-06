@@ -119,7 +119,9 @@ type alias Stats =
     }
 
 
-{-| A round. -}
+{-| A round. `crashed` is the word of the last enemy to reach a shield or
+the ship, for the player to look at again.
+-}
 type alias Game =
     { layout : Layout
     , candidates : Array Candidate
@@ -138,6 +140,7 @@ type alias Game =
     , speed : Float
     , stats : Stats
     , effects : Array Shown
+    , crashed : Maybe Typing.Target
     }
 
 
@@ -215,6 +218,7 @@ start config =
     , speed = config.speed
     , stats = { strokes = 0, misses = 0, words = 0, missed = [], time = 0 }
     , effects = []
+    , crashed = Nothing
     }
 
 
@@ -318,6 +322,7 @@ arrive enemy step =
             { game
                 | shields = Array.set enemy.lane False game.shields
                 , locked = unlocked
+                , crashed = Just enemy.progress.target
                 , effects = Array.pushLast { effect = ShieldDown enemy.lane, at = game.clock } game.effects
             }
         , cues = Array.pushLast ShieldLost step.cues
@@ -328,6 +333,7 @@ arrive enemy step =
             { game
                 | shipAlive = False
                 , locked = unlocked
+                , crashed = Just enemy.progress.target
                 , effects = Array.pushLast { effect = ShipDown, at = game.clock } game.effects
             }
         , cues = Array.pushLast ShipLost step.cues
@@ -555,9 +561,19 @@ press stroke game =
                             stats =
                                 addStroke game.stats
 
+                            left =
+                                Array.keepIf (\e -> e.id /= enemy.id) unpicked
+
                             after =
                                 { game
-                                    | enemies = Array.keepIf (\e -> e.id /= enemy.id) unpicked
+                                    | enemies = left
+                                    , nextSpawn =
+                                        -- an empty board does not keep the player waiting
+                                        if Array.isEmpty left then
+                                            min game.nextSpawn (game.clock + emptyWait)
+
+                                        else
+                                            game.nextSpawn
                                     , locked = Nothing
                                     , tentative = False
                                     , stats = { stats | words = stats.words + 1 }
@@ -570,6 +586,15 @@ press stroke game =
                                 }
                         in
                         { game = after, cues = [ Shot ] ++ wonCue game after }
+
+
+{-| How long an empty board waits for its next enemy, in milliseconds,
+however long the one before it had to fly: the spacing between enemies is
+for a board with something on it.
+-}
+emptyWait : Float
+emptyWait =
+    700
 
 
 addStroke : Stats -> Stats

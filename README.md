@@ -120,12 +120,15 @@ Japanese. The keyboard courses go the way touch typing is taught, the home row
 first, with a review of each row and of each hand. The Japanese courses go by
 the rows of the kana table (あ, か, さ…) instead: hiragana, katakana, and a mixed
 course that brings in both forms of each row together and adds short phrases
-such as パンをたべる. The Chinese courses go by topic, the words of HSK 1
-(`Vocabulary.Zh`) a group at a time (numbers, people, greetings, time…), each
-lesson bringing in the characters of its words that are new, with a review
-halfway and one at the end. A new word shows its pinyin under it, with its
+such as パンをたべる. The Chinese courses go by topic, the 300 words of HSK 1
+(HSK 3.0; `Vocabulary.Zh`, from <https://hsk1.org/hsk/1/vocabulary>) a group
+at a time in four units (numbers and people, little words and time, food and
+places, doing things), each lesson bringing in the characters of its words
+that are new, and each unit ending in a review. A new word shows its pinyin under it, with its
 tone marks even in the course typed without tones; the reviews leave the
-player to read it.
+player to read it. When a Chinese word gets through to a shield, "Shield
+down!" shows it with its pinyin (`Game.crashed`), a moment to look at a
+word the player may not have known.
 
 A lesson's practice (`Lesson`) is **drills**, made up from its new symbols
 (`fff`, `fj`, 마, กิ, かき, きゃ; capitals and punctuation as they are used,

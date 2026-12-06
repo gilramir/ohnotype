@@ -2835,17 +2835,41 @@ viewDamaged model damaged =
             Array.keepIf identity damaged.round.game.shields |> Array.length
     in
     Html.div [ Attr.class "overlay damaged" ]
-        [ Html.h2 [] [ Html.text (t model "ui.shieldDown") ]
-        , Html.p [] [ Html.text (tr model "ui.shieldsLeft" "n" (String.fromInt left)) ]
-        , Html.div
-            [ Attr.classList
-                [ { name = "buttons", on = True }
-                , { name = "calming", on = model.now - damaged.at < damagedCalm }
+        ([ Html.h2 [] [ Html.text (t model "ui.shieldDown") ] ]
+            ++ viewCrashed damaged.round
+            ++ [ Html.p [] [ Html.text (tr model "ui.shieldsLeft" "n" (String.fromInt left)) ]
+               , Html.div
+                    [ Attr.classList
+                        [ { name = "buttons", on = True }
+                        , { name = "calming", on = model.now - damaged.at < damagedCalm }
+                        ]
+                    ]
+                    (Array.map actionButton (damagedActions model damaged.round))
+               , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.damagedHelp") ]
+               ]
+        )
+
+
+{-| The word that got through, with how it reads, for a word whose reading
+is not in its letters (Chinese): a moment to look at it again, and see the
+pinyin the player may not have known.
+-}
+viewCrashed : Round -> Array (Html Msg)
+viewCrashed round =
+    when round.game.crashed is
+        Just target ->
+            if target.hint /= "" then
+                [ Html.p [ Attr.class "crashed" ]
+                    [ Html.span [ Attr.class "word", Attr.lang (languageOf round.course) ] [ Html.text target.word ]
+                    , Html.span [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text target.hint ]
+                    ]
                 ]
-            ]
-            (Array.map actionButton (damagedActions model damaged.round))
-        , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.damagedHelp") ]
-        ]
+
+            else
+                []
+
+        Nothing ->
+            meant Reason.Absent []
 
 
 viewPaused : Model -> Html Msg

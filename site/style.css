@@ -1093,3 +1093,22 @@ button:focus-visible {
   border-radius: 2px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
+
+/* The Chinese word that got through, with its pinyin, on "Shield down!". */
+.overlay.damaged .crashed {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 1.2cqmin;
+  margin: 0.4cqmin 0 0.8cqmin;
+}
+
+.overlay.damaged .crashed .word {
+  font-size: 5cqmin;
+  color: var(--ink);
+}
+
+.overlay.damaged .crashed .hint {
+  font-size: 3.2cqmin;
+  color: #9fe8ff;
+}

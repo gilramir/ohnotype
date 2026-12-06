@@ -175,6 +175,29 @@ suite =
                 , stayed = distanceOf slowed == distanceOf flying
                 , speed = slowed.speed
                 }
+        , check "once the board is empty the next enemy comes soon, however long its word" <| \_ ->
+            let
+                -- a long word: a long flight, and a long wait for the one after
+                started =
+                    run 2000 (newGame [ "abcdefghijklmnop" ] 5)
+
+                shot =
+                    Array.foldl
+                        (\c game ->
+                            when Layout.sequenceFor UsQwerty.layout (String.fromChar c) is
+                                Just [ stroke ] ->
+                                    (Game.press stroke game).game
+
+                                _ ->
+                                    game
+                        )
+                        started
+                        (String.toArray "abcdefghijklmnop")
+            in
+            Expect.equal { emptied = True, soon = True }
+                { emptied = Array.isEmpty shot.enemies
+                , soon = Array.length (run 800 shot).enemies == 1
+                }
         , check "words the layout cannot type are left out" <| \_ ->
             Expect.equal 1 (Array.length (newGame [ "cat", "고양이" ] 1).candidates)
         , check "accuracy and pace" <| \_ ->
