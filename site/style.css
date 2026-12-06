@@ -478,3 +478,108 @@ button:focus-visible {
 .buttons {
   transition: opacity 0.25s;
 }
+
+/* The keyboard's picture: rows staggered as on a real keyboard, each key
+   with its Shift character above and its own below, tinted by finger. */
+.overlay.keyboard {
+  min-width: 0;
+  padding: 2cqmin 3cqmin;
+}
+
+.overlay.keyboard h2 {
+  margin-bottom: 1.5cqmin;
+}
+
+.keys {
+  --key: 6.2cqmin;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqmin;
+  align-items: flex-start;
+}
+
+.keyrow {
+  display: flex;
+  gap: 0.6cqmin;
+}
+
+.keyrow.top {
+  margin-left: calc(var(--key) * 0.5);
+}
+
+.keyrow.home {
+  margin-left: calc(var(--key) * 0.75);
+}
+
+.keyrow.bottom {
+  margin-left: calc(var(--key) * 1.25);
+}
+
+.keycap-big {
+  position: relative;
+  width: var(--key);
+  height: var(--key);
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-bottom-width: 0.45cqmin;
+  border-radius: 0.8cqmin;
+  background: #1a2350;
+}
+
+.keycap-big .upper,
+.keycap-big .lower {
+  position: absolute;
+  line-height: 1;
+}
+
+.keycap-big .upper {
+  top: 0.5cqmin;
+  left: 0.7cqmin;
+  font-size: max(10px, 1.9cqmin);
+  color: var(--muted);
+}
+
+.keycap-big .lower {
+  bottom: 0.7cqmin;
+  right: 0.8cqmin;
+  font-size: max(13px, 2.9cqmin);
+}
+
+.keycap-big.finger-pinky { background: #2a1f4f; }
+.keycap-big.finger-ring { background: #1b2a55; }
+.keycap-big.finger-middle { background: #183a3f; }
+.keycap-big.finger-index { background: #3a2f1c; }
+
+.keycap-big.new {
+  border-color: var(--accent);
+  box-shadow: 0 0 1.2cqmin #ffd23f88;
+}
+
+.keycap-big.missed {
+  border-color: #ff5a5a;
+  box-shadow: inset 0 0 0 0.35cqmin #ff5a5a99;
+}
+
+.legend {
+  margin: 1.4cqmin 0 0;
+  font-size: max(12px, 2cqmin);
+  color: var(--muted);
+}
+
+.swatch {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0 0.4em 0 1em;
+  vertical-align: -0.2em;
+  border-radius: 0.25em;
+  border: 2px solid;
+}
+
+.swatch.new {
+  border-color: var(--accent);
+}
+
+.swatch.missed {
+  border-color: #ff5a5a;
+}

@@ -52,6 +52,7 @@ type alias Model =
     , thaiFont : ThaiFont
     , lastFrame : Maybe Float
     , now : Float
+    , keyboardShown : Bool
     }
 
 
@@ -103,6 +104,7 @@ type Msg
     | ToMenuAt Choice
     | ToggleSound
     | ToggleMusic
+    | ShowKeyboard Bool
     | ToggleThaiFont
     | SettingsLoaded String
     | Played
@@ -125,6 +127,7 @@ init =
         , thaiFont = Looped
         , lastFrame = Nothing
         , now = 0
+        , keyboardShown = False
         }
     , command =
         Command.batch
@@ -235,8 +238,38 @@ update msg model =
     let
         result =
             react msg model
+
+        after =
+            result.model
     in
-    { result | command = Command.batch [ result.command, musicFor model result.model ] }
+    { model =
+        -- the keyboard's picture belongs to the screen it was opened on
+        if screenName model.screen /= screenName result.model.screen then
+            { after | keyboardShown = False }
+
+        else
+            after
+    , command = Command.batch [ result.command, musicFor model result.model ]
+    }
+
+
+screenName : Screen -> String
+screenName screen =
+    when screen is
+        Menu ->
+            "menu"
+
+        InPlay _ ->
+            "play"
+
+        Paused _ ->
+            "paused"
+
+        Damaged _ ->
+            "damaged"
+
+        Results _ ->
+            "results"
 
 
 musicFor : Model -> Model -> Command Msg
@@ -340,6 +373,9 @@ react msg model =
         ToggleMusic ->
             saveSettings { model | music = not model.music }
 
+        ShowKeyboard shown ->
+            { model = { model | keyboardShown = shown }, command = Command.none }
+
         ToggleThaiFont ->
             saveSettings
                 { model
@@ -396,18 +432,29 @@ pressed event model =
                                 unchanged
 
         Paused _ ->
-            act event (pausedActions model) model
+            if model.keyboardShown then
+                act event (keyboardActions model) model
+
+            else
+                act event (pausedActions model) model
 
         -- keys typed in a hurry as the shield went are not meant for its buttons
         Damaged damaged ->
             if model.now - damaged.at < damagedCalm then
                 unchanged
 
+            else if model.keyboardShown then
+                act event (keyboardActions model) model
+
             else
                 act event (damagedActions model damaged.round) model
 
         Results round ->
-            act event (resultActions model round) model
+            if model.keyboardShown then
+                act event (keyboardActions model) model
+
+            else
+                act event (resultActions model round) model
 
         Menu ->
             act event (menuActions model) model
@@ -552,6 +599,25 @@ damagedActions model round =
     [ { label = t model "ui.goOn", keys = [ "Escape", "Space", "Enter" ], msg = Resume }
     , { label = t model "ui.quit", keys = [], msg = ToMenuAt (again round) }
     ]
+        ++ keyboardAction model round.course
+
+
+{-| Opening the picture of the course's keyboard, for a course that has one:
+a Japanese course is typed in romaji on the player's own.
+-}
+keyboardAction : Model -> Course -> Array Action
+keyboardAction model course =
+    when course.layout is
+        Just _ ->
+            [ { label = t model "ui.keyboard", keys = [], msg = ShowKeyboard True } ]
+
+        Nothing ->
+            meant Reason.Absent []
+
+
+keyboardActions : Model -> Array Action
+keyboardActions model =
+    [ { label = t model "ui.close", keys = [ "Escape", "Space", "Enter" ], msg = ShowKeyboard False } ]
 
 
 pausedActions : Model -> Array Action
@@ -559,6 +625,13 @@ pausedActions model =
     [ { label = t model "ui.goOn", keys = [ "Escape", "Space", "Enter" ], msg = Resume }
     , { label = t model "ui.menu", keys = [], msg = ToMenu }
     ]
+        ++ (when model.screen is
+                Paused round ->
+                    keyboardAction model round.course
+
+                _ ->
+                    []
+           )
 
 
 {-| After a round: the next lesson when it was won and there is one, which
@@ -588,6 +661,7 @@ resultActions model round =
           else
             []
         , [ { label = t model "ui.menu", keys = [ "Escape" ], msg = ToMenuAt (nextOf round) } ]
+        , keyboardAction model round.course
         ]
 
 
@@ -837,13 +911,13 @@ view model =
                 viewRound model round Nothing
 
             Paused round ->
-                viewRound model round (Just (viewPaused model))
+                viewRound model round (Just (orKeyboard model round (viewPaused model)))
 
             Damaged damaged ->
-                viewRound model damaged.round (Just (viewDamaged model damaged))
+                viewRound model damaged.round (Just (orKeyboard model damaged.round (viewDamaged model damaged)))
 
             Results round ->
-                viewRound model round (Just (viewResults model round))
+                viewRound model round (Just (orKeyboard model round (viewResults model round)))
         ]
 
 
@@ -1283,6 +1357,134 @@ viewEffect game shown =
                     )
                     []
                 )
+
+
+{-| A screen's overlay, or the keyboard's picture when it is open. -}
+orKeyboard : Model -> Round -> Html Msg -> Html Msg
+orKeyboard model round overlay =
+    if model.keyboardShown then
+        viewKeyboard model round
+
+    else
+        overlay
+
+
+{-| The course's keyboard, to look at: each key with what it types alone and
+with Shift, tinted by the finger that presses it, the lesson's new keys
+marked, and the keys missed in the round.
+-}
+viewKeyboard : Model -> Round -> Html Msg
+viewKeyboard model round =
+    let
+        layout =
+            round.game.layout
+
+        lesson =
+            Array.getProven round.lesson round.course.lessons
+
+        keysOf strokes =
+            Array.map .key strokes
+
+        newKeys =
+            String.split " " lesson.new
+                |> Array.mapAndFlatten (\symbol -> Layout.sequenceFor layout symbol |> Maybe.map keysOf |> Maybe.withDefault (meant Reason.Untypeable []))
+
+        missedKeys =
+            keysOf round.game.stats.missed
+
+        shown level key =
+            when Layout.output layout { key = key, level = level } is
+                Just (Text text) ->
+                    onDottedCircle text
+
+                Just (Dead accent) ->
+                    accent
+
+                Nothing ->
+                    meant Reason.Absent ""
+
+        keycap key =
+            let
+                base =
+                    shown Layout.Base key
+
+                shifted =
+                    shown Layout.Shift key
+
+                -- a Latin letter's capital is what its key is printed with,
+                -- and a key that types the same with Shift shows it once
+                printed =
+                    if shifted == String.toUpper base && shifted /= base then
+                        { top = "", bottom = shifted }
+
+                    else if shifted == base then
+                        { top = "", bottom = base }
+
+                    else
+                        { top = shifted, bottom = base }
+            in
+            Html.div
+                [ Attr.classList
+                    [ { name = "keycap-big", on = True }
+                    , { name = "finger-" ++ fingerName (Key.finger key), on = True }
+                    , { name = "new", on = Array.member key newKeys }
+                    , { name = "missed", on = Array.member key missedKeys }
+                    ]
+                ]
+                [ Html.span [ Attr.class "upper" ] [ Html.text printed.top ]
+                , Html.span [ Attr.class "lower" ] [ Html.text printed.bottom ]
+                ]
+
+        row name keys =
+            Html.div [ Attr.class ("keyrow " ++ name) ] (Array.map keycap keys)
+    in
+    Html.div [ Attr.class "overlay keyboard" ]
+        [ Html.h2 [] [ Html.text (Layout.name layout) ]
+        , Html.div [ Attr.class "keys", Attr.lang (languageOf round.course) ]
+            [ row "number" Key.numberRow
+            , row "top" Key.topRow
+            , row "home" Key.homeRow
+            , row "bottom" Key.bottomRow
+            ]
+        , Html.p [ Attr.class "legend" ]
+            [ Html.span [ Attr.class "swatch new" ] []
+            , Html.text (t model "ui.keyboardNew")
+            , Html.span [ Attr.class "swatch missed" ] []
+            , Html.text (t model "ui.keyboardMissed")
+            ]
+        , Html.div [ Attr.class "buttons" ] (Array.map actionButton (keyboardActions model))
+        ]
+
+
+fingerName : Key.Finger -> String
+fingerName finger =
+    when finger is
+        Key.LeftPinky ->
+            "pinky"
+
+        Key.LeftRing ->
+            "ring"
+
+        Key.LeftMiddle ->
+            "middle"
+
+        Key.LeftIndex ->
+            "index"
+
+        Key.RightIndex ->
+            "index"
+
+        Key.RightMiddle ->
+            "middle"
+
+        Key.RightRing ->
+            "ring"
+
+        Key.RightPinky ->
+            "pinky"
+
+        Key.Thumb ->
+            "thumb"
 
 
 viewDamaged : Model -> { round : Round, at : Float } -> Html Msg

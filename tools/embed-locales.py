@@ -28,9 +28,10 @@ def geng_string(text):
 # one of several labels (sound on or off) is a list of them, and every
 # choice of them is checked.
 SCREENS = {
-    "paused": ["ui.goOn", "ui.menu"],
-    "shield down": ["ui.goOn", "ui.quit"],
-    "results": ["ui.again", "ui.next", "ui.menu"],
+    "paused": ["ui.goOn", "ui.menu", "ui.keyboard"],
+    "shield down": ["ui.goOn", "ui.quit", "ui.keyboard"],
+    "results": ["ui.again", "ui.next", "ui.menu", "ui.keyboard"],
+    "keyboard": ["ui.close"],
     "menu": [["ui.soundOn", "ui.soundOff"], ["ui.musicOn", "ui.musicOff"], ["ui.thaiLooped", "ui.thaiLoopless"]],
 }
 

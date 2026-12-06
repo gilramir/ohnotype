@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oh No! Type! — ideas: shields and enemies</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 1.5rem 2rem 3rem;
+        background: radial-gradient(ellipse at 50% 30%, #1b2456 0%, #090c1f 70%) fixed;
+        color: #e8ecff;
+        font-family: "Noto Sans", system-ui, sans-serif;
+      }
+      h1 { color: #ffd23f; margin: 0 0 0.3rem; }
+      h2 { margin: 2.2rem 0 0.4rem; color: #ffd23f; }
+      p.lead { color: #9aa6d8; max-width: 60rem; line-height: 1.5; margin: 0.3rem 0 1rem; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+      .card {
+        background: rgba(12, 17, 45, 0.85);
+        border: 1px solid #2c3770;
+        border-radius: 0.8rem;
+        padding: 0.8rem;
+      }
+      .card h3 { margin: 0.2rem 0 0.2rem; font-size: 1.05rem; }
+      .card h3 span { color: #ffd23f; margin-right: 0.4em; }
+      .card p { margin: 0.4rem 0 0; color: #9aa6d8; font-size: 0.9rem; line-height: 1.4; }
+      .stage { display: block; width: 100%; aspect-ratio: 1; background: radial-gradient(circle, #18225099 0%, #0a0e2600 70%); border-radius: 0.5rem; }
+      .enemies .stage { aspect-ratio: 4 / 3; }
+      .row { display: flex; gap: 0.6rem; justify-content: center; }
+      .row svg { width: 48%; }
+      .word { font: 600 9px "Noto Sans", sans-serif; fill: #e8ecff; text-anchor: middle; }
+      .wordbox { fill: rgba(5, 8, 24, 0.8); }
+      ul { color: #c9d0f2; line-height: 1.6; max-width: 60rem; }
+      b { color: #ffd23f; font-weight: 600; }
+      /* motion, as they would move in the game */
+      @keyframes bob { 50% { transform: translateY(-2.5px); } }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes pulse { 50% { transform: scale(1.12); } }
+      @keyframes wobble { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+      @keyframes shimmer { to { stroke-dashoffset: -24; } }
+      @keyframes flicker { 50% { opacity: 0.35; } }
+      .bob { animation: bob 1.6s ease-in-out infinite; }
+      .spin { animation: spin 9s linear infinite; transform-box: fill-box; transform-origin: center; }
+      .pulse { animation: pulse 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .wobble { animation: wobble 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 20%; }
+      .shimmer { animation: shimmer 1.2s linear infinite; }
+      .flicker { animation: flicker 0.5s steps(2) infinite; }
+    </style>
+  </head>
+  <body>
+    <h1>Ideas: shields and enemies</h1>
+    <p class="lead">
+      A scratch page to choose from; nothing here is in the game yet. Each shield is drawn whole on three sides
+      and lost at the bottom left, as it looks in play. Pick one (or say what to mix), and the same for the
+      enemies, and this page goes.
+    </p>
+
+    <h2>1. Shields</h2>
+    <p class="lead">Today's are thin rings. Each of these has depth from gradients, and a lost one looks lost rather than faded.</p>
+    <div class="grid" id="shields"></div>
+
+    <h2>2. Enemies</h2>
+    <p class="lead">
+      Five families, two or three kinds in each, with the motion they would have. The game's word goes under each,
+      as now.
+    </p>
+    <div class="grid enemies" id="enemies"></div>
+
+    <h2>How the kinds could be used</h2>
+    <ul>
+      <li><b>Looks only</b> (simplest): any kind at random, or one family per lesson or per course. The game plays the same.</li>
+      <li><b>By the word</b>: short words come as darts, long ones as motherships, a word of this lesson's new letters glows.
+        The player learns to read the screen at a glance; I would start here.</li>
+      <li><b>By how they move</b>, still at the word's pace: saucers glide straight, critters weave, rocks tumble,
+        darts hang back then rush the last stretch. Same time to arrive, so the same fairness; more to watch.</li>
+      <li><b>With play of their own</b> (later, and a bigger change): a mothership that splits into two short words when shot;
+        a mine that, shot, clears the enemy nearest it; a rare golden one worth a shield back.</li>
+    </ul>
+
+    <script>
+      // Drawing helpers: angles in degrees, y down, as SVG has them. The lanes'
+      // directions from the ship: top left 225, top right 315, bottom right 45,
+      // bottom left 135 (the one lost here).
+      const LANES = [225, 315, 45, 135];
+      const LOST = 135;
+      const pt = (r, a) => [r * Math.cos((a * Math.PI) / 180), r * Math.sin((a * Math.PI) / 180)];
+      const f = (n) => n.toFixed(2);
+      const arc = (r, a0, a1) => {
+        const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1);
+        return `M${f(x0)},${f(y0)} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f(x1)},${f(y1)}`;
+      };
+      const sector = (r1, r2, a0, a1) => {
+        const [ax, ay] = pt(r2, a0), [bx, by] = pt(r2, a1), [cx, cy] = pt(r1, a1), [dx, dy] = pt(r1, a0);
+        const big = a1 - a0 > 180 ? 1 : 0;
+        return `M${f(ax)},${f(ay)} A${r2},${r2} 0 ${big} 1 ${f(bx)},${f(by)} L${f(cx)},${f(cy)} A${r1},${r1} 0 ${big} 0 ${f(dx)},${f(dy)} Z`;
+      };
+      const DEFS = `
+        <defs>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2.2" result="b" />
+            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <radialGradient id="crescent" cx="0" cy="0" r="50" gradientUnits="userSpaceOnUse">
+            <stop offset="0.78" stop-color="#59d8ff" stop-opacity="0" />
+            <stop offset="0.86" stop-color="#59d8ff" stop-opacity="0.45" />
+            <stop offset="0.97" stop-color="#d9fbff" stop-opacity="1" />
+            <stop offset="1" stop-color="#ffffff" stop-opacity="1" />
+          </radialGradient>
+          <radialGradient id="bubble" cx="0" cy="0" r="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0.55" stop-color="#59d8ff" stop-opacity="0" />
+            <stop offset="0.9" stop-color="#59d8ff" stop-opacity="0.16" />
+            <stop offset="1" stop-color="#9ff0ff" stop-opacity="0.5" />
+          </radialGradient>
+          <radialGradient id="sheen" cx="-18" cy="-24" r="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.35" />
+            <stop offset="0.5" stop-color="#ffffff" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="plate" cx="0" cy="0" r="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0.6" stop-color="#1d6fa8" />
+            <stop offset="1" stop-color="#8ff1ff" />
+          </radialGradient>
+          <pattern id="hex" width="9" height="15.6" patternUnits="userSpaceOnUse">
+            <path d="M4.5,0 L9,2.6 L9,7.8 L4.5,10.4 L0,7.8 L0,2.6 Z M4.5,10.4 L4.5,15.6" fill="none" stroke="#bff6ff" stroke-width="0.7" />
+          </pattern>
+          <linearGradient id="pylon" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset="1" stop-color="#3aa8e0" />
+          </linearGradient>
+          <radialGradient id="hull" cx="0.4" cy="0.35" r="0.7">
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset="0.5" stop-color="#ff7ac0" />
+            <stop offset="1" stop-color="#8a1c5a" />
+          </radialGradient>
+        </defs>`;
+      const ship = `<image href="../img/ship.svg" x="-15" y="-15" width="30" height="30" />`;
+      const card = (n, title, body, text) =>
+        `<div class="card"><svg class="stage" viewBox="-80 -80 160 160">${DEFS}${body}${ship}</svg><h3><span>${n}</span>${title}</h3><p>${text}</p></div>`;
+
+      const shields = [];
+
+      // A: today's, for comparison
+      shields.push(card("A", "Today's rings", LANES.map((a) => {
+        const [cx, cy] = pt(28, a), lost = a === LOST;
+        const [x0, y0] = pt(13, a - 90), [x1, y1] = pt(13, a + 90);
+        return `<path d="M${f(cx + x0)},${f(cy + y0)} A13,13 0 0 1 ${f(cx + x1)},${f(cy + y1)}" fill="none" stroke="#59d8ff" stroke-width="1.8" opacity="${lost ? 0.12 : 1}" filter="url(#glow)" />`;
+      }).join(""), "For comparison: thin, flat, the same brightness end to end."));
+
+      // B: deflector crescents
+      shields.push(card("B", "Deflector crescents", LANES.map((a) => a === LOST
+        ? `<path d="${sector(40, 49, a - 40, a + 40)}" fill="none" stroke="#59d8ff" stroke-width="0.6" stroke-dasharray="2 3" opacity="0.35" />`
+        : `<g filter="url(#glow)"><path d="${sector(38, 50, a - 40, a + 40)}" fill="url(#crescent)" /><path d="${arc(49.5, a - 36, a + 36)}" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.9" /></g>`).join(""),
+        "Thick curved plates, brightest at the outer edge and fading in towards the ship, like light on a lens. A lost one is a dotted outline: you see where it was."));
+
+      // C: energy bubble
+      shields.push(card("C", "Energy bubble", `<circle r="54" fill="url(#bubble)" /><circle r="54" fill="url(#sheen)" />` + LANES.map((a) => a === LOST
+        ? `<path d="M${pt(54, a - 30).map(f)} L${pt(48, a - 12).map(f)} L${pt(55, a + 2).map(f)} L${pt(47, a + 18).map(f)} L${pt(53, a + 32).map(f)}" fill="none" stroke="#ff7a7a" stroke-width="0.9" opacity="0.8" />`
+        : `<path d="${sector(51, 56, a - 42, a + 42)}" fill="#8ff1ff" opacity="0.85" filter="url(#glow)" />`).join(""),
+        "One translucent dome with a highlight, as glass; each quarter has a bright rim. A lost quarter cracks open, red at the break."));
+
+      // D: hex plates
+      shields.push(card("D", "Hex plates", LANES.map((a) => {
+        const id = `clip${a}`;
+        return `<clipPath id="${id}"><path d="${sector(38, 54, a - 40, a + 40)}" /></clipPath>` + (a === LOST
+          ? `<g clip-path="url(#${id})" opacity="0.18"><rect x="-80" y="-80" width="160" height="160" fill="url(#hex)" /></g><path d="${sector(46, 50, a - 6, a + 4)}" fill="#59d8ff" class="flicker" />`
+          : `<g filter="url(#glow)"><path d="${sector(38, 54, a - 40, a + 40)}" fill="url(#plate)" opacity="0.55" /><g clip-path="url(#${id})"><rect x="-80" y="-80" width="160" height="160" fill="url(#hex)" /></g></g>`);
+      }).join(""), "Armour of hexagon tiles, deep blue to bright at the edge. When lost, the tiles go dark and one flickers, as if failing."));
+
+      // E: pylons
+      shields.push(card("E", "Field pylons", LANES.map((a) => {
+        const [px, py] = pt(56, a);
+        const pylon = `<path d="M${f(px)},${f(py - 5)} L${f(px + 3)},${f(py)} L${f(px)},${f(py + 5)} L${f(px - 3)},${f(py)} Z" fill="${a === LOST ? "#2a3a5a" : "url(#pylon)"}" ${a === LOST ? "" : 'filter="url(#glow)"'} />`;
+        return a === LOST ? pylon
+          : `<path d="${arc(46, a - 38, a + 38)}" fill="none" stroke="#7ff6ff" stroke-width="3" stroke-dasharray="7 5" class="shimmer" opacity="0.85" filter="url(#glow)" /><path d="${arc(46, a - 38, a + 38)}" fill="none" stroke="#ffffff" stroke-width="0.6" />` + pylon;
+      }).join(""), "A small emitter in each corner holds a shimmering field in front of the ship. Lost, the emitter goes dark and the field is gone; the shimmer moves."));
+
+      // F: HUD rings
+      shields.push(card("F", "Targeting rings", LANES.map((a) => {
+        const lost = a === LOST, o = lost ? 0.15 : 1;
+        let ticks = "";
+        for (let t = a - 34; t <= a + 34; t += 8.5) {
+          const [x0, y0] = pt(52, t), [x1, y1] = pt(55.5, t);
+          ticks += `<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="#7ff6ff" stroke-width="0.8" />`;
+        }
+        return `<g opacity="${o}" ${lost ? "" : 'filter="url(#glow)"'}><path d="${arc(40, a - 36, a + 36)}" fill="none" stroke="#59d8ff" stroke-width="3.2" stroke-linecap="round" /><path d="${arc(47, a - 30, a + 30)}" fill="none" stroke="#bff6ff" stroke-width="1" />${ticks}</g>`;
+      }).join(""), "A heads-up display: a heavy arc, a fine one and tick marks, in the game's colours. Lost, the quarter goes faint. Sharp rather than soft."));
+
+      document.getElementById("shields").innerHTML = shields.join("");
+
+      // Enemies: each family with its kinds, and its motion.
+      const label = (text) => `<rect class="wordbox" x="${-text.length * 3.2 - 4}" y="15" width="${text.length * 6.4 + 8}" height="13" rx="3" /><text class="word" x="0" y="25">${text}</text>`;
+      const kind = (art, word, motion) => `<svg viewBox="-40 -24 80 56">${DEFS}<g class="${motion}">${art}</g>${label(word)}</svg>`;
+      const family = (n, title, kinds, text) =>
+        `<div class="card"><div class="row">${kinds.join("")}</div><h3><span>${n}</span>${title}</h3><p>${text}</p></div>`;
+
+      const enemies = [
+        family("1", "Saucers", [
+          kind(`<ellipse cx="0" cy="2" rx="22" ry="6" fill="url(#hull)" /><ellipse cx="0" cy="-3" rx="9" ry="7" fill="#b7ff8a" opacity="0.9" /><g fill="#fff">${[-14, -5, 5, 14].map((x) => `<circle cx="${x}" cy="3" r="1.2" />`).join("")}</g>`, "fast", "bob"),
+          kind(`<ellipse cx="0" cy="3" rx="26" ry="7" fill="#5b3fb0" /><ellipse cx="0" cy="0" rx="20" ry="5" fill="#8a6cff" /><rect x="-12" y="-8" width="24" height="7" rx="3.5" fill="#cbb8ff" /><g fill="#ffd23f" filter="url(#glow)">${[-20, -10, 0, 10, 20].map((x) => `<circle cx="${x}" cy="5" r="1.3" />`).join("")}</g>`, "mothership", "bob"),
+        ], "Today's pink saucer, and a wide mothership with running lights for long words. They glide and bob."),
+        family("2", "Darts", [
+          kind(`<path d="M0,-12 L9,10 L0,5 L-9,10 Z" fill="#ff5a5a" /><path d="M0,-12 L3,6 L0,5 L-3,6 Z" fill="#ffc0c0" /><circle cx="0" cy="9" r="2.5" fill="#ffd23f" filter="url(#glow)" />`, "jab", "pulse"),
+          kind(`<path d="M0,-11 L4,-2 L16,4 L4,4 L2,10 L-2,10 L-4,4 L-16,4 L-4,-2 Z" fill="#ffb020" /><path d="M0,-11 L2,0 L-2,0 Z" fill="#fff3c4" /><circle cx="-3" cy="11" r="1.6" fill="#7ff6ff" filter="url(#glow)" /><circle cx="3" cy="11" r="1.6" fill="#7ff6ff" filter="url(#glow)" />`, "quick", "pulse"),
+        ], "Small fighters, nose to the ship, engines glowing: for short words. They could hang back, then rush the last stretch."),
+        family("3", "Rocks", [
+          kind(`<path d="M-12,-6 L-4,-12 L8,-10 L14,-2 L11,9 L1,12 L-10,8 L-14,1 Z" fill="#8a8f9e" /><circle cx="-3" cy="-3" r="3" fill="#6b7080" /><circle cx="6" cy="4" r="2" fill="#6b7080" /><path d="M-12,-6 L-4,-12 L8,-10" fill="none" stroke="#c4c8d4" stroke-width="1" />`, "stone", "spin"),
+          kind(`<path d="M-11,-8 L0,-13 L10,-7 L13,4 L4,12 L-8,10 L-14,0 Z" fill="#9fd8ef" /><path d="M-11,-8 L0,-13 L10,-7" fill="none" stroke="#ffffff" stroke-width="1.2" /><circle cx="2" cy="1" r="3.5" fill="#6fb6d6" /><circle cx="-6" cy="5" r="1.8" fill="#6fb6d6" />`, "ice", "spin"),
+        ], "Tumbling asteroids, grey stone and blue ice. Turning slowly, they read as things drifting in, not ships hunting you."),
+        family("4", "Critters", [
+          kind(`<path d="M-12,0 Q-12,-13 0,-13 Q12,-13 12,0 Z" fill="#c77dff" opacity="0.85" /><path d="M-12,0 Q-12,-13 0,-13 Q12,-13 12,0" fill="none" stroke="#f0d6ff" stroke-width="1" />${[-8, -3, 2, 7].map((x, i) => `<path d="M${x},0 q${i % 2 ? 3 : -3},5 0,10 q${i % 2 ? -3 : 3},4 0,7" fill="none" stroke="#c77dff" stroke-width="1.6" />`).join("")}`, "drift", "wobble"),
+          kind(`<circle r="11" fill="#5fd068" /><circle r="11" fill="url(#sheen)" /><circle cx="0" cy="-1" r="5.5" fill="#fff" /><circle cx="1.5" cy="-1" r="2.6" fill="#1b2456" /><path d="M-11,4 q-4,6 -1,10 M11,4 q4,6 1,10" fill="none" stroke="#5fd068" stroke-width="2" />`, "blob", "wobble"),
+        ], "Living things: a jellyfish and a one-eyed blob. They sway as they come; the friendliest look, perhaps for the first lessons."),
+        family("5", "Mines", [
+          kind(`<g>${Array.from({ length: 8 }, (_, i) => { const [x, y] = pt(13, i * 45); return `<line x1="0" y1="0" x2="${f(x)}" y2="${f(y)}" stroke="#ff8a5a" stroke-width="2" />`; }).join("")}</g><circle r="8" fill="#b02a2a" /><circle r="3" fill="#ffd23f" class="flicker" filter="url(#glow)" />`, "boom", "pulse"),
+          kind(`<circle r="11" fill="none" stroke="#ff5a5a" stroke-width="3" /><circle r="11" fill="none" stroke="#ffd0d0" stroke-width="0.8" stroke-dasharray="3 3" class="shimmer" /><circle r="4" fill="#ff5a5a" filter="url(#glow)" class="flicker" />`, "ring", "pulse"),
+        ], "Spiked and ring mines that blink and pulse. With play of their own, shooting one could clear the enemy nearest it."),
+      ];
+      document.getElementById("enemies").innerHTML = enemies.join("");
+    </script>
+  </body>
+</html>
