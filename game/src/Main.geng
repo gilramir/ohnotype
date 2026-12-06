@@ -1347,7 +1347,25 @@ settingsActions model course =
 
 speedAction : Model -> Action
 speedAction model =
-    { label = tr model "ui.speed" "speed" (t model ("speeds." ++ speedName model.speed)), keys = [], msg = CycleSpeed }
+    { label = tr model "ui.speed" "speed" (speedAnimal model.speed ++ " " ++ t model ("speeds." ++ speedName model.speed)), keys = [], msg = CycleSpeed }
+
+
+{-| A speed as an animal, read at a glance by children and grown-ups alike,
+with its word after it. -}
+speedAnimal : Speed -> String
+speedAnimal speed =
+    when speed is
+        VerySlow ->
+            "🐌"
+
+        Slow ->
+            "🐢"
+
+        Normal ->
+            "🐇"
+
+        Fast ->
+            "🐆"
 
 
 {-| The language of the game's own text, as a list to choose from:

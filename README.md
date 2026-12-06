@@ -190,7 +190,8 @@ and ↓ for a lesson, and Enter to start it.
 ## Speed
 
 As in MasterType, the game can be played slower: Game speed on the menu (G)
-goes through very slow, slow, normal and fast, kept with the player's other
+goes through 🐌 very slow, 🐢 slow, 🐇 normal and 🐆 fast (an animal for a
+glance, a word for the reader), kept with the player's other
 settings. A slower game sends its enemies that much slower and further
 apart (`Game.Config.speed`), for a player still finding a lesson's keys; and
 after a lost round, "Play again, slower" (S) does both at once.
