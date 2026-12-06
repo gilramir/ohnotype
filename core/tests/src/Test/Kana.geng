@@ -25,9 +25,9 @@ suite =
         , check "し has three spellings, shi first" <| \_ ->
             Expect.equal [ "shi", "si", "ci" ] (Kana.spellings "し" Nothing |> Array.map .romaji)
         , check "ん before a consonant may be n" <| \_ ->
-            Expect.equal [ "n", "nn", "xn" ] (Kana.spellings "ん" (Just "じ") |> Array.map .romaji)
-        , check "ん before y, a vowel or the end may not" <| \_ ->
-            Expect.equal [ [ "nn", "xn" ], [ "nn", "xn" ], [ "nn", "xn" ] ]
+            Expect.equal [ "n", "nn", "n'", "xn" ] (Kana.spellings "ん" (Just "じ") |> Array.map .romaji)
+        , check "ん before y, a vowel or the end may not be n, and before a vowel not nn" <| \_ ->
+            Expect.equal [ [ "nn", "n'", "xn" ], [ "n'", "xn" ], [ "nn", "n'", "xn" ] ]
                 (Array.map (\next -> Kana.spellings "ん" next |> Array.map .romaji) [ Just "や", Just "い", Nothing ])
         , check "stages of kka for っか" <| \_ ->
             Expect.equal (Just [ "k", "っk", "っか" ])
@@ -46,6 +46,40 @@ suite =
             Expect.equal [ "completed", "completed" ] [ run "かんじ" "kannji", run "かんじ" "kanzi" ]
         , check "こんや: n alone before y is a miss" <| \_ ->
             Expect.equal [ "missed at 3", "completed" ] [ run "こんや" "konya", run "こんや" "konnya" ]
+        , check "units: ん joins a な-row unit after it" <| \_ ->
+            Expect.equal (Ok [ "お", "んな" ]) (Kana.units "おんな")
+        , check "ん as the kana pad types it" <| \_ ->
+            Expect.equal []
+                ([ { word = "おんな", romaji = "onna" }
+                 , { word = "おんな", romaji = "onnna" }
+                 , { word = "こんにちは", romaji = "konnichiha" }
+                 , { word = "こんにちは", romaji = "konnnichiha" }
+                 , { word = "たんに", romaji = "tanni" }
+                 , { word = "さんにん", romaji = "sanninn" }
+                 , { word = "さんにん", romaji = "sanninn" }
+                 , { word = "みんな", romaji = "minna" }
+                 , { word = "ほんや", romaji = "honnya" }
+                 , { word = "きんようび", romaji = "kinnyoubi" }
+                 , { word = "しんぶん", romaji = "shinbunn" }
+                 , { word = "しんぶん", romaji = "shinnbunn" }
+                 , { word = "にほん", romaji = "nihonn" }
+                 , { word = "かんたん", romaji = "kanntann" }
+                 , { word = "ほんだ", romaji = "honnda" }
+                 , { word = "パン", romaji = "pann" }
+                 , { word = "てんいん", romaji = "ten'inn" }
+                 , { word = "こんにゃく", romaji = "kon'nyaku" }
+                 , { word = "こんにゃく", romaji = "konnnyaku" }
+                 , { word = "にほん", romaji = "nihon'" }
+                 ]
+                    |> Array.keepIf (\c -> run c.word c.romaji /= "completed")
+                    |> Array.map .romaji
+                )
+        , check "konnyaku is こんやく, so it is a miss for こんにゃく" <| \_ ->
+            Expect.equal "missed at 4" (run "こんにゃく" "konnyaku")
+        , check "tennin is てんにん, so it is a miss for てんいん" <| \_ ->
+            Expect.equal "missed at 3" (run "てんいん" "tennin")
+        , check "view of おんな after onn: ん and the n of な" <| \_ ->
+            Expect.equal (Just "おんn") (viewAfter "おんな" "onn" |> Maybe.map (\v -> v.committed ++ v.composing))
         , check "ほん: a final ん needs nn" <| \_ ->
             Expect.equal [ "unfinished", "completed" ] [ run "ほん" "hon", run "ほん" "honn" ]
         , check "きって: kitte and kixtute" <| \_ ->

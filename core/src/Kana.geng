@@ -17,9 +17,11 @@ spelling a common IME accepts is accepted.
 
 A word is cut into **units**, the pieces that fill in as the player types: a
 kana, a kana with the small kana after it (きゃ, ファ), and a small っ together
-with the unit it doubles (っか, typed `kka`). ん is a unit of its own: `nn`
-always, or a single `n` when the next unit starts with a consonant other than
-`n` or `y`, as in `kanji`.
+with the unit it doubles (っか, typed `kka`). ん is `nn`, `n'` or `xn`, or a
+single `n` when a consonant other than `y` follows, as in `kanji`. Before a
+vowel `nn` is not ん: an IME reads `nne` as ん and ね, so きんえん is `kin'en`.
+Before the な row ん joins the unit after it, so that `onna` and `onnna` are
+both おんな: the first `n` is ん either way.
 
 Katakana is typed with the same romaji as hiragana, and ー with `-`.
 
@@ -131,12 +133,12 @@ units word =
                     []
                     chars
         in
-        -- っ joins the unit after it
+        -- っ joins the unit after it, and ん a unit that starts with n
         Array.foldr
             (\group acc ->
                 when Array.popFirst acc is
                     Just { first, rest } ->
-                        if group == "っ" || group == "ッ" then
+                        if group == "っ" || group == "ッ" || (isN group && startsWithN first) then
                             Array.pushFirst (group ++ first) rest
 
                         else
@@ -148,6 +150,17 @@ units word =
             []
             grouped
             |> Ok
+
+
+{-| Whether a unit starts with a kana of the な row (な, にゃ, ナ). -}
+startsWithN : String -> Bool
+startsWithN unit =
+    when String.popFirst (toHiragana unit) is
+        Just { first } ->
+            String.contains (String.fromChar first) "なにぬねの"
+
+        Nothing ->
+            False
 
 
 {-| One way to type a unit: the romaji, and what the unit looks like after
@@ -196,32 +209,60 @@ segmentsOf : String -> Maybe String -> Array (Array Segment)
 segmentsOf unit next =
     if isN unit then
         let
-            single =
+            starts =
                 when next is
                     Just following ->
-                        let
-                            starts =
-                                segmentsOf following Nothing
-                                    |> Array.map (\segs -> romajiOf segs |> String.takeFirst 1)
-                        in
-                        if not (Array.isEmpty starts) && Array.all (\s -> not (String.contains s "aiueony'-")) starts then
-                            [ [ { romaji = "n", kana = unit } ] ]
-
-                        else
-                            []
+                        segmentsOf following Nothing
+                            |> Array.map (\segs -> romajiOf segs |> String.takeFirst 1)
 
                     Nothing ->
                         []
+
+            startsWithAny letters =
+                Array.any (\s -> String.contains s letters) starts
+
+            single =
+                if not (Array.isEmpty starts) && not (startsWithAny "aiueony'-") then
+                    [ "n" ]
+
+                else
+                    []
+
+            -- before a vowel, nn is ん and the n of a な-row kana, as an IME reads it
+            double =
+                if startsWithAny "aiueo" then
+                    []
+
+                else
+                    [ "nn" ]
         in
-        single
-            ++ [ [ { romaji = "nn", kana = unit } ]
-               , [ { romaji = "xn", kana = unit } ]
-               ]
+        (single ++ double ++ [ "n'", "xn" ])
+            |> Array.map (\r -> [ { romaji = r, kana = unit } ])
 
     else
         when String.popFirst unit is
             Just { first, rest } ->
-                if isSokuon first && not (String.isEmpty rest) then
+                if isN (String.fromChar first) && not (String.isEmpty rest) then
+                    let
+                        after =
+                            segmentsOf rest next
+
+                        n r =
+                            { romaji = r, kana = String.fromChar first }
+
+                        -- onna: the first n is ん, the second starts な;
+                        -- but nnya is ん and や, so not before にゃ
+                        single =
+                            after
+                                |> Array.keepIf (\segs -> String.contains (romajiOf segs |> String.slice 1 2) "aiueo")
+                                |> Array.map (\segs -> Array.pushFirst (n "n") segs)
+                    in
+                    single
+                        ++ Array.mapAndFlatten
+                            (\r -> Array.map (\segs -> Array.pushFirst (n r) segs) after)
+                            [ "nn", "n'", "xn" ]
+
+                else if isSokuon first && not (String.isEmpty rest) then
                     let
                         after =
                             segmentsOf rest next

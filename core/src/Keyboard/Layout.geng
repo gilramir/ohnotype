@@ -1,12 +1,14 @@
 module Keyboard.Layout exposing
     ( DeadKey
     , Definition
+    , KeyDown
     , Keystroke
     , Layout
     , Level(..)
     , Output(..)
     , Script(..)
     , define
+    , fromKeyDown
     , id
     , keystrokes
     , name
@@ -25,7 +27,7 @@ right, each entry the key's outputs at its levels separated by single spaces:
 also gives `€` with AltGr. An entry may leave a level empty with `∅`, and
 `dead:^` makes the key at that level a dead key whose accent is `^`.
 
-@docs Layout, Script, Level, Keystroke, Output
+@docs Layout, Script, Level, Keystroke, Output, KeyDown, fromKeyDown
 @docs Definition, DeadKey, define
 @docs id, name, script
 @docs output, sequenceFor, same, keystrokes
@@ -329,3 +331,54 @@ same layout expected typed =
 keystrokes : Layout -> Array Keystroke
 keystrokes (Layout l) =
     Dict.keys l.outputs
+
+
+{-| What the game reads from a `keydown` event: `code`, `shiftKey`,
+`getModifierState("AltGraph")`, and `ctrlKey`, `altKey` and `metaKey`.
+-}
+type alias KeyDown =
+    { code : String
+    , shift : Bool
+    , altGraph : Bool
+    , ctrl : Bool
+    , alt : Bool
+    , meta : Bool
+    }
+
+
+{-| The keystroke a `keydown` types, or `Nothing` for one that types nothing.
+
+The level comes from the modifiers held **on this key's own keydown**, never
+from earlier keydowns: Shift, AltGr, Control and the rest arrive as keydowns of
+their own, ahead of the key they modify, and give `Nothing` here. A keydown
+that gives `Nothing` must be ignored, not counted as a miss, and it must leave
+the word being typed as it was: a Korean syllable waiting for Shift+T (the ㅆ
+of 겠) has to survive the Shift keydown before it.
+
+A chord with Control, Alt or Meta is a shortcut and gives `Nothing`, except
+that AltGr, which Windows reports as Control and Alt together, is a level.
+-}
+fromKeyDown : KeyDown -> Maybe Keystroke
+fromKeyDown event =
+    if not event.altGraph && (event.ctrl || event.alt || event.meta) then
+        Nothing
+
+    else
+        Key.fromCode event.code
+            |> Maybe.map
+                (\key ->
+                    { key = key
+                    , level =
+                        if event.shift && event.altGraph then
+                            ShiftAltGr
+
+                        else if event.altGraph then
+                            AltGr
+
+                        else if event.shift then
+                            Shift
+
+                        else
+                            Base
+                    }
+                )

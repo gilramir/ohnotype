@@ -68,6 +68,44 @@ suite =
         , check "view of 왔다 after ㅇㅗ" <| \_ ->
             Expect.equal (Just { done = "", current = "왔", rest = "다", committed = "", composing = "오" })
                 (viewAfter KoDubeolsik.layout "왔다" [ base KeyD, base KeyH ])
+        , check "keydowns: 뵙겠습니다 with Shift as its own keydown before Shift+T" <| \_ ->
+            Expect.equal "completed"
+                (runKeyDowns KoDubeolsik.layout
+                    "뵙겠습니다"
+                    [ press "KeyQ"
+                    , press "KeyH"
+                    , press "KeyL"
+                    , press "KeyQ"
+                    , press "KeyR"
+                    , press "KeyP"
+                    , shiftDown
+                    , shifted "KeyT"
+                    , press "KeyT"
+                    , press "KeyM"
+                    , press "KeyQ"
+                    , press "KeyS"
+                    , press "KeyL"
+                    , press "KeyE"
+                    , press "KeyK"
+                    ]
+                )
+        , check "keydowns: the syllable stays open across the Shift keydown" <| \_ ->
+            Expect.equal (Just { done = "", current = "겠", rest = "어", committed = "", composing = "게" })
+                (viewAfterKeyDowns KoDubeolsik.layout "겠어" [ press "KeyR", press "KeyP", shiftDown ])
+        , check "keydowns: Shift+T lands in the final" <| \_ ->
+            Expect.equal (Just { done = "겠", current = "어", rest = "", committed = "", composing = "겠" })
+                (viewAfterKeyDowns KoDubeolsik.layout "겠어" [ press "KeyR", press "KeyP", shiftDown, shifted "KeyT" ])
+        , check "keydowns: 있다 and 까 typed through" <| \_ ->
+            Expect.equal [ "completed", "completed" ]
+                [ runKeyDowns KoDubeolsik.layout "있다" [ press "KeyD", press "KeyL", shiftDown, shifted "KeyT", press "KeyE", press "KeyK" ]
+                , runKeyDowns KoDubeolsik.layout "까" [ shiftDown, shifted "KeyR", press "KeyK" ]
+                ]
+        , check "keydowns: all caps, Shift held mid-word" <| \_ ->
+            Expect.equal "completed"
+                (runKeyDowns UsQwerty.layout "SEOUL" [ shiftDown, shifted "KeyS", shifted "KeyE", shiftDown, shifted "KeyO", shifted "KeyU", shifted "KeyL" ])
+        , check "keydowns: a Control chord is not a keystroke and not a miss" <| \_ ->
+            Expect.equal "completed"
+                (runKeyDowns UsQwerty.layout "cat" [ press "KeyC", { noMods | code = "KeyA", ctrl = True }, press "KeyA", press "KeyT" ])
         , check "view before anything is typed" <| \_ ->
             Expect.equal (Just { done = "", current = "c", rest = "at", committed = "", composing = "" })
                 (viewAfter UsQwerty.layout "cat" [])
@@ -164,3 +202,41 @@ viewAfter layout word keys =
                 (Just (Typing.start t))
                 keys
                 |> Maybe.map Typing.view
+
+
+noMods : Layout.KeyDown
+noMods =
+    { code = "", shift = False, altGraph = False, ctrl = False, alt = False, meta = False }
+
+
+press : String -> Layout.KeyDown
+press code =
+    { noMods | code = code }
+
+
+shifted : String -> Layout.KeyDown
+shifted code =
+    { noMods | code = code, shift = True }
+
+
+shiftDown : Layout.KeyDown
+shiftDown =
+    { noMods | code = "ShiftLeft", shift = True }
+
+
+{-| The keystrokes keydowns type, leaving out the ones that type nothing, as
+the game must.
+-}
+strokesOf : Array Layout.KeyDown -> Array Keystroke
+strokesOf events =
+    Array.mapAndKeepJust Layout.fromKeyDown events
+
+
+runKeyDowns : Layout -> String -> Array Layout.KeyDown -> String
+runKeyDowns layout word events =
+    run layout word (strokesOf events)
+
+
+viewAfterKeyDowns : Layout -> String -> Array Layout.KeyDown -> Maybe Typing.View
+viewAfterKeyDowns layout word events =
+    viewAfter layout word (strokesOf events)

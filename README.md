@@ -36,6 +36,12 @@ anything. The layout the player picks in the game says what each key means.
 So the game knows exactly which key was meant and which was struck, and a
 player can practise Korean or Thai without installing either.
 
+**A keydown becomes a keystroke** with `Keyboard.Layout.fromKeyDown`, which
+reads the level from the modifiers held on that key's own keydown. Shift,
+AltGr and the other modifiers arrive as keydowns of their own and give no
+keystroke: the game ignores them, and they must not close or change the word
+being typed (a Korean syllable waiting for Shift+T has to survive the Shift).
+
 **A layout** (`Keyboard.Layout`) is four rows of entries, one per key, each
 the key's outputs at Base, Shift, AltGr and Shift+AltGr separated by spaces:
 
@@ -71,8 +77,10 @@ In Korean the last syllable stays open: after ㄱㅏㄴ in 가나 the game shows
 player has, and the game converts it as a Japanese IME does in romaji mode
 (`Kana`). `k` shows as `k` and `ka` as か. Every common spelling is accepted:
 `shi`/`si`/`ci` for し, `kitte`/`kixtute` for きって, `kya`/`kixya` for きゃ.
-ん is `nn`, or a single `n` before a consonant other than `n` or `y`
-(`kanji`). Katakana is typed like hiragana, and ー with `-`. Kanji is not
+ん follows the IME too: a single `n` before a consonant other than `y`
+(`kanji`, `onna`, `konnichiha`), `nn` or `n'` anywhere else, but before a
+vowel `nn` is ん plus a な-row kana, so きんえん is `kin'en`. A word-final ん
+needs `nn`, since an IME shows `ほn` until something settles it. Katakana is typed like hiragana, and ー with `-`. Kanji is not
 taught.
 
 Layouts so far: US QWERTY, Korean 두벌식, Thai Kedmanee. Layouts are Geng

@@ -13,7 +13,30 @@ import Test.Support exposing (check)
 suite : U.Suite
 suite =
     Test.Support.suite "Layout"
-        [ check "US: 47 keys at two levels, and Space" <| \_ ->
+        [ check "fromKeyDown: modifier keydowns type nothing" <| \_ ->
+            Expect.equal [ Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing ]
+                (Array.map (\code -> Layout.fromKeyDown { down | code = code, shift = True })
+                    [ "ShiftLeft", "ShiftRight", "ControlLeft", "AltLeft", "AltRight", "MetaLeft", "CapsLock" ]
+                )
+        , check "fromKeyDown: the level is read from the key's own keydown" <| \_ ->
+            Expect.equal
+                [ Just { key = KeyT, level = Base }
+                , Just { key = KeyT, level = Shift }
+                , Just { key = KeyE, level = AltGr }
+                , Just { key = KeyE, level = ShiftAltGr }
+                ]
+                [ Layout.fromKeyDown { down | code = "KeyT" }
+                , Layout.fromKeyDown { down | code = "KeyT", shift = True }
+                , Layout.fromKeyDown { down | code = "KeyE", altGraph = True, ctrl = True, alt = True }
+                , Layout.fromKeyDown { down | code = "KeyE", altGraph = True, shift = True }
+                ]
+        , check "fromKeyDown: shortcuts type nothing" <| \_ ->
+            Expect.equal [ Nothing, Nothing, Nothing ]
+                [ Layout.fromKeyDown { down | code = "KeyC", ctrl = True }
+                , Layout.fromKeyDown { down | code = "KeyC", meta = True }
+                , Layout.fromKeyDown { down | code = "KeyC", alt = True }
+                ]
+        , check "US: 47 keys at two levels, and Space" <| \_ ->
             Expect.equal 95 (Array.length (Layout.keystrokes UsQwerty.layout))
         , check "US: every printable ASCII character is typeable" <| \_ ->
             Expect.equal [] (untypeable UsQwerty.layout (codeRange 0x20 0x7E))
@@ -122,3 +145,8 @@ homeRowText layout =
                         a
             )
         |> String.join ""
+
+
+down : Layout.KeyDown
+down =
+    { code = "", shift = False, altGraph = False, ctrl = False, alt = False, meta = False }
