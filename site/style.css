@@ -122,11 +122,20 @@ button:focus-visible {
 
 .menu .logo {
   display: block;
-  width: min(100%, 40rem);
+  width: min(100%, 44rem);
   height: auto;
-  margin: -2rem 0 -3rem;
-  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
-  mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+  margin: -1rem 0 0;
+  /* its dark sky gives way to the page's, and only the edges fade, so the
+     ship at the top right shows */
+  mix-blend-mode: lighten;
+  -webkit-mask:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 90%, transparent);
+  mask-composite: intersect;
 }
 
 .settings {
@@ -761,4 +770,21 @@ button:focus-visible {
 
 .hud .thai-font .sample {
   display: none;
+}
+
+.credits {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.credits p {
+  margin: 0.3rem 0;
+}
+
+.credits a {
+  color: var(--accent);
 }

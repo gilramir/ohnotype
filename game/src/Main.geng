@@ -1062,7 +1062,7 @@ viewMenu model =
                        )
                 )
             )
-        , Html.div [ Attr.class "tools" ] (Array.map actionButton (keysAction model course ++ keyboardAction model course))
+        , Html.div [ Attr.class "tools" ] (Array.map actionButton (keyboardAction model course))
         , Html.h2 [] [ Html.text (t model "ui.lessons") ]
         , Html.ol [ Attr.class "lessons", Attr.lang (languageOf course) ]
             (Array.indexedMap
@@ -1082,6 +1082,11 @@ viewMenu model =
                 course.lessons
             )
         , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.menuHelp") ]
+        , Html.footer [ Attr.class "credits" ]
+            [ Html.p [] (withLink model "ui.creditsSource" "GitHub" "https://github.com/gilramir/ohnotype")
+            , Html.p [] (withLink model "ui.creditsGeng" "Geng" "https://geng-lang.org/")
+            , Html.p [] (withLink model "ui.creditsMasterType" "MasterType" "https://en.wikipedia.org/wiki/MasterType")
+            ]
         , if model.keyboardShown then
             Html.div [ Attr.class "modal" ]
                 [ viewKeyboard model course (Array.getProven model.choice.lesson course.lessons) [] ]
@@ -1317,6 +1322,24 @@ viewRound model round overlay =
             Html.text ""
         , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.playHelp") ]
         ]
+
+
+{-| A translation with a link where it says `{{link}}`, so each language
+places it in its own sentence. -}
+withLink : Model -> String -> String -> String -> Array (Html Msg)
+withLink model key text href =
+    String.split "{{link}}" (t model key)
+        |> Array.indexedMap
+            (\i part ->
+                if i == 0 then
+                    [ Html.text part ]
+
+                else
+                    [ Html.a [ Attr.href href, Attr.target "_blank", Attr.rel "noopener" ] [ Html.text text ]
+                    , Html.text part
+                    ]
+            )
+        |> Array.flatten
 
 
 percent : Float -> String
