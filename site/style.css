@@ -552,6 +552,29 @@ button:focus-visible {
   color: #ff6b6b;
 }
 
+/* A lost shield's notice keeps to the foot of the board, clear of the ship,
+   so its shields can be seen going down. */
+.arena > .overlay.damaged {
+  top: auto;
+  bottom: 1.5cqmin;
+  transform: translateX(-50%);
+  padding: 1.5cqmin 3cqmin;
+}
+
+.overlay.damaged h2 {
+  margin-bottom: 0.6cqmin;
+  font-size: 4cqmin;
+}
+
+.overlay.damaged p {
+  margin: 0.4cqmin 0;
+}
+
+.overlay.damaged .help {
+  margin-top: 0.4cqmin;
+  font-size: 0.8rem;
+}
+
 .buttons.calming {
   opacity: 0.35;
 }

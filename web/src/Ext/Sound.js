@@ -52,40 +52,55 @@ function noise(c, seconds, volume, cutoff, delay, dest, type) {
   source.start(c.currentTime + (delay || 0));
 }
 
-// A laser: two detuned oscillators diving from a high whine to a growl,
-// through a resonant filter that sweeps down with them, so it zaps rather
-// than beeps.
+// A laser: a clean tone diving from a whine to a hum, with a fast wobble
+// in it, and a quieter copy a moment later as its echo. Tonal through and
+// through, with no noise: noise is what makes a shot sound like a gun.
 function laser(c) {
-  var t = c.currentTime;
-  var length = 0.24;
-  var filter = c.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.Q.value = 5;
-  filter.frequency.setValueAtTime(5200, t);
-  filter.frequency.exponentialRampToValueAtTime(420, t + length);
-  var gain = c.createGain();
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.linearRampToValueAtTime(0.22, t + 0.006);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-  filter.connect(gain).connect(c.destination);
-  [["sawtooth", 0], ["square", 9]].forEach(function (voice) {
-    var osc = c.createOscillator();
-    osc.type = voice[0];
-    osc.detune.value = voice[1] * 10;
-    osc.frequency.setValueAtTime(2600, t);
-    osc.frequency.exponentialRampToValueAtTime(120, t + length);
-    // a fast wobble on the pitch, the "pew" in it
-    var wobble = c.createOscillator();
-    var depth = c.createGain();
-    wobble.frequency.value = 38;
-    depth.gain.value = 140;
-    wobble.connect(depth).connect(osc.frequency);
-    osc.connect(filter);
-    osc.start(t);
-    wobble.start(t);
-    osc.stop(t + length + 0.02);
-    wobble.stop(t + length + 0.02);
+  [[0, 0.16], [0.07, 0.05]].forEach(function (copy) {
+    var t = c.currentTime + copy[0];
+    var length = 0.2;
+    var gain = c.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(copy[1], t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    var filter = c.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 3800;
+    filter.connect(gain).connect(c.destination);
+    [["sine", 1], ["triangle", 1.5]].forEach(function (voice) {
+      var osc = c.createOscillator();
+      osc.type = voice[0];
+      osc.frequency.setValueAtTime(1700 * voice[1], t);
+      osc.frequency.exponentialRampToValueAtTime(240 * voice[1], t + length);
+      var wobble = c.createOscillator();
+      var depth = c.createGain();
+      wobble.frequency.value = 55;
+      depth.gain.value = 60 * voice[1];
+      wobble.connect(depth).connect(osc.frequency);
+      osc.connect(filter);
+      osc.start(t);
+      wobble.start(t);
+      osc.stop(t + length + 0.02);
+      wobble.stop(t + length + 0.02);
+    });
   });
+}
+
+// An enemy blowing up, once the beam reaches it: a soft, deep puff.
+function pop(c, delay) {
+  noise(c, 0.3, 0.16, 700, delay);
+  tone(c, "sine", 180, 50, 0.25, 0.12, delay);
+}
+
+// Something hitting a shield: a deep boom, a metallic clang of tones that
+// don't agree, a long rumble of noise and a crackle on top.
+function crash(c) {
+  tone(c, "sine", 140, 32, 0.7, 0.35);
+  [431, 617, 893, 1291].forEach(function (f, i) {
+    tone(c, i % 2 ? "square" : "triangle", f, f * 0.94, 0.45 - i * 0.06, 0.05);
+  });
+  noise(c, 0.9, 0.42, 1400);
+  noise(c, 0.25, 0.12, 3500, 0.02, null, "highpass");
 }
 
 var SOUNDS = {
@@ -97,16 +112,15 @@ var SOUNDS = {
   },
   shot: function (c) {
     laser(c);
-    // the enemy blowing up, as the laser reaches it
-    noise(c, 0.35, 0.28, 900, 0.09);
+    pop(c, 0.18);
   },
   shield: function (c) {
-    tone(c, "triangle", 320, 70, 0.4, 0.15);
-    noise(c, 0.35, 0.2, 500);
+    crash(c);
   },
   lose: function (c) {
-    tone(c, "sawtooth", 240, 35, 1.1, 0.12);
-    noise(c, 1.0, 0.3, 400);
+    crash(c);
+    tone(c, "sawtooth", 240, 35, 1.4, 0.12, 0.15);
+    noise(c, 1.4, 0.3, 400, 0.15);
   },
   win: function (c) {
     [523, 659, 784, 1047].forEach(function (f, i) {
