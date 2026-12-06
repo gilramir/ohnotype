@@ -1935,7 +1935,7 @@ viewMenu model =
                 )
             )
         , Html.div [ Attr.class "tools" ] (Array.map actionButton ([ speedAction model, shipAction model ] ++ keyboardAction model course))
-        , Html.h2 [] [ Html.text (t model "ui.lessons") ]
+        , Html.h2 [] [ Html.text (tr model "ui.lessonsIn" "language" (t model ("languageNames." ++ course.language))) ]
         , Html.div [ Attr.class "units" ]
             (Array.map
                 (\unit ->

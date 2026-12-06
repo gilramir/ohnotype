@@ -3,7 +3,6 @@
     "title": "Oh No! Type!",
     "tagline": "Type the word on each enemy before it reaches your ship.",
     "course": "Course",
-    "lessons": "Lessons",
     "keyboardNote": "The game reads the keys themselves, not what your computer's keyboard settings make of them, so there is nothing to set up: each key types what the course's keyboard says.",
     "playHelp": "Type the word on an enemy to shoot it. Backspace lets go of a word, Escape pauses.",
     "toGo": "{{n}} to go",
@@ -72,7 +71,8 @@
     "typingLanguage": "Typing language",
     "seeKeyboard": "See &keyboard",
     "pace": "Speed",
-    "ship": "S&hip: {{ship}}"
+    "ship": "S&hip: {{ship}}",
+    "lessonsIn": "{{language}} lessons"
   },
   "courses": {
     "en-us": "US QWERTY",
@@ -161,5 +161,12 @@
     "ring": "ring station",
     "ball": "typeball",
     "fighter": "fighter"
+  },
+  "languageNames": {
+    "en": "English",
+    "ko": "Korean",
+    "th": "Thai",
+    "ja": "Japanese",
+    "zh": "Chinese"
   }
 }
