@@ -52,38 +52,89 @@ function noise(c, seconds, volume, cutoff, delay, dest, type) {
   source.start(c.currentTime + (delay || 0));
 }
 
-// A laser: a clean tone diving from a whine to a hum, with a fast wobble
-// in it, and a quieter copy a moment later as its echo. Tonal through and
-// through, with no noise: noise is what makes a shot sound like a gun.
+// A shaped gain: a quick rise to peak, then a fall to silence at the end.
+function envelope(c, t, peak, attack, length) {
+  var g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(peak, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  g.connect(c.destination);
+  return g;
+}
+
+// An oscillator gliding from one frequency to another over its length.
+function glide(c, type, from, to, t, length) {
+  var o = c.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + length);
+  o.start(t);
+  o.stop(t + length + 0.05);
+  return o;
+}
+
+// The lasers, one picked at random for each shot so they do not tire: a
+// classic pew, a phaser, a zap, a ray gun, a blaster and a bloop. Each gives
+// its length, for the enemy's end to follow it.
+var LASERS = [
+  function pew(c, t) {
+    var length = 0.23;
+    glide(c, "square", 1800, 260, t, length).connect(envelope(c, t, 0.2, 0.003, length));
+    return length;
+  },
+  function phaser(c, t) {
+    var length = 0.4;
+    var f = c.createBiquadFilter();
+    f.type = "bandpass";
+    f.Q.value = 8;
+    f.frequency.setValueAtTime(4000, t);
+    f.frequency.exponentialRampToValueAtTime(300, t + length);
+    f.connect(envelope(c, t, 0.45, 0.005, length));
+    glide(c, "sawtooth", 900, 160, t, length).connect(f);
+    glide(c, "sawtooth", 905, 163, t, length).connect(f);
+    return length;
+  },
+  function zap(c, t) {
+    var length = 0.3;
+    var carrier = glide(c, "sine", 1300, 180, t, length);
+    var mod = glide(c, "sine", 3300, 450, t, length);
+    var depth = c.createGain();
+    depth.gain.setValueAtTime(2200, t);
+    depth.gain.exponentialRampToValueAtTime(30, t + length);
+    mod.connect(depth).connect(carrier.frequency);
+    carrier.connect(envelope(c, t, 0.26, 0.002, length));
+    return length;
+  },
+  function rayGun(c, t) {
+    var length = 0.42;
+    var o = glide(c, "triangle", 1600, 380, t, length);
+    var lfo = c.createOscillator();
+    var depth = c.createGain();
+    lfo.frequency.value = 32;
+    depth.gain.value = 260;
+    lfo.connect(depth).connect(o.frequency);
+    lfo.start(t);
+    lfo.stop(t + length + 0.05);
+    o.connect(envelope(c, t, 0.3, 0.004, length));
+    return length;
+  },
+  function blaster(c, t) {
+    var length = 0.27;
+    noise(c, 0.03, 0.22, 2500, t - c.currentTime, null, "highpass");
+    var g = envelope(c, t, 0.16, 0.002, length);
+    glide(c, "square", 700, 110, t, length).connect(g);
+    glide(c, "square", 712, 104, t, length).connect(g);
+    return length;
+  },
+  function bloop(c, t) {
+    var length = 0.22;
+    glide(c, "sine", 500, 1400, t, length).connect(envelope(c, t, 0.32, 0.01, length));
+    return length;
+  },
+];
+
 function laser(c) {
-  [[0, 0.16], [0.07, 0.05]].forEach(function (copy) {
-    var t = c.currentTime + copy[0];
-    var length = 0.2;
-    var gain = c.createGain();
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(copy[1], t + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    var filter = c.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 3800;
-    filter.connect(gain).connect(c.destination);
-    [["sine", 1], ["triangle", 1.5]].forEach(function (voice) {
-      var osc = c.createOscillator();
-      osc.type = voice[0];
-      osc.frequency.setValueAtTime(1700 * voice[1], t);
-      osc.frequency.exponentialRampToValueAtTime(240 * voice[1], t + length);
-      var wobble = c.createOscillator();
-      var depth = c.createGain();
-      wobble.frequency.value = 55;
-      depth.gain.value = 60 * voice[1];
-      wobble.connect(depth).connect(osc.frequency);
-      osc.connect(filter);
-      osc.start(t);
-      wobble.start(t);
-      osc.stop(t + length + 0.02);
-      wobble.stop(t + length + 0.02);
-    });
-  });
+  return LASERS[Math.floor(Math.random() * LASERS.length)](c, c.currentTime + 0.005);
 }
 
 // An enemy blowing up, once the beam reaches it: a soft, deep puff.
@@ -111,8 +162,7 @@ var SOUNDS = {
     tone(c, "sawtooth", 150, 110, 0.14, 0.07);
   },
   shot: function (c) {
-    laser(c);
-    pop(c, 0.18);
+    pop(c, laser(c) * 0.8);
   },
   shield: function (c) {
     crash(c);
@@ -128,6 +178,95 @@ var SOUNDS = {
     });
   },
 };
+
+// Danger, as it nears: an alarm for the enemy nearest a shield, and a
+// warble for the UFOs on the board. Each is a nearness from 0 (just come) to
+// 1 (at the shield), or below 0 for none; the game sends them as they change.
+// The alarm is a two-tone siren from two-thirds of the way in, and a rising
+// whoop when very close, each faster the closer it is. The warble is one
+// voice however many UFOs there are, louder and faster as the nearest comes.
+var danger = { alarm: -1, ufo: -1, timer: null, warble: null };
+var SIREN_FROM = 0.66;
+var WHOOP_FROM = 0.88;
+
+function alarmBeat() {
+  danger.timer = null;
+  var n = danger.alarm;
+  if (n < SIREN_FROM) {
+    return;
+  }
+  var c = audio();
+  if (c === null) {
+    return;
+  }
+  var t = c.currentTime + 0.01;
+  var period;
+  if (n < WHOOP_FROM) {
+    var near = (n - SIREN_FROM) / (WHOOP_FROM - SIREN_FROM);
+    [[960, 0], [740, 0.22]].forEach(function (pair) {
+      glide(c, "square", pair[0], pair[0], t + pair[1], 0.2).connect(envelope(c, t + pair[1], 0.05 + 0.04 * near, 0.01, 0.2));
+    });
+    period = 0.9 - 0.3 * near;
+  } else {
+    var close = (n - WHOOP_FROM) / (1 - WHOOP_FROM);
+    var lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 2000;
+    lp.connect(envelope(c, t, 0.1 + 0.06 * close, 0.05, 0.5));
+    glide(c, "sawtooth", 260, 820, t, 0.5).connect(lp);
+    period = 0.6 - 0.15 * close;
+  }
+  danger.timer = setTimeout(alarmBeat, period * 1000);
+}
+
+function warble(c, n) {
+  if (n < 0) {
+    if (danger.warble !== null) {
+      var w = danger.warble;
+      danger.warble = null;
+      w.gain.gain.setTargetAtTime(0.0001, c.currentTime, 0.08);
+      setTimeout(function () {
+        w.osc.stop();
+        w.lfo.stop();
+      }, 500);
+    }
+    return;
+  }
+  if (danger.warble === null) {
+    var osc = c.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = 620;
+    var lfo = c.createOscillator();
+    lfo.frequency.value = 7;
+    var depth = c.createGain();
+    depth.gain.value = 140;
+    lfo.connect(depth).connect(osc.frequency);
+    var gain = c.createGain();
+    gain.gain.value = 0.0001;
+    osc.connect(gain).connect(c.destination);
+    osc.start();
+    lfo.start();
+    danger.warble = { osc: osc, lfo: lfo, gain: gain };
+  }
+  danger.warble.gain.gain.setTargetAtTime(0.015 + 0.05 * n, c.currentTime, 0.1);
+  danger.warble.lfo.frequency.setTargetAtTime(6 + 6 * n, c.currentTime, 0.1);
+}
+
+function threat(alarm, ufo, succeed, fail) {
+  try {
+    var c = audio();
+    if (c !== null) {
+      danger.alarm = alarm;
+      if (alarm >= SIREN_FROM && danger.timer === null) {
+        alarmBeat();
+      }
+      warble(c, ufo);
+    }
+  } catch (e) {
+    // Danger that cannot sound is silence.
+  }
+  succeed({});
+}
 
 function play(name, succeed, fail) {
   try {

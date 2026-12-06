@@ -1,10 +1,10 @@
-module Sound exposing (Sound(..), music, play)
+module Sound exposing (Sound(..), music, play, threat)
 
 {-| The game's sounds, made on the spot with the Web Audio API, so the site
 has no sound files to load. A sound that cannot play (no Web Audio, or a page
 the player has not touched yet) is silence, never an error.
 
-@docs Sound, play, music
+@docs Sound, play, music, threat
 
 -}
 
@@ -54,6 +54,15 @@ music on =
     musicExtern on
 
 
+{-| How near danger is, for its sounds: the enemy nearest a shield, for the
+alarm, and the nearest UFO, for its warble, each from 0 (just come) to 1 (at
+the shield), or below 0 for none. Send it as it changes; -1 and -1 is quiet.
+-}
+threat : { alarm : Float, ufo : Float } -> Task x {}
+threat danger =
+    threatExtern danger.alarm danger.ufo
+
+
 -- EXTERNS
 
 
@@ -63,3 +72,7 @@ musicExtern : Bool -> Task x {}
 
 @extern(js, "Sound", "play")
 playExtern : String -> Task x {}
+
+
+@extern(js, "Sound", "threat")
+threatExtern : Float -> Float -> Task x {}

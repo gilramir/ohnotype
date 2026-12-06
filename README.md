@@ -274,10 +274,21 @@ with Go on and Quit. For its first ¾ second it takes no keys, so letters typed
 in a hurry as the shield went do not press its buttons.
 
 The sounds and the music are made on the spot with Web Audio (`web/`'s
-`Sound`), so the site has no sound files: the laser is two detuned
-oscillators diving through a sweeping resonant filter, and the music an
-eight-bar loop in A minor that plays while a round is played. Sound and music
-each have a setting, kept with the others.
+`Sound`), so the site has no sound files. Each shot is one of six lasers at
+random (a pew, a phaser, a zap, a ray gun, a blaster, a bloop), so they do not
+tire, and the enemy's end follows it. Danger sounds as it nears
+(`Sound.threat`, sent as it changes): from two-thirds of the way to a shield,
+a two-tone siren for the nearest enemy, and a rising whoop when it is very
+close, each faster the closer it comes; and one UFO warble however many UFOs
+are on the board, louder as the nearest comes. All of it is quiet while the
+round waits. The music is an eight-bar loop in A minor that plays while a
+round is played. Sound and music each have a setting, kept with the others.
+
+The ship is the player's choice (Ship on the menu, H): a ring station, whose
+ring turns slowly while its turret aims (the first), a typewriter's typeball
+with letters of every course on it, or a fighter. What turns aims at the
+enemy being typed, and at the one just shot while its laser shows, the short
+way round, and at rest points up.
 
 The stars behind the page are `site/stars.js`, a canvas apart from the game: a
 slow flight through a field of stars, still for a player whose system asks

@@ -51,6 +51,7 @@ type alias Model =
     , display : String
     , browserLanguages : Array String
     , speed : Speed
+    , ship : Ship
     , screen : Screen
     , choice : Choice
     , sound : Bool
@@ -142,6 +143,33 @@ allSpeeds =
     [ VerySlow, Slow, Normal, Fast ]
 
 
+{-| The player's ship, as they choose: a ring station whose turret turns to
+fire (the first), a typewriter's typeball, or a fighter.
+-}
+type Ship
+    = Ring
+    | Ball
+    | Fighter
+
+
+shipName : Ship -> String
+shipName ship =
+    when ship is
+        Ring ->
+            "ring"
+
+        Ball ->
+            "ball"
+
+        Fighter ->
+            "fighter"
+
+
+allShips : Array Ship
+allShips =
+    [ Ring, Ball, Fighter ]
+
+
 type Screen
     = Menu
     | InPlay Round
@@ -186,6 +214,7 @@ type Msg
     | ToggleThaiFont
     | ToggleKeys
     | CycleSpeed
+    | CycleShip
     | SetDisplay String
     | Preferred (Array String)
     | Slower Choice
@@ -211,6 +240,7 @@ init =
         , display = "auto"
         , browserLanguages = []
         , speed = Normal
+        , ship = Ring
         , screen = Menu
         , choice = { course = Courses.english, lesson = 0 }
         , sound = True
@@ -248,7 +278,7 @@ settingsKey =
     "ohnotype.settings"
 
 
-{-| The settings as stored: `sound=on;music=on;thai=looped;keys=on;speed=normal;ui=auto`. -}
+{-| The settings as stored: `sound=on;music=on;thai=looped;keys=on;speed=normal;ship=ring;ui=auto`. -}
 encodeSettings : Model -> String
 encodeSettings model =
     "sound="
@@ -267,6 +297,8 @@ encodeSettings model =
         ++ onOff model.keysShown
         ++ ";speed="
         ++ speedName model.speed
+        ++ ";ship="
+        ++ shipName model.ship
         ++ ";ui="
         ++ model.display
 
@@ -308,6 +340,14 @@ decodeSettings stored model =
                         when Array.findFirst (\sp -> speedName sp == name) allSpeeds is
                             Just found ->
                                 { m | speed = found.value }
+
+                            Nothing ->
+                                meant Reason.Stored m
+
+                    [ "ship", name ] ->
+                        when Array.findFirst (\sh -> shipName sh == name) allShips is
+                            Just found ->
+                                { m | ship = found.value }
 
                             Nothing ->
                                 meant Reason.Stored m
@@ -360,7 +400,7 @@ applyPlayers players model =
             players.current
 
         settled =
-            decodeSettings player.settings { model | sound = True, music = True, thaiFont = Looped, keysShown = True, speed = Normal, display = "auto" }
+            decodeSettings player.settings { model | sound = True, music = True, thaiFont = Looped, keysShown = True, speed = Normal, ship = Ring, display = "auto" }
 
         course =
             Courses.all
@@ -584,7 +624,7 @@ update msg model =
 
         else
             after
-    , command = Command.batch [ result.command, musicFor model result.model ]
+    , command = Command.batch [ result.command, musicFor model result.model, threatFor model result.model ]
     }
 
 
@@ -635,6 +675,47 @@ screenName screen =
 
         Results _ ->
             "results"
+
+
+{-| How near danger is, for its sounds (`Sound.threat`): the enemy nearest a
+shield, and the nearest UFO, while a round is in play and sound is on;
+quiet otherwise.
+-}
+threatOf : Model -> { alarm : Float, ufo : Float }
+threatOf model =
+    let
+        nearest enemies =
+            Array.foldl (\e best -> max best e.distance) -1 enemies
+
+        -- in steps, so it is sent as it changes, not every frame
+        stepped x =
+            if x < 0 then
+                -1
+
+            else
+                toFloat (Math.round (x * 40)) / 40
+    in
+    when model.screen is
+        InPlay round ->
+            if model.sound then
+                { alarm = stepped (nearest round.game.enemies)
+                , ufo = stepped (nearest (Array.keepIf (\e -> (lookOf e).kind == "saucer") round.game.enemies))
+                }
+
+            else
+                { alarm = -1, ufo = -1 }
+
+        _ ->
+            { alarm = -1, ufo = -1 }
+
+
+threatFor : Model -> Model -> Command Msg
+threatFor before after =
+    if threatOf before == threatOf after then
+        Command.none
+
+    else
+        Command.perform (Sound.threat (threatOf after) |> Task.map (\_ -> Played))
 
 
 musicFor : Model -> Model -> Command Msg
@@ -784,6 +865,9 @@ react msg model =
                             other ->
                                 other
                 }
+
+        CycleShip ->
+            saveSettings { model | ship = cycle model.ship allShips }
 
         SetDisplay code ->
             saveSettings (withTranslations { model | display = code })
@@ -1376,12 +1460,17 @@ deletingActions model name =
 
 settingsActions : Model -> Course -> Array Action
 settingsActions model course =
-    thaiFontAction model course ++ keysAction model course ++ [ soundAction model, musicAction model, speedAction model ]
+    thaiFontAction model course ++ keysAction model course ++ [ soundAction model, musicAction model, speedAction model, shipAction model ]
 
 
 speedAction : Model -> Action
 speedAction model =
     { label = tr model "ui.speed" "speed" (speedAnimal model.speed ++ " " ++ t model ("speeds." ++ speedName model.speed)), keys = [], msg = CycleSpeed }
+
+
+shipAction : Model -> Action
+shipAction model =
+    { label = tr model "ui.ship" "ship" (t model ("ships." ++ shipName model.ship)), keys = [], msg = CycleShip }
 
 
 {-| A speed as an animal, read at a glance by children and grown-ups alike,
@@ -1845,7 +1934,7 @@ viewMenu model =
                        )
                 )
             )
-        , Html.div [ Attr.class "tools" ] (Array.map actionButton ([ speedAction model ] ++ keyboardAction model course))
+        , Html.div [ Attr.class "tools" ] (Array.map actionButton ([ speedAction model, shipAction model ] ++ keyboardAction model course))
         , Html.h2 [] [ Html.text (t model "ui.lessons") ]
         , Html.div [ Attr.class "units" ]
             (Array.map
@@ -2293,15 +2382,7 @@ viewRound model round overlay =
             )
         , Html.div [ Attr.class "arena", Attr.lang (languageOf course) ]
             (Array.flatten
-                [ [ Html.img
-                        ([ Attr.src "img/ship.svg"
-                         , Attr.alt ""
-                         , Attr.classList [ { name = "ship", on = True }, { name = "down", on = not game.shipAlive } ]
-                         ]
-                            ++ at middle
-                        )
-                        []
-                  ]
+                [ [ viewShip model.ship game ]
                 , Array.indexedMap (viewShield game) game.shields
                 , Array.map (viewEnemy game) game.enemies
                 , Array.mapAndKeepJust (viewEffect game) game.effects
@@ -2468,6 +2549,76 @@ lookOf enemy =
 
     else
         { sprite = "img/enemy.svg", kind = "saucer" }
+
+
+{-| The player's ship. What turns (the ring station's turret, or all of the
+typeball or the fighter) aims at the enemy being typed, and at the one just
+shot while its laser shows, and at rest points up. The ring itself turns
+slowly all the time.
+-}
+viewShip : Ship -> Game -> Html Msg
+viewShip ship game =
+    let
+        aimedLane =
+            when game.locked |> Maybe.andThen (\id -> Array.findFirst (\e -> e.id == id) game.enemies) is
+                Just found ->
+                    Just found.value.lane
+
+                Nothing ->
+                    meant Reason.Absent
+                        (game.effects
+                            |> Array.keepIf (\shown -> game.clock - shown.at < 350)
+                            |> Array.mapAndKeepJust
+                                (\shown ->
+                                    when shown.effect is
+                                        Laser where_ ->
+                                            Just where_.lane
+
+                                        _ ->
+                                            Nothing
+                                )
+                            |> Array.last
+                        )
+
+        angle =
+            when aimedLane is
+                -- the short way round: from -180 to 180
+                Just lane ->
+                    modBy 360 (heading lane - 90 + 180) - 180
+
+                Nothing ->
+                    meant Reason.Absent 0
+
+        turning src =
+            Html.img
+                [ Attr.src src
+                , Attr.alt ""
+                , Attr.class "turns"
+                , Attr.style "transform" ("rotate(" ++ String.fromInt angle ++ "deg)")
+                ]
+                []
+    in
+    Html.div
+        ([ Attr.classList
+            [ { name = "ship", on = True }
+            , { name = "ship-" ++ shipName ship, on = True }
+            , { name = "down", on = not game.shipAlive }
+            ]
+         ]
+            ++ at middle
+        )
+        (when ship is
+            Ring ->
+                [ Html.img [ Attr.src "img/ship-ring.svg", Attr.alt "", Attr.class "ring" ] []
+                , turning "img/ship-turret.svg"
+                ]
+
+            Ball ->
+                [ turning "img/ship-ball.svg" ]
+
+            Fighter ->
+                [ turning "img/ship-fighter.svg" ]
+        )
 
 
 {-| How far a dart is turned to face its way, from its nose's right: along

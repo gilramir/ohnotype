@@ -322,8 +322,36 @@ button:focus-visible {
 
 .ship {
   width: 14cqmin;
+  height: 14cqmin;
   filter: drop-shadow(0 0 1.2cqmin #59d8ff88);
   transition: opacity 0.4s;
+}
+
+/* The ship's parts, one over the other: what turns aims at its enemy and
+   swings back; the ring station's ring turns slowly all the time. */
+.ship img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ship .turns {
+  transition: transform 0.14s ease-out;
+}
+
+.ship-fighter .turns {
+  transition: transform 0.3s ease-in-out;
+}
+
+.ship .ring {
+  animation: ring-turns 40s linear infinite;
+}
+
+@keyframes ring-turns {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .ship.down {

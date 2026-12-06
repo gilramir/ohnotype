@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="116 116 68 68">
+  <!-- A typewriter's typeball, letters of every course on it; 中 at the top faces where it fires -->
+  <defs><radialGradient id="hull" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#e8f1ff"/><stop offset=".55" stop-color="#7f9fd6"/><stop offset="1" stop-color="#2b3d6e"/></radialGradient><radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#7ff6ff"/><stop offset="1" stop-color="#1aa6c9"/></radialGradient><radialGradient id="ball" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fdfdff"/><stop offset=".5" stop-color="#b9c6e6"/><stop offset="1" stop-color="#4a5a8c"/></radialGradient><linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d7bb8"/><stop offset=".5" stop-color="#dfe8ff"/><stop offset="1" stop-color="#5d7bb8"/></linearGradient></defs>
+  <circle cx="150" cy="150" r="30" fill="url(#ball)" stroke="#1d2a4f" stroke-width="2.5"/>
+  <g font-family="Noto Sans, Noto Sans KR, Noto Sans Thai, Noto Sans JP, Noto Sans SC, sans-serif">
+    <text x="135.6" y="136" font-size="7" text-anchor="middle" fill="#2b3d6e">A</text>
+    <text x="145.5" y="136" font-size="7" text-anchor="middle" fill="#2b3d6e">가</text>
+    <text x="155.4" y="136" font-size="7" text-anchor="middle" fill="#2b3d6e">ก</text>
+    <text x="165.3" y="136" font-size="7" text-anchor="middle" fill="#2b3d6e">あ</text>
+    <text x="134.2" y="148" font-size="9" text-anchor="middle" fill="#2b3d6e">あ</text>
+    <text x="145.1" y="148" font-size="9" text-anchor="middle" fill="#2b3d6e">中</text>
+    <text x="155.9" y="148" font-size="9" text-anchor="middle" fill="#2b3d6e">B</text>
+    <text x="166.8" y="148" font-size="9" text-anchor="middle" fill="#2b3d6e">나</text>
+    <text x="134.2" y="160" font-size="9" text-anchor="middle" fill="#2b3d6e">나</text>
+    <text x="145.1" y="160" font-size="9" text-anchor="middle" fill="#2b3d6e">ข</text>
+    <text x="155.9" y="160" font-size="9" text-anchor="middle" fill="#2b3d6e">A</text>
+    <text x="166.8" y="160" font-size="9" text-anchor="middle" fill="#2b3d6e">가</text>
+    <text x="135.6" y="172" font-size="7" text-anchor="middle" fill="#2b3d6e">가</text>
+    <text x="145.5" y="172" font-size="7" text-anchor="middle" fill="#2b3d6e">ก</text>
+    <text x="155.4" y="172" font-size="7" text-anchor="middle" fill="#2b3d6e">あ</text>
+    <text x="165.3" y="172" font-size="7" text-anchor="middle" fill="#2b3d6e">中</text>
+    <text x="150" y="129" font-size="11" font-weight="700" text-anchor="middle" fill="#c58a00">中</text>
+  </g>
+</svg>

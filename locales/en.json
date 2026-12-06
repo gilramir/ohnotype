@@ -71,7 +71,8 @@
     "nothingYet": "Nothing played yet",
     "typingLanguage": "Typing language",
     "seeKeyboard": "See &keyboard",
-    "pace": "Speed"
+    "pace": "Speed",
+    "ship": "S&hip: {{ship}}"
   },
   "courses": {
     "en-us": "US QWERTY",
@@ -155,5 +156,10 @@
     "slow": "slow",
     "normal": "normal",
     "fast": "fast"
+  },
+  "ships": {
+    "ring": "ring station",
+    "ball": "typeball",
+    "fighter": "fighter"
   }
 }
