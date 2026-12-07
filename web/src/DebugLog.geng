@@ -1,0 +1,39 @@
+module DebugLog exposing (copy, save)
+
+{-| Copying the game's debug log for a player to send in a bug report.
+
+@docs copy, save
+
+-}
+
+import Task exposing (Task)
+
+
+{-| Copy the log to the clipboard, after a header the browser fills in: the
+time, the page's address, the browser (`navigator.userAgent`), its
+languages and the window's size, as a bug report needs. Succeeds with
+whether it was copied; when the browser will not, the game shows the text to
+copy by hand.
+-}
+copy : String -> Task x Bool
+copy log =
+    copyExtern log
+
+
+{-| Save the log, after the same header, as a text file the browser
+downloads (`ohnotype-debug-<time>.txt`), to attach to an issue or an email.
+-}
+save : String -> Task x {}
+save log =
+    saveExtern log
+
+
+-- EXTERNS
+
+
+@extern(js, "DebugLog", "copy")
+copyExtern : String -> Task x Bool
+
+
+@extern(js, "DebugLog", "save")
+saveExtern : String -> Task x {}

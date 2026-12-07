@@ -9,6 +9,7 @@ import Browser
 import Browser.Events
 import Command exposing (Command, Listener)
 import Courses
+import DebugLog
 import Dict
 import Game exposing (Cue(..), Effect(..), Game, Status(..))
 import Html exposing (Html)
@@ -62,7 +63,25 @@ type alias Model =
     , keyboardShown : Bool
     , players : Players
     , panel : Panel
+    , debug : Debug
     }
+
+
+{-| The debug log, for a player to send with a bug report: whether it is
+kept, its last `debugLength` events, oldest first, and what came of the last
+copy (`Nothing` before any; `Just False` when the browser would not copy it,
+so the page shows the text instead).
+-}
+type alias Debug =
+    { on : Bool
+    , events : Array String
+    , copied : Maybe Bool
+    }
+
+
+debugLength : Int
+debugLength =
+    1000
 
 
 {-| The players' panel over the menu: choosing who plays (the one picked, by
@@ -195,6 +214,10 @@ type Msg
     | SubmitName
     | ChoosePlayer String
     | DeletePlayer String
+    | ToggleDebug
+    | CopyDebug
+    | SaveDebug
+    | CopiedDebug Bool
     | Played
 
 
@@ -222,6 +245,7 @@ init =
         , keyboardShown = False
         , players = { current = Players.blank, others = [] }
         , panel = NoPanel
+        , debug = { on = False, events = [], copied = Nothing }
         }
     , command =
         Command.batch
@@ -269,6 +293,8 @@ encodeSettings model =
         ++ speedName model.speed
         ++ ";ui="
         ++ model.display
+        ++ ";debug="
+        ++ onOff model.debug.on
 
 
 {-| Stored settings over the model's; what is missing or unknown is left as
@@ -314,6 +340,20 @@ decodeSettings stored model =
 
                     [ "ui", code ] ->
                         { m | display = code }
+
+                    [ "debug", "on" ] ->
+                        let
+                            debug =
+                                m.debug
+                        in
+                        { m | debug = { debug | on = True } }
+
+                    [ "debug", "off" ] ->
+                        let
+                            debug =
+                                m.debug
+                        in
+                        { m | debug = { debug | on = False } }
 
                     _ ->
                         m
@@ -580,12 +620,305 @@ update msg model =
     { model =
         -- the keyboard's picture belongs to the screen it was opened on
         if screenName model.screen /= screenName result.model.screen then
-            { after | keyboardShown = False }
+            logged msg model { after | keyboardShown = False }
 
         else
-            after
+            logged msg model after
     , command = Command.batch [ result.command, musicFor model result.model, threatFor model result.model ]
     }
+
+
+{-| The model after a message, with what it did in the debug log, when the
+log is kept: the last `debugLength` events, each with the page's time.
+-}
+logged : Msg -> Model -> Model -> Model
+logged msg before after =
+    if after.debug.on then
+        let
+            debug =
+                after.debug
+
+            stamp text =
+                seconds after.now ++ " " ++ text
+
+            events =
+                debug.events ++ Array.map stamp (debugEvents msg before after)
+        in
+        { after | debug = { debug | events = Array.dropFirst (Array.length events - debugLength) events } }
+
+    else
+        after
+
+
+{-| A time in seconds, to the hundredth: `12.34s`. -}
+seconds : Float -> String
+seconds ms =
+    let
+        hundredths =
+            Math.round (ms / 10)
+    in
+    String.fromInt (hundredths // 100) ++ "." ++ String.padLeft 2 '0' (String.fromInt (modBy 100 hundredths)) ++ "s"
+
+
+{-| What a message did, for the debug log: keys as the browser gave them and
+what the game made of them, enemies coming and going, rounds and screens, and
+the settings. The frames themselves are left out, being sixty a second, and
+names the players type, being theirs.
+-}
+debugEvents : Msg -> Model -> Model -> Array String
+debugEvents msg before after =
+    let
+        screens =
+            if screenName before.screen /= screenName after.screen then
+                [ "screen: " ++ screenName before.screen ++ " → " ++ screenName after.screen ]
+
+            else
+                []
+
+        what =
+            when msg is
+                Frame _ ->
+                    []
+
+                KeyPressed event ->
+                    [ "key: code="
+                        ++ event.code
+                        ++ " key="
+                        ++ event.key
+                        ++ flags event
+                        ++ " on "
+                        ++ screenName before.screen
+                    ]
+                        ++ typingEvents before after
+
+                Blurred ->
+                    [ "the page lost the keyboard's focus" ]
+
+                Listening _ ->
+                    []
+
+                PickLanguage language ->
+                    [ "typing language: " ++ language ]
+
+                PickCourse course ->
+                    [ "course: " ++ course.id ]
+
+                Select choice ->
+                    [ "lesson chosen: " ++ lessonName choice ]
+
+                Start choice ->
+                    [ "start: " ++ lessonName choice ]
+
+                Started started ->
+                    [ "round: "
+                        ++ lessonName started.choice
+                        ++ " · speed "
+                        ++ speedName after.speed
+                        ++ " · reads "
+                        ++ (when started.choice.course.reads is
+                                Lesson.Places ->
+                                    "key places"
+
+                                Lesson.Characters ->
+                                    "characters"
+                           )
+                    ]
+
+                Resume ->
+                    [ "resume" ]
+
+                ToMenu ->
+                    [ "to the menu" ]
+
+                ToMenuAt choice ->
+                    [ "to the menu at " ++ lessonName choice ]
+
+                Slower choice ->
+                    [ "again, slower: " ++ lessonName choice ]
+
+                SetDisplay code ->
+                    [ "display language: " ++ code ]
+
+                Preferred tags ->
+                    [ "browser languages: " ++ String.join ", " tags ]
+
+                Loaded _ ->
+                    [ "loaded: " ++ String.fromInt (Array.length (Players.all after.players)) ++ " players" ]
+
+                SetPanel _ ->
+                    [ "players' panel" ]
+
+                TypedName _ ->
+                    []
+
+                ToggleDebug ->
+                    [ "debug log on" ]
+
+                CopiedDebug done ->
+                    [ "copied: "
+                        ++ (if done then
+                                "yes"
+
+                            else
+                                "no"
+                           )
+                    ]
+
+                Played ->
+                    []
+
+                _ ->
+                    []
+
+        settings =
+            if encodeSettings before /= encodeSettings after then
+                [ "settings: " ++ encodeSettings after ]
+
+            else
+                []
+    in
+    what ++ settings ++ screens ++ enemyEvents before after
+
+
+{-| A key's modifiers, for the log: ` +shift +altgr`. -}
+flags : KeyDown -> String
+flags event =
+    [ { on = event.shift, name = " +shift" }
+    , { on = event.altGraph, name = " +altgr" }
+    , { on = event.ctrl, name = " +ctrl" }
+    , { on = event.alt, name = " +alt" }
+    , { on = event.meta, name = " +meta" }
+    ]
+        |> Array.keepIf .on
+        |> Array.map .name
+        |> String.join ""
+
+
+lessonName : Choice -> String
+lessonName choice =
+    choice.course.id ++ " #" ++ String.fromInt choice.lesson ++ " " ++ (Array.getProven choice.lesson choice.course.lessons).id
+
+
+{-| The round a screen shows, if any. -}
+roundOf : Screen -> Maybe Round
+roundOf screen =
+    when screen is
+        InPlay round ->
+            Just round
+
+        Paused round ->
+            Just round
+
+        Damaged damaged ->
+            Just damaged.round
+
+        Results round ->
+            Just round
+
+        Menu ->
+            Nothing
+
+
+{-| What a keystroke did in a round: a miss, and the word being typed as it
+now shows (what is done, the unit being typed, and the composing text, as a
+Korean or Japanese input method would show it).
+-}
+typingEvents : Model -> Model -> Array String
+typingEvents before after =
+    when { b = roundOf before.screen, a = roundOf after.screen } is
+        { b = Just was, a = Just now } ->
+            let
+                missed =
+                    if now.game.stats.misses > was.game.stats.misses then
+                        [ "  miss" ]
+
+                    else
+                        []
+
+                typing =
+                    when now.game.locked |> Maybe.andThen (\id -> Array.findFirst (\e -> e.id == id) now.game.enemies) is
+                        Just found ->
+                            let
+                                shown =
+                                    Typing.view found.value.progress
+                            in
+                            [ "  typing #"
+                                ++ String.fromInt found.value.id
+                                ++ " \""
+                                ++ found.value.progress.target.word
+                                ++ "\": done \""
+                                ++ shown.done
+                                ++ "\" unit "
+                                ++ String.fromInt found.value.progress.unit
+                                ++ " stroke "
+                                ++ String.fromInt found.value.progress.stroke
+                                ++ " shows \""
+                                ++ shown.committed
+                                ++ "|"
+                                ++ shown.composing
+                                ++ "\""
+                            ]
+
+                        Nothing ->
+                            meant Reason.Absent []
+            in
+            missed ++ typing
+
+        _ ->
+            []
+
+
+{-| Enemies that came or went between two models: sent, shot, or come to a
+shield or the ship.
+-}
+enemyEvents : Model -> Model -> Array String
+enemyEvents before after =
+    when { b = roundOf before.screen, a = roundOf after.screen } is
+        { b = Just was, a = Just now } ->
+            let
+                describe e =
+                    "#" ++ String.fromInt e.id ++ " \"" ++ e.progress.target.word ++ "\" lane " ++ String.fromInt e.lane
+
+                came =
+                    now.game.enemies
+                        |> Array.keepIf (\e -> not (Array.any (\w -> w.id == e.id) was.game.enemies))
+                        |> Array.map (\e -> "came: " ++ describe e)
+
+                hit =
+                    Array.length (Array.keepIf identity now.game.shields) < Array.length (Array.keepIf identity was.game.shields) || (was.game.shipAlive && not now.game.shipAlive)
+
+                went =
+                    was.game.enemies
+                        |> Array.keepIf (\e -> not (Array.any (\w -> w.id == e.id) now.game.enemies))
+                        |> Array.map
+                            (\e ->
+                                (if hit && e.distance > 0.9 then
+                                    "got through: "
+
+                                 else
+                                    "shot: "
+                                )
+                                    ++ describe e
+                            )
+            in
+            came ++ went
+
+        _ ->
+            []
+
+
+{-| The log as copied: the game's state now, then its events. -}
+debugText : Model -> String
+debugText model =
+    String.join "\n"
+        ([ "Course: " ++ lessonName model.choice
+         , "Screen: " ++ screenName model.screen
+         , "Settings: " ++ encodeSettings model
+         , "Display language: " ++ displayLanguage model
+         , "Events (the last " ++ String.fromInt debugLength ++ "):"
+         ]
+            ++ model.debug.events
+        )
 
 
 {-| A round, won or lost, in the player's record. -}
@@ -778,6 +1111,39 @@ react msg model =
 
         ToggleSound ->
             saveSettings { model | sound = not model.sound }
+
+        ToggleDebug ->
+            let
+                debug =
+                    model.debug
+            in
+            -- turned off, the log is forgotten
+            saveSettings
+                { model
+                    | debug =
+                        if debug.on then
+                            { on = False, events = [], copied = Nothing }
+
+                        else
+                            { debug | on = True, copied = Nothing }
+                }
+
+        CopyDebug ->
+            { model = model
+            , command = Command.perform (DebugLog.copy (debugText model) |> Task.map CopiedDebug)
+            }
+
+        SaveDebug ->
+            { model = model
+            , command = Command.perform (DebugLog.save (debugText model) |> Task.map (\_ -> Played))
+            }
+
+        CopiedDebug done ->
+            let
+                debug =
+                    model.debug
+            in
+            { model = { model | debug = { debug | copied = Just done } }, command = Command.none }
 
         ToggleMusic ->
             saveSettings { model | music = not model.music }
@@ -1937,6 +2303,7 @@ viewMenu model =
                     "ui.creditsMasterType"
                     [ { placeholder = "{{mastertype}}", text = "MasterType", href = "https://en.wikipedia.org/wiki/MasterType" } ]
                 )
+            , viewDebug model
             ]
         , if model.keyboardShown then
             Html.div [ Attr.class "modal" ]
@@ -1946,6 +2313,43 @@ viewMenu model =
             Html.text ""
         , viewPlayers model
         ]
+
+
+{-| The debug log's switch, and when it is on, a button to copy it and how
+to send it. It has no key, being seldom wanted.
+-}
+viewDebug : Model -> Html Msg
+viewDebug model =
+    Html.div [ Attr.class "debug" ]
+        ([ Html.button [ Html.Events.onClick ToggleDebug ] [ Html.text (t model "ui.debugLog"), viewMark model model.debug.on ] ]
+            ++ (if model.debug.on then
+                    [ Html.button [ Html.Events.onClick CopyDebug ] [ Html.text (t model "ui.debugCopy") ]
+                    , Html.button [ Html.Events.onClick SaveDebug ] [ Html.text (t model "ui.debugSave") ]
+                    , Html.p []
+                        (withLinks model
+                            "ui.debugHelp"
+                            [ { placeholder = "{{github}}", text = "GitHub", href = "https://github.com/gilramir/ohnotype/issues" }
+                            , { placeholder = "{{email}}", text = "info@hangil.app", href = "mailto:info@hangil.app" }
+                            ]
+                        )
+                    ]
+                        ++ (when model.debug.copied is
+                                Just True ->
+                                    [ Html.p [ Attr.class "copied" ] [ Html.text (tr model "ui.debugCopied" "n" (String.fromInt (Array.length model.debug.events))) ] ]
+
+                                Just False ->
+                                    [ Html.p [ Attr.class "copied" ] [ Html.text (t model "ui.debugCopyFailed") ]
+                                    , Html.textarea [ Attr.readonly True, Attr.class "debug-text" ] [ Html.text (debugText model) ]
+                                    ]
+
+                                Nothing ->
+                                    meant Reason.Absent []
+                           )
+
+                else
+                    []
+               )
+        )
 
 
 {-| A lesson in the menu's list: cleared or not, its title, and the player's

@@ -1141,3 +1141,31 @@ button:focus-visible {
   font-size: 3.2cqmin;
   color: #9fe8ff;
 }
+
+/* The debug log's switch and copy button, at the foot of the credits. */
+.credits .debug {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.credits .debug button {
+  font-size: 0.8rem;
+  padding: 0.25rem 0.6rem;
+}
+
+.credits .debug p {
+  flex-basis: 100%;
+  margin: 0.2rem 0 0;
+}
+
+.credits .debug .debug-text {
+  flex-basis: 100%;
+  height: 10rem;
+  font: 0.75rem ui-monospace, monospace;
+  color: var(--ink);
+  background: #0b0f28;
+  border: 1px solid var(--line);
+}

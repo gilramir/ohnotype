@@ -290,3 +290,16 @@ short way round, and at rest points up.
 The stars behind the page are `site/stars.js`, a canvas apart from the game: a
 slow flight through a field of stars, still for a player whose system asks
 for less motion.
+
+## The debug log
+
+For bug reports from players, the foot of the home page has a Debug log
+switch, kept with the settings. While it is on, the game keeps its last 1,000
+events: each key as the browser gave it (code, key, modifiers) and what the
+game made of it (a miss, or the word being typed and what it shows, composing
+text and all), enemies sent, shot or getting through, rounds, screens and
+settings. Frames are left out, and so are the names players type. Copy the
+log or save it as a file (`DebugLog` in `web/`), headed with the time, the
+page, the browser, its languages and the window's size, and the page says to
+send it as a GitHub issue or to info@hangil.app. Where the browser will not
+copy, it shows the text to copy by hand. Turned off, the log is forgotten.
