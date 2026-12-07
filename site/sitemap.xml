@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The game is one page; hangil.app's own sitemap cannot list it, being on
+     another host, so it has its own. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ohnotype.hangil.app/</loc></url>
+</urlset>

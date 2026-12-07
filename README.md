@@ -53,6 +53,12 @@ page carries it, the debug log's header shows it, and the page asks for its
 script and styles by it, so a browser does not keep an old build's after a
 deploy.
 
+The page has a preview for a link pasted into a chat app (Open Graph tags
+and `img/og-image.jpg`, 1200×630), a description, and the game's own
+`robots.txt` and `sitemap.xml`, as it is on a host of its own
+(ohnotype.hangil.app). The preview's address is absolute: a move to another
+host changes it in `site/index.html`.
+
 `deploy/Caddyfile.example` is an example site for Caddy, which also gets
 the HTTPS certificate: compression, caching by version, and how to serve the
 game under a path of another site.
