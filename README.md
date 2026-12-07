@@ -283,10 +283,11 @@ Everything outside play is a list of actions per screen (`Action` in
 button's translation marks its key with `&`, as menus have long done
 (`&Play again` is P). Languages not written in Latin letters do as their
 own programs do, and give the key in parentheses after the words:
-`다시 하기(&P)`, `再玩一次(&P)`, `เล่นอีกครั้ง(&P)`. The translations keep
-English's letters, so a key does the same in every language, and on a
-keyboard typing Hangul or Thai the key is found by its place (P is ㅔ on
-두벌식, ย on Kedmanee). Where letters type and the keys are not shown, the
+`다시 하기(&P)`, `再玩一次(&P)`, `もう一度(&P)`, `เล่นอีกครั้ง(&P)`. Those keep
+English's letters, and on a keyboard typing Hangul, kana or Thai the key is
+found by its place (P is ㅔ on 두벌식, ย on Kedmanee). Languages written in
+Latin letters mark a letter of their own words, as their programs do
+(`&Weiter`, `&Rejouer`, `&Seguir`, `&Dalej`), so their keys are their own. Where letters type and the keys are not shown, the
 parenthesised key is left out with the underline. `tools/embed-locales.py`
 refuses a translation in which two buttons on one screen share a letter. The menu also takes a language's
 number (pressed again, the language's next course), ← and → for a unit, ↑
@@ -324,12 +325,14 @@ need not have everything: what it does not have is shown in English. The
 game shows the first language the browser asks for that it has, and the
 Display language list at the top of the menu chooses another (a list, as there
 will be many; with no key, as it is chosen seldom; after a globe, so a player
-who cannot read the language shown can find it). It is in English, Korean,
-Thai and Simplified Chinese; a browser asking for Traditional Chinese
+who cannot read the language shown can find it). It is in English, French,
+German, Japanese, Korean, Polish, Spanish, Thai and Simplified Chinese
+(all but English machine-written, and worth a native speaker's look); a browser asking for Traditional Chinese
 (`zh-TW`, `zh-HK`, `zh-Hant`) is not given the Simplified. The page's `lang`
 is the display language's, for its fonts, and Korean breaks lines only
 between words. The switches' marks are translations too: a green ✓ or a red
-✗, and for Korean a green ◯ and a red ✕, as Korean marks yes and no.
+✗, and for Korean and Japanese a green ◯ and a red ✕, as they mark yes and
+no.
 
 ## Players and progress
 
