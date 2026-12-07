@@ -540,10 +540,30 @@ displayLanguage model =
 
     else
         model.browserLanguages
-            |> Array.map (\tag -> String.split "-" tag |> Array.first |> Maybe.withDefault tag |> String.toLower)
+            |> Array.map displayCode
             |> Array.findFirst (\code -> Array.member code displayLanguages)
             |> Maybe.map .value
             |> Maybe.withDefault (meant Reason.Absent "en")
+
+
+{-| The display language a browser's language tag asks for: its language
+(`ko-KR` is `ko`), but Traditional Chinese (`zh-TW`, `zh-HK`, `zh-Hant`) is
+not the game's Chinese, which is Simplified.
+-}
+displayCode : String -> String
+displayCode tag =
+    let
+        parts =
+            String.split "-" (String.toLower tag)
+
+        language =
+            Array.first parts |> Maybe.withDefault tag
+    in
+    if language == "zh" && Array.any (\part -> Array.member part [ "hant", "tw", "hk", "mo" ]) parts then
+        "zh-hant"
+
+    else
+        language
 
 
 {-| The text in the display language, and in English for what it does not
@@ -1500,24 +1520,27 @@ keyedLabel text =
         ]
 
 
-{-| A label's text, its key unmarked. -}
+{-| A label's text, its key unmarked. A key a translation gives in
+parentheses after its words, as Korean, Chinese and Thai programs do
+(`다시 하기(&P)`), is left out with them: it is there only to be pressed.
+-}
 plainText : String -> String
 plainText text =
     let
         parts =
             labelParts text
     in
-    parts.before ++ parts.key ++ parts.after
+    if String.endsWith "(" parts.before && String.startsWith ")" parts.after then
+        String.trimRight (String.dropLast 1 parts.before) ++ String.dropFirst 1 parts.after
+
+    else
+        parts.before ++ parts.key ++ parts.after
 
 
 {-| A label without its key marked, for a screen where letters type. -}
 plainLabel : String -> Array (Html msg)
 plainLabel text =
-    let
-        parts =
-            labelParts text
-    in
-    [ Html.text (parts.before ++ parts.key ++ parts.after) ]
+    [ Html.text (plainText text) ]
 
 
 actionButton : Action -> Html Msg
@@ -2080,6 +2103,8 @@ view model =
                 Loopless ->
                     "thai-loopless"
             )
+        , -- the game's own text is in the display language, for its fonts
+          Attr.lang (tagOf (displayLanguage model))
         ]
         [ when model.screen is
             Menu ->
@@ -2115,17 +2140,23 @@ trs model key replacements =
     I18Next.trf model.translations Curly key replacements
 
 
-{-| The language a course's text is in, for the `lang` attribute, which
-picks the right fonts.
+{-| A language's tag, for the `lang` attribute, which picks the right
+fonts: Chinese is Simplified, so its characters are drawn in their
+simplified forms.
 -}
-languageOf : Course -> String
-languageOf course =
-    if course.language == "zh" then
-        -- so the characters are drawn in their simplified forms
+tagOf : String -> String
+tagOf language =
+    if language == "zh" then
         "zh-Hans"
 
     else
-        course.language
+        language
+
+
+{-| The language a course's text is in, as a tag. -}
+languageOf : Course -> String
+languageOf course =
+    tagOf course.language
 
 
 lessonTitle : Model -> Lesson -> String

@@ -15,6 +15,16 @@
   font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 }
 
+/* Korean breaks lines between words, at spaces, not inside them. */
+:lang(ko) {
+  word-break: keep-all;
+}
+
+/* Thai letters are not spaced apart: it breaks up their marks. */
+.menu h2:lang(th) {
+  letter-spacing: normal;
+}
+
 :lang(ja) {
   font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
 }
@@ -531,6 +541,8 @@ button:focus-visible {
   border: 1px solid var(--line);
   border-radius: 2cqmin;
   font-size: max(14px, 2.8cqmin);
+  max-width: 92cqw;
+  box-sizing: border-box;
 }
 
 .overlay h2 {
@@ -570,9 +582,16 @@ button:focus-visible {
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 1.2cqmin;
   justify-content: center;
   margin-top: 2cqmin;
+}
+
+/* A button keeps its label on one line; when a row of them is too long for
+   the box, as a translation's can be, whole buttons wrap. */
+.buttons button {
+  white-space: nowrap;
 }
 
 .help {
