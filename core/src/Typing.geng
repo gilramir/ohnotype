@@ -599,8 +599,15 @@ view progress =
                     |> Maybe.andThen (\s -> Array.get (progress.stroke - 1) s.stages)
                     |> Maybe.withDefault (meant Reason.Absent "")
 
+        -- the syllable before, which the first has none of (Array.get counts a
+        -- negative index from the end, so it is not asked for one)
         previous =
-            Array.get (progress.unit - 1) units
+            (if progress.unit > 0 then
+                Array.get (progress.unit - 1) units
+
+             else
+                Nothing
+            )
                 |> Maybe.map .text
                 |> Maybe.andThen String.popFirst
                 |> Maybe.andThen

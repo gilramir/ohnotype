@@ -1,11 +1,13 @@
 module Test.Typing exposing (suite)
 
+import Courses
 import Expect
 import Keyboard.Key exposing (Key(..))
 import Keyboard.Layout as Layout exposing (Keystroke, Layout, Level(..))
 import Keyboard.Layout.KoDubeolsik as KoDubeolsik
 import Keyboard.Layout.ThKedmanee as ThKedmanee
 import Keyboard.Layout.UsQwerty as UsQwerty
+import Lesson
 import Test.Runner.UnitNode as U
 import Test.Support exposing (check)
 import Typing exposing (Outcome(..), Progress)
@@ -14,7 +16,51 @@ import Typing exposing (Outcome(..), Progress)
 suite : U.Suite
 suite =
     Test.Support.suite "Typing"
-        [ check "English: Hi" <| \_ ->
+        [ check "Korean: every drill and word shows its first jamo alone after its first keystroke" <| \_ ->
+            let
+                course =
+                    Courses.korean
+
+                texts =
+                    Array.indexedMap
+                        (\i _ ->
+                            if 0 <= i && i < Array.length course.lessons then
+                                Lesson.drills KoDubeolsik.layout course i ++ Lesson.words KoDubeolsik.layout course i
+
+                            else
+                                []
+                        )
+                        course.lessons
+                        |> Array.flatten
+                        |> Array.map .text
+
+                firstShown text =
+                    when Typing.target KoDubeolsik.layout text is
+                        Ok t ->
+                            when t.units |> Array.first |> Maybe.andThen (\u -> Array.first u.spellings) is
+                                Just spelling ->
+                                    when Array.first spelling.keystrokes is
+                                        Just key ->
+                                            viewAfter KoDubeolsik.layout text [ key ]
+                                                |> Maybe.map (\v -> { text = text, shown = v.committed ++ v.composing, expected = Array.first spelling.stages |> Maybe.withDefault "?" })
+
+                                        Nothing ->
+                                            Nothing
+
+                                Nothing ->
+                                    Nothing
+
+                        Err _ ->
+                            Nothing
+            in
+            Expect.equal []
+                (texts
+                    |> Array.mapAndKeepJust firstShown
+                    |> Array.keepIf (\r -> r.shown /= r.expected)
+                    |> Array.map (\r -> r.text ++ ": " ++ r.shown)
+                    |> Array.takeFirst 12
+                )
+        , check "English: Hi" <| \_ ->
             Expect.equal (Ok [ shift KeyH, base KeyI ]) (strokes UsQwerty.layout "Hi")
         , check "English: units are letters" <| \_ ->
             Expect.equal (Ok [ "c", "a", "t" ]) (unitTexts UsQwerty.layout "cat")
