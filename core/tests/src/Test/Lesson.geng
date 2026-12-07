@@ -136,8 +136,8 @@ suite =
                                 Nothing
                         )
                 )
-        , check "English: the home row is the first unit, of six lessons" <| \_ ->
-            Expect.equal (Just { id = "home", first = 0, count = 6 }) (Array.first (Lesson.units Courses.english))
+        , check "English: the home row is the first unit, of four lessons" <| \_ ->
+            Expect.equal (Just { id = "home", first = 0, count = 4 }) (Array.first (Lesson.units Courses.english))
         , check "English: capitals are drilled as capitalised words, not AAA" <| \_ ->
             let
                 index =
@@ -179,15 +179,15 @@ suite =
             Expect.equal [ True, False ]
                 (let
                     texts =
-                        wordsAt UsQwerty.layout Courses.english 5 |> Array.map .text
+                        wordsAt UsQwerty.layout Courses.english 3 |> Array.map .text
                  in
                  [ Array.member "salad" texts, Array.any (String.contains "e") texts ]
                 )
-        , check "English: the e and i lesson ranks the words that use them most first" <| \_ ->
+        , check "English: the e, i and r lesson ranks the words that use them most first" <| \_ ->
             Expect.equal (Just True)
-                (wordsAt UsQwerty.layout Courses.english 6
+                (wordsAt UsQwerty.layout Courses.english 4
                     |> Array.get 0
-                    |> Maybe.map (\item -> item.emphasis >= 0.5 && (String.contains "e" item.text || String.contains "i" item.text))
+                    |> Maybe.map (\item -> item.emphasis >= 0.5 && (String.contains "e" item.text || String.contains "i" item.text || String.contains "r" item.text))
                 )
         , check "Korean: lesson 2 has 나라 and 아이, not 엄마" <| \_ ->
             Expect.equal [ True, True, False ]

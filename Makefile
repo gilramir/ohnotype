@@ -37,7 +37,7 @@ PLAYWRIGHT ?= $(GENG_LANG)/harness/browser-runner/node_modules/playwright
 
 browser-test: site
 	mkdir -p $(BUILD)/screens/en $(BUILD)/screens/ko $(BUILD)/screens/ja
-	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/en 0 5
+	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/en 0 3
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ko 1 13 slow
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ja 3 0 slow
 	mkdir -p $(BUILD)/screens/zh $(BUILD)/screens/zh-tones

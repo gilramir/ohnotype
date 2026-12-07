@@ -9,7 +9,7 @@ geng = "0.6.0 <= v < 0.7.0"
 runtime = "any"
 
 [modules]
-exposed = ["Reason", 
+exposed = ["Reason", "Clean", 
     "Keyboard.Key",
     "Keyboard.Layout",
     "Keyboard.Layout.UsQwerty",

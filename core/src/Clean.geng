@@ -1,0 +1,208 @@
+module Clean exposing (blocked, isClean)
+
+{-| Keeping vulgarity out of what the game asks a player to type. Drills are
+made from letters, and letters put together can spell what no lesson should
+show a child (in Korean a new consonant as a final, ㅈ, makes 좆; in Thai a
+tone mark on ห makes ห่า; in Japanese two kana make くそ), so every drill and
+word passes through `isClean` first.
+
+The lists are of words that are vulgar, rude or insulting, in each language
+the game teaches, as a word on its own: the game shows whole words and
+syllables, so "class" is not "ass".
+
+@docs isClean, blocked
+
+-}
+
+
+{-| Whether a text is fit to show: neither it nor any word in it (a drill
+may be two words joined, `red-hot`, or a word with punctuation, `cat's`,
+`dog!`) is a blocked word of its language, upper or lower case.
+-}
+isClean : String -> String -> Bool
+isClean language text =
+    let
+        lower =
+            String.toLower text
+
+        bare word =
+            word
+                |> (\w ->
+                        if String.endsWith "'s" w then
+                            String.dropLast 2 w
+
+                        else
+                            w
+                   )
+                |> String.toArray
+                |> Array.keepIf (\c -> not (Array.member c [ '?', '!', '.', ',', ';', ':', '\'' ]))
+                |> String.fromArray
+
+        pieces =
+            Array.pushFirst lower (Array.map bare (Array.flatten (Array.map (String.split " ") (String.split "-" lower))))
+
+        list =
+            blocked language
+    in
+    not (Array.any (\piece -> Array.member piece list) pieces)
+
+
+{-| A language's blocked words, by its code. -}
+blocked : String -> Array String
+blocked language =
+    when language is
+        "en" ->
+            [ "ass"
+            , "arse"
+            , "asses"
+            , "shit"
+            , "shits"
+            , "fuck"
+            , "fucks"
+            , "cunt"
+            , "dick"
+            , "dicks"
+            , "cock"
+            , "cocks"
+            , "piss"
+            , "tit"
+            , "tits"
+            , "titty"
+            , "boob"
+            , "boobs"
+            , "slut"
+            , "whore"
+            , "damn"
+            , "crap"
+            , "fag"
+            , "fags"
+            , "bitch"
+            , "bastard"
+            , "prick"
+            , "twat"
+            , "wank"
+            , "sex"
+            , "sexy"
+            , "porn"
+            , "nude"
+            , "nazi"
+            , "idiot"
+            , "stupid"
+            , "jizz"
+            , "spunk"
+            , "dildo"
+            , "anal"
+            , "anus"
+            , "rape"
+            , "dyke"
+            , "spic"
+            , "kike"
+            , "gook"
+            , "chink"
+            , "wop"
+            , "coon"
+            , "nig"
+            , "retard"
+            , "moron"
+            ]
+
+        "ko" ->
+            [ "좆"
+            , "좃"
+            , "씹"
+            , "씨발"
+            , "시발"
+            , "씨팔"
+            , "시팔"
+            , "ㅅㅂ"
+            , "개새끼"
+            , "새끼"
+            , "병신"
+            , "븅신"
+            , "지랄"
+            , "존나"
+            , "졸라"
+            , "니미"
+            , "썅"
+            , "보지"
+            , "자지"
+            , "꼬추"
+            , "섹스"
+            , "미친"
+            , "미친놈"
+            , "또라이"
+            , "닥쳐"
+            , "죽어"
+            , "엿"
+            , "엿먹어"
+            , "멍청이"
+            , "등신"
+            , "찐따"
+            , "애미"
+            , "애비"
+            ]
+
+        "th" ->
+            [ "หี"
+            , "ควย"
+            , "เย็ด"
+            , "เหี้ย"
+            , "สัส"
+            , "สัด"
+            , "ห่า"
+            , "แตด"
+            , "จิ๋ม"
+            , "ส้นตีน"
+            , "มึง"
+            , "กู"
+            , "ระยำ"
+            , "ชาติหมา"
+            , "อีดอก"
+            , "ร่าน"
+            , "โง่"
+            , "เยี่ยว"
+            , "ตูด"
+            ]
+
+        "ja" ->
+            [ "くそ"
+            , "クソ"
+            , "しね"
+            , "シネ"
+            , "ばか"
+            , "バカ"
+            , "あほ"
+            , "アホ"
+            , "ちんこ"
+            , "チンコ"
+            , "まんこ"
+            , "マンコ"
+            , "ちんちん"
+            , "うんこ"
+            , "ウンコ"
+            , "きちがい"
+            , "キチガイ"
+            , "ころす"
+            , "コロス"
+            , "ぶす"
+            , "ブス"
+            , "でぶ"
+            , "デブ"
+            , "げす"
+            , "ゲス"
+            , "えろ"
+            , "エロ"
+            , "おっぱい"
+            , "せっくす"
+            , "セックス"
+            , "ちくび"
+            , "しり"
+            , "けつ"
+            , "ケツ"
+            ]
+
+        "zh" ->
+            [ "操", "肏", "屄", "逼", "傻逼", "他妈的", "妈的", "去死", "滚", "笨蛋", "白痴", "混蛋", "王八蛋", "贱", "婊子", "鸡巴" ]
+
+        _ ->
+            []

@@ -136,6 +136,15 @@ none for Chinese, whose characters are read by their words;
 `Cat`, `cat?`, `dog!`, `cat's`, `red-hot`), and **words** from the course's vocabulary,
 kept to the ones its symbols can type and ranked by how much they use the
 lesson's **focus**: its new symbols, or a row, hand or finger for a review.
+English brings in its keys three or four at a time (`f j d`, `k s l`,
+`a ; g h`), so its first lessons have enough to practise.
+
+Letters put together can spell what no lesson should show a child: in
+Korean a new consonant as a final, ㅈ, makes 좆, in Thai a tone mark on ห
+makes ห่า, in Japanese two kana make くそ. So every drill and word passes
+through `Clean.isClean`, a list per language of words that are vulgar, rude
+or slurs, matched as whole words (`class` is not `ass`), and the tests check
+that no lesson of any course asks for one.
 
 The vocabularies (`Vocabulary.*`) are hand-picked basic textbook words,
 grouped by topic, one line per group, meant to be edited. The tests check

@@ -69,28 +69,22 @@ english =
     , lessons =
         Array.prepend
             (inUnit "home"
-                [ introduce "home-fj" "f j"
-                , introduce "home-dk" "d k"
-                , introduce "home-sl" "s l"
-                , introduce "home-a" "a ;"
-                , introduce "home-gh" "g h"
+                [ introduce "home-fjd" "f j d"
+                , introduce "home-ksl" "k s l"
+                , introduce "home-agh" "a ; g h"
                 , review "review-home" (OnRow Key.HomeRow)
                 ]
             )
             (inUnit "top"
-                [ introduce "top-ei" "e i"
-                , introduce "top-ru" "r u"
-                , introduce "top-to" "t o"
-                , introduce "top-yw" "y w"
-                , introduce "top-qp" "q p"
+                [ introduce "top-eir" "e i r"
+                , introduce "top-uto" "u t o"
+                , introduce "top-ywqp" "y w q p"
                 , review "review-top" (OnRow Key.TopRow)
                 ]
                 ++ inUnit "bottom"
-                    [ introduce "bottom-vm" "v m"
-                    , introduce "bottom-cn" "c n"
-                    , introduce "bottom-b" "b ,"
-                    , introduce "bottom-x" "x ."
-                    , introduce "bottom-z" "z /"
+                    [ introduce "bottom-vmc" "v m c"
+                    , introduce "bottom-nb" "n b ,"
+                    , introduce "bottom-xz" "x . z /"
                     , review "review-bottom" (OnRow Key.BottomRow)
                     ]
                 ++ handReviews

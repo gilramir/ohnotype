@@ -41,6 +41,7 @@ symbols can type and ranked by how much they use the focus.
 
 -}
 
+import Clean
 import Hangul
 import Kana
 import Keyboard.Key as Key
@@ -229,12 +230,14 @@ words layout course index =
     in
     course.vocabulary
         |> Array.keepIf (\word -> Array.all (\s -> Set.member s have) (symbolsOf word))
-        |> rank layout (Array.getProven index course.lessons)
+        |> rank layout course.language (Array.getProven index course.lessons)
 
 
-rank : Layout -> Lesson -> Array String -> Array Item
-rank layout lesson texts =
+rank : Layout -> String -> Lesson -> Array String -> Array Item
+rank layout language lesson texts =
     texts
+        -- nothing vulgar, whatever the letters happen to make
+        |> Array.keepIf (Clean.isClean language)
         |> Array.mapAndKeepJust
             (\text ->
                 when Typing.target layout text is
@@ -382,7 +385,7 @@ drills layout course index =
                 Chinese ->
                     []
     in
-    rank layout lesson texts
+    rank layout course.language lesson texts
 
 
 {-| Whether a symbol is the capital of a letter already known. -}

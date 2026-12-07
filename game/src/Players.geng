@@ -30,8 +30,8 @@ All of it is kept in the browser's storage under one key, as JSON:
 
     { "current": "Mina",
       "players": [ { "name": "Mina", "settings": "sound=on;…",
-                     "course": "en-us", "lessons": { "en-us": "home-dk" },
-                     "records": { "en-us/home-fj": { "plays": 3, "cleared": true,
+                     "course": "en-us", "lessons": { "en-us": "home-ksl" },
+                     "records": { "en-us/home-fjd": { "plays": 3, "cleared": true,
                                                     "accuracy": 0.97, "pace": 142 } } } ] }
 
 @docs Players, Player, Record, blank, storageKey, encode, decode

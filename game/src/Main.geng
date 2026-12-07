@@ -2158,8 +2158,8 @@ view model =
                 Loopless ->
                     "thai-loopless"
             )
-        , -- the game's own text is in the display language, for its fonts
-          Attr.lang (tagOf (displayLanguage model))
+        -- the game's own text is in the display language, for its fonts
+        , Attr.lang (tagOf (displayLanguage model))
         ]
         [ when model.screen is
             Menu ->

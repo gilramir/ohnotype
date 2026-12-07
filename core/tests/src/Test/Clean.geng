@@ -1,0 +1,67 @@
+module Test.Clean exposing (suite)
+
+import Clean
+import Courses
+import Expect
+import Keyboard.Layout exposing (Layout)
+import Keyboard.Layout.UsQwerty as UsQwerty
+import Lesson
+import Test.Runner.UnitNode as U
+import Test.Support exposing (check)
+
+
+suite : U.Suite
+suite =
+    Test.Support.suite "Clean"
+        [ check "a blocked word is caught alone, capitalised, with punctuation or joined; a word containing one is not" <| \_ ->
+            Expect.equal
+                [ False, False, False, False, False, True, True, True ]
+                (Array.map (Clean.isClean "en") [ "ass", "Ass", "ass's", "red-ass", "ass!", "class", "pass", "glass" ])
+        , check "the other languages' lists" <| \_ ->
+            Expect.equal [ False, False, False, False, True, True ]
+                [ Clean.isClean "ko" "좆", Clean.isClean "th" "ห่า", Clean.isClean "ja" "くそ", Clean.isClean "zh" "傻逼", Clean.isClean "ko" "자", Clean.isClean "th" "หา" ]
+        , check "no course's lesson asks for a blocked word, in its drills or its words" <| \_ ->
+            Expect.equal []
+                (Courses.all
+                    |> Array.mapAndFlatten
+                        (\course ->
+                            course.lessons
+                                |> Array.indexedMap (\i _ -> i)
+                                |> Array.mapAndFlatten
+                                    (\i ->
+                                        if 0 <= i && i < Array.length course.lessons then
+                                            (Lesson.drills (layoutOf course) course i ++ Lesson.words (layoutOf course) course i)
+                                                |> Array.map .text
+                                                |> Array.keepIf (\text -> not (Clean.isClean course.language text))
+                                                |> Array.map (\text -> course.id ++ ": " ++ text)
+
+                                        else
+                                            []
+                                    )
+                        )
+                )
+        , check "drills the letters would make, kept out: 좆 in Korean, ห่า in Thai" <| \_ ->
+            Expect.equal [ False, False ]
+                [ allTexts Courses.korean |> Array.member "좆"
+                , allTexts Courses.thai |> Array.member "ห่า"
+                ]
+        ]
+
+
+allTexts : Lesson.Course -> Array String
+allTexts course =
+    course.lessons
+        |> Array.indexedMap (\i _ -> i)
+        |> Array.mapAndFlatten
+            (\i ->
+                if 0 <= i && i < Array.length course.lessons then
+                    Array.map .text (Lesson.drills (layoutOf course) course i)
+
+                else
+                    []
+            )
+
+
+layoutOf : Lesson.Course -> Layout
+layoutOf course =
+    Maybe.withDefault UsQwerty.layout course.layout
