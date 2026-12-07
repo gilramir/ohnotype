@@ -1,0 +1,49 @@
+# An example Caddy site for Oh No! Type!: a static site, so Caddy only has to
+# serve the files `make dist` builds. Copy them to the root below, e.g.
+#
+#     rsync -av --delete build/dist/ user@host:/var/www/ohnotype/
+#
+# and put this in /etc/caddy/Caddyfile (or import it), with your own host
+# name. Caddy gets and renews the HTTPS certificate itself; HTTPS matters, as
+# browsers let a page copy to the clipboard (the debug log's Copy) only when
+# it is served securely.
+
+typing.example.com {
+	root * /var/www/ohnotype
+	file_server
+
+	# game.js is about 0.8 MB, 0.16 MB compressed
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# The page itself is small and names the build's version: always ask
+	# whether it has changed, so a new deploy is seen at once.
+	@page path / /index.html
+	header @page Cache-Control "no-cache"
+
+	# The script and styles are asked for by version (game.js?v=fb7191c), so
+	# a new build has new addresses and these can be kept for good.
+	@versioned path /game.js /style.css /stars.js
+	header @versioned Cache-Control "public, max-age=31536000, immutable"
+
+	# Pictures and fonts are not versioned: keep them a day.
+	@assets path /img/* /fonts/*
+	header @assets Cache-Control "public, max-age=86400"
+}
+
+# To serve it under a path of a site you already have instead, for example
+# https://example.com/typing/ (the game asks for its files by relative
+# addresses, so it works from any path):
+#
+# example.com {
+# 	handle_path /typing/* {
+# 		root * /var/www/ohnotype
+# 		file_server
+# 	}
+# 	redir /typing /typing/
+# }

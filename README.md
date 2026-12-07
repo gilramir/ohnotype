@@ -53,6 +53,10 @@ page carries it, the debug log's header shows it, and the page asks for its
 script and styles by it, so a browser does not keep an old build's after a
 deploy.
 
+`deploy/Caddyfile.example` is an example site for Caddy, which also gets
+the HTTPS certificate: compression, caching by version, and how to serve the
+game under a path of another site.
+
 Serve it over HTTPS: browsers copy to the clipboard (the debug log's Copy)
 only from a secure page; saving the log as a file works either way. Each
 player's progress and settings are kept in their browser (local storage),
