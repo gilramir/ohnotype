@@ -32,6 +32,7 @@ import Sound
 import Storage
 import Task
 import Typing
+import UInt32
 
 
 main : Task.Task Never {}
@@ -65,7 +66,114 @@ type alias Model =
     , panel : Panel
     , debug : Debug
     , settingsOpen : Bool
+    , demo : Maybe Demo
     }
+
+
+{-| The demo on the menu, for a player new to the game: a short round of easy
+English words, played on the real board by the game itself. It types the
+nearest enemy's word a key at a time once the enemy is well on its way, and
+lets one enemy through, to show a shield breaking. `nextKey` is when, on the
+round's clock, it types next.
+-}
+type alias Demo =
+    { game : Game
+    , nextKey : Float
+    , phase : DemoPhase
+    }
+
+
+{-| Whether the demo's round is on, or ended at a time on its clock, to
+start again after a moment.
+-}
+type DemoPhase
+    = Running
+    | EndedAt Float
+
+
+{-| The demo's words: short, everyday, and starting with different letters. -}
+demoWords : Array String
+demoWords =
+    [ "cat", "dog", "sun", "ship", "moon", "fast", "word", "jump", "blue", "key", "home", "zoom" ]
+
+
+demoStart : Demo
+demoStart =
+    { game =
+        Game.start
+            { layout = UsQwerty.layout
+            , items = Array.map (\w -> { text = w, emphasis = 0.5 }) demoWords
+            , count = 7
+            , pace = 60
+            , speed = 1
+            , seed = Random.initialSeed (UInt32.fromInt 2026)
+            }
+    , nextKey = 0
+    , phase = Running
+    }
+
+
+{-| The enemy the demo lets through to its shield: the second to come. -}
+demoSpared : Int
+demoSpared =
+    1
+
+
+{-| The demo a frame later: the round ticks, and its player types. -}
+demoStep : Float -> Demo -> Demo
+demoStep dt demo =
+    let
+        game =
+            (Game.tick dt demo.game).game
+    in
+    when demo.phase is
+        EndedAt ended ->
+            if game.clock - ended > 2500 then
+                demoStart
+
+            else
+                { demo | game = game }
+
+        Running ->
+            if Game.status game /= Playing then
+                { demo | game = game, phase = EndedAt game.clock }
+
+            else if game.clock < demo.nextKey then
+                { demo | game = game }
+
+            else
+                let
+                    target =
+                        when game.locked |> Maybe.andThen (\id -> Array.findFirst (\e -> e.id == id) game.enemies) is
+                            Just found ->
+                                Just found.value
+
+                            Nothing ->
+                                meant Reason.Absent
+                                    game.enemies
+                                        |> Array.keepIf (\e -> e.id /= demoSpared && e.distance > 0.3)
+                                        |> Array.sortBy (\e -> 0 - e.distance)
+                                        |> Array.first
+                in
+                when target |> Maybe.andThen (\e -> Typing.expected e.progress) is
+                    Just key ->
+                        let
+                            typed =
+                                (Game.press key game).game
+                        in
+                        { demo
+                            | game = typed
+                            , nextKey =
+                                -- a pause after each word, as a player looks for the next
+                                if typed.locked == Nothing then
+                                    game.clock + 700
+
+                                else
+                                    game.clock + 240
+                        }
+
+                    Nothing ->
+                        meant Reason.Absent { demo | game = game }
 
 
 {-| The debug log, for a player to send with a bug report: whether it is
@@ -217,6 +325,7 @@ type Msg
     | DeletePlayer String
     | ToggleDebug
     | ToggleSettings
+    | ShowDemo Bool
     | CopyDebug
     | SaveDebug
     | CopiedDebug Bool
@@ -249,6 +358,7 @@ init =
         , panel = NoPanel
         , debug = { on = False, events = [], copied = Nothing }
         , settingsOpen = False
+        , demo = Nothing
         }
     , command =
         Command.batch
@@ -1078,6 +1188,9 @@ react msg model =
                 Results round ->
                     { model = { framed | screen = Results (withGame round (Game.tick dt round.game).game) }, command = Command.none }
 
+                Menu ->
+                    { model = { framed | demo = Maybe.map (demoStep dt) model.demo }, command = Command.none }
+
                 _ ->
                     { model = framed, command = Command.none }
 
@@ -1135,6 +1248,19 @@ react msg model =
 
         ToggleSound ->
             saveSettings { model | sound = not model.sound }
+
+        ShowDemo on ->
+            { model =
+                { model
+                    | demo =
+                        if on then
+                            Just demoStart
+
+                        else
+                            Nothing
+                }
+            , command = Command.none
+            }
 
         ToggleSettings ->
             { model = { model | settingsOpen = not model.settingsOpen }, command = Command.none }
@@ -1413,6 +1539,9 @@ pressed event model =
             if model.keyboardShown then
                 act event (keyboardActions model) model
 
+            else if Maybe.map (\_ -> True) model.demo == Just True then
+                act event (demoActions model) model
+
             else if model.settingsOpen then
                 act event (settingsActions model model.choice.course ++ [ { label = "", keys = [ "Escape" ], msg = ToggleSettings } ]) model
 
@@ -1595,6 +1724,11 @@ keyboardAction model course =
 
         Nothing ->
             meant Reason.Absent []
+
+
+demoActions : Model -> Array Action
+demoActions model =
+    [ { label = t model "ui.close", keys = [ "Escape", "Space", "Enter" ], msg = ShowDemo False } ]
 
 
 keyboardActions : Model -> Array Action
@@ -2290,7 +2424,10 @@ viewMenu model =
             , Html.h1 []
                 [ Html.img [ Attr.src "img/logo.jpg", Attr.alt (t model "ui.title"), Attr.class "logo" ] [] ]
             ]
-        , Html.p [ Attr.class "tagline" ] [ Html.text (t model "ui.tagline") ]
+        , Html.p [ Attr.class "tagline" ]
+            [ Html.text (t model "ui.tagline")
+            , Html.button [ Attr.class "see-demo", Html.Events.onClick (ShowDemo True) ] [ Html.text ("▶ " ++ t model "ui.demo") ]
+            ]
         , Html.h2 [] [ Html.text (t model "ui.typingLanguage") ]
         , Html.div [ Attr.class "courses" ]
             (Array.indexedMap
@@ -2398,6 +2535,27 @@ viewMenu model =
           else
             Html.text ""
         , viewPlayers model
+        , when model.demo is
+            Just demo ->
+                viewDemo model demo
+
+            Nothing ->
+                meant Reason.Absent (Html.text "")
+        ]
+
+
+{-| The demo, in a box over the menu: the board, small, and what is going
+on in it.
+-}
+viewDemo : Model -> Demo -> Html Msg
+viewDemo model demo =
+    Html.div [ Attr.class "modal" ]
+        [ Html.div [ Attr.class "overlay demo" ]
+            [ Html.h2 [] [ Html.text (t model "ui.demoTitle") ]
+            , Html.div [ Attr.class "arena demo-board", Attr.lang "en", Attr.attribute "aria-hidden" "true" ] (viewBoard demo.game)
+            , Html.p [ Attr.class "demo-text" ] [ Html.text (t model "ui.demoText") ]
+            , Html.div [ Attr.class "buttons" ] (Array.map actionButton (demoActions model))
+            ]
         ]
 
 
@@ -2780,6 +2938,33 @@ laserBox lane enemy =
     ]
 
 
+{-| The board: the ship, its shields, the enemies, the shots, and the word
+being typed under the ship.
+-}
+viewBoard : Game -> Array (Html Msg)
+viewBoard game =
+    Array.flatten
+        [ [ viewShip game ]
+        , Array.indexedMap (viewShield game) game.shields
+        , Array.map (viewEnemy game) game.enemies
+        , Array.mapAndKeepJust (viewEffect game) game.effects
+        , when game.locked |> Maybe.andThen (\id -> Array.findFirst (\e -> e.id == id) game.enemies) is
+            Just found ->
+                let
+                    shown =
+                        Typing.view found.value.progress
+                in
+                [ Html.div ([ Attr.class "typed" ] ++ at { middle | dy = 19 })
+                    [ Html.span [] [ Html.text shown.committed ]
+                    , Html.span [ Attr.class "composing" ] [ Html.text shown.composing ]
+                    ]
+                ]
+
+            Nothing ->
+                meant Reason.Absent []
+        ]
+
+
 viewRound : Model -> Round -> Maybe (Html Msg) -> Html Msg
 viewRound model round overlay =
     let
@@ -2791,11 +2976,6 @@ viewRound model round overlay =
 
         lesson =
             Array.getProven round.lesson course.lessons
-
-        locked =
-            game.locked
-                |> Maybe.andThen (\lockedId -> Array.findFirst (\e -> e.id == lockedId) game.enemies)
-                |> Maybe.map .value
 
         remaining =
             game.count - game.spawned + Array.length game.enemies
@@ -2824,24 +3004,7 @@ viewRound model round overlay =
             )
         , Html.div [ Attr.class "arena", Attr.lang (languageOf course) ]
             (Array.flatten
-                [ [ viewShip game ]
-                , Array.indexedMap (viewShield game) game.shields
-                , Array.map (viewEnemy game) game.enemies
-                , Array.mapAndKeepJust (viewEffect game) game.effects
-                , when locked is
-                    Just enemy ->
-                        let
-                            shown =
-                                Typing.view enemy.progress
-                        in
-                        [ Html.div ([ Attr.class "typed" ] ++ at { middle | dy = 19 })
-                            [ Html.span [] [ Html.text shown.committed ]
-                            , Html.span [ Attr.class "composing" ] [ Html.text shown.composing ]
-                            ]
-                        ]
-
-                    Nothing ->
-                        meant Reason.Absent []
+                [ viewBoard game
                 , when overlay is
                     Just content ->
                         [ content ]

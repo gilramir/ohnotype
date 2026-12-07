@@ -206,6 +206,16 @@ that one, the first back to its start, with no miss. A player hunting for one
 word who touched another's first key by chance is not held to it; after the
 second keystroke the word is theirs until it is shot or let go with Backspace.
 
+## How to play, shown
+
+For a player who has never seen the game, "How to play" beside the tagline
+opens a demo: a short round of easy English words on the real board, small,
+played by the game itself (`Demo` in `game/src/Main.geng`), over and over,
+with a few lines saying what is going on. Its player types the nearest
+enemy's word once it is well on its way, a key at a time, pausing between
+words, and lets the second enemy through, to show a shield breaking. Escape,
+Space or Enter close it.
+
 ## Driving it from the keyboard
 
 Everything outside play is a list of actions per screen (`Action` in

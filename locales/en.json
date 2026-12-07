@@ -77,7 +77,10 @@
     "debugCopied": "Copied {{n}} events. Paste them into your issue or email.",
     "debugCopyFailed": "Your browser would not copy it. Select the text below and copy it yourself:",
     "debugSave": "Save the log as a file",
-    "settings": "Settings"
+    "settings": "Settings",
+    "demo": "How to play",
+    "demoTitle": "How to play",
+    "demoText": "Enemies fly at your ship, each carrying a word. Type a word to shoot its enemy: its first letter picks the enemy, and the rest of the word shoots it down. An enemy that gets through breaks a shield, and once a shield is gone, the next enemy on that side hits your ship. Shoot them all to clear the round."
   },
   "courses": {
     "en-us": "US QWERTY",
