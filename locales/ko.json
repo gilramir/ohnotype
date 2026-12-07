@@ -119,7 +119,21 @@
     "zh-review-hsk1-people": "복습: 숫자와 사람",
     "zh-review-hsk1-words": "복습: 짧은 말과 시간",
     "zh-review-hsk1-around": "복습: 음식, 쇼핑, 장소",
-    "zh-review-hsk1-doing": "복습: 동작"
+    "zh-review-hsk1-doing": "복습: 동작",
+    "words-family": "가족과 사람",
+    "words-body": "몸",
+    "words-home": "집",
+    "words-food": "음식",
+    "words-animals": "동물",
+    "words-nature": "자연",
+    "words-colours": "색깔",
+    "words-school": "학교",
+    "words-numbers": "숫자",
+    "words-time": "시간",
+    "words-doing": "동작",
+    "words-describing": "꾸미는 말",
+    "words-little-words": "짧은 말",
+    "words-phrases": "인사와 자주 쓰는 말"
   },
   "notes": {
     "ko": {
@@ -156,7 +170,8 @@
     "hsk1-people": "HSK 1: 숫자와 사람",
     "hsk1-words": "HSK 1: 짧은 말과 시간",
     "hsk1-around": "HSK 1: 음식, 쇼핑, 장소",
-    "hsk1-doing": "HSK 1: 동작"
+    "hsk1-doing": "HSK 1: 동작",
+    "words": "기본 낱말"
   },
   "speeds": {
     "verySlow": "아주 느리게",

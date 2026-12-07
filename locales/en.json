@@ -120,7 +120,21 @@
     "zh-review-hsk1-people": "Review: numbers and people",
     "zh-review-hsk1-words": "Review: little words and time",
     "zh-review-hsk1-around": "Review: food, shopping and places",
-    "zh-review-hsk1-doing": "Review: doing things"
+    "zh-review-hsk1-doing": "Review: doing things",
+    "words-family": "Family and people",
+    "words-body": "The body",
+    "words-home": "Home",
+    "words-food": "Food",
+    "words-animals": "Animals",
+    "words-nature": "Nature",
+    "words-colours": "Colours",
+    "words-school": "School",
+    "words-numbers": "Numbers",
+    "words-time": "Time",
+    "words-doing": "Doing things",
+    "words-describing": "Describing things",
+    "words-little-words": "Little words",
+    "words-phrases": "Things to say"
   },
   "notes": {
     "ko": {
@@ -157,7 +171,8 @@
     "hsk1-people": "HSK 1: numbers and people",
     "hsk1-words": "HSK 1: little words and time",
     "hsk1-around": "HSK 1: food, shopping and places",
-    "hsk1-doing": "HSK 1: doing things"
+    "hsk1-doing": "HSK 1: doing things",
+    "words": "Basic words"
   },
   "speeds": {
     "verySlow": "very slow",

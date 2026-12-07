@@ -94,12 +94,16 @@ type Reading
     | Characters
 
 
-{-| What a lesson's practice leans on. -}
+{-| What a lesson's practice leans on: its new symbols; a row, hand or
+finger; or, once the keys are learned, a topic's words (family, food…),
+which are then all it practises.
+-}
 type Focus
     = NewSymbols
     | OnRow Key.Row
     | OnHand Key.Hand
     | OnFinger Key.Finger
+    | OnTopic (Array String)
 
 
 {-| A lesson: an identifier for saving progress, the symbols it brings in
@@ -228,7 +232,13 @@ words layout course index =
         have =
             unlocked course index
     in
-    course.vocabulary
+    (when (Array.getProven index course.lessons).focus is
+        OnTopic topic ->
+            topic
+
+        _ ->
+            course.vocabulary
+    )
         |> Array.keepIf (\word -> Array.all (\s -> Set.member s have) (symbolsOf word))
         |> rank layout course.language (Array.getProven index course.lessons)
 
@@ -300,6 +310,9 @@ emphasis lesson t =
 
         OnFinger f ->
             onKeys (\key -> Key.finger key == f) t
+
+        OnTopic _ ->
+            1
 
 
 {-| The share of a target's keystrokes, by its usual spelling, on keys that

@@ -136,6 +136,9 @@ none for Chinese, whose characters are read by their words;
 `Cat`, `cat?`, `dog!`, `cat's`, `red-hot`), and **words** from the course's vocabulary,
 kept to the ones its symbols can type and ranked by how much they use the
 lesson's **focus**: its new symbols, or a row, hand or finger for a review.
+English, Korean and Thai end with **basic words** (`Lesson.OnTopic`), once
+every key is learned: a lesson for each of the vocabulary's topics (family,
+the body, food, animals, time…), which practises that topic's words alone.
 English brings in its keys three or four at a time (`f j d`, `k s l`,
 `a ; g h`), so its first lessons have enough to practise.
 

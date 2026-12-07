@@ -117,7 +117,21 @@
     "zh-review-hsk1-people": "复习：数字和人",
     "zh-review-hsk1-words": "复习：常用小词和时间",
     "zh-review-hsk1-around": "复习：饮食、购物和地点",
-    "zh-review-hsk1-doing": "复习：做事"
+    "zh-review-hsk1-doing": "复习：做事",
+    "words-family": "家人和人物",
+    "words-body": "身体",
+    "words-home": "家",
+    "words-food": "食物",
+    "words-animals": "动物",
+    "words-nature": "自然",
+    "words-colours": "颜色",
+    "words-school": "学校",
+    "words-numbers": "数字",
+    "words-time": "时间",
+    "words-doing": "做事",
+    "words-describing": "描述",
+    "words-little-words": "常用小词",
+    "words-phrases": "常用语"
   },
   "notes": {
     "ko": {
@@ -154,7 +168,8 @@
     "hsk1-people": "HSK 1：数字和人",
     "hsk1-words": "HSK 1：常用小词和时间",
     "hsk1-around": "HSK 1：饮食、购物和地点",
-    "hsk1-doing": "HSK 1：做事"
+    "hsk1-doing": "HSK 1：做事",
+    "words": "基础词语"
   },
   "speeds": {
     "verySlow": "很慢",

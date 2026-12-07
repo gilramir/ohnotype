@@ -136,6 +136,45 @@ suite =
                                 Nothing
                         )
                 )
+        , check "English, Korean and Thai end with basic words: a lesson per topic, its words alone, all of them, and no drills" <| \_ ->
+            Expect.equal []
+                ([ Courses.english, Courses.korean, Courses.thai ]
+                    |> Array.mapAndFlatten
+                        (\course ->
+                            course.lessons
+                                |> Array.indexedMap (\i lesson -> { index = i, lesson = lesson })
+                                |> Array.mapAndKeepJust
+                                    (\x ->
+                                        when x.lesson.focus is
+                                            Lesson.OnTopic topic ->
+                                                let
+                                                    texts =
+                                                        wordsAt (layoutOf course) course x.index |> Array.map .text
+                                                in
+                                                if Array.length texts < 6 || Array.any (\w -> not (Array.member w topic)) texts || Array.length texts < Array.length topic - 2 || not (Array.isEmpty (drillsAt (layoutOf course) course x.index)) then
+                                                    Just (course.id ++ " " ++ x.lesson.id ++ ": " ++ String.fromInt (Array.length texts) ++ " of " ++ String.fromInt (Array.length topic))
+
+                                                else
+                                                    Nothing
+
+                                            _ ->
+                                                Nothing
+                                    )
+                        )
+                )
+        , check "the basic words come last, a unit of a dozen or so topics" <| \_ ->
+            Expect.equal [ True, True, True ]
+                (Array.map
+                    (\course ->
+                        when Array.last (Lesson.units course) is
+                            Just unit ->
+                                unit.id == "words" && unit.count >= 12
+
+                            Nothing ->
+                                False
+                    )
+                    [ Courses.english, Courses.korean, Courses.thai ]
+                )
         , check "English: the home row is the first unit, of four lessons" <| \_ ->
             Expect.equal (Just { id = "home", first = 0, count = 4 }) (Array.first (Lesson.units Courses.english))
         , check "English: capitals are drilled as capitalised words, not AAA" <| \_ ->

@@ -117,7 +117,21 @@
     "zh-review-hsk1-people": "ทบทวน: ตัวเลขและผู้คน",
     "zh-review-hsk1-words": "ทบทวน: คำสั้น ๆ และเวลา",
     "zh-review-hsk1-around": "ทบทวน: อาหาร การซื้อของ และสถานที่",
-    "zh-review-hsk1-doing": "ทบทวน: การกระทำ"
+    "zh-review-hsk1-doing": "ทบทวน: การกระทำ",
+    "words-family": "ครอบครัวและผู้คน",
+    "words-body": "ร่างกาย",
+    "words-home": "บ้าน",
+    "words-food": "อาหาร",
+    "words-animals": "สัตว์",
+    "words-nature": "ธรรมชาติ",
+    "words-colours": "สี",
+    "words-school": "โรงเรียน",
+    "words-numbers": "ตัวเลข",
+    "words-time": "เวลา",
+    "words-doing": "การกระทำ",
+    "words-describing": "คำบรรยาย",
+    "words-little-words": "คำสั้น ๆ",
+    "words-phrases": "คำทักทายและคำที่ใช้บ่อย"
   },
   "notes": {
     "ko": {
@@ -154,7 +168,8 @@
     "hsk1-people": "HSK 1: ตัวเลขและผู้คน",
     "hsk1-words": "HSK 1: คำสั้น ๆ และเวลา",
     "hsk1-around": "HSK 1: อาหาร การซื้อของ และสถานที่",
-    "hsk1-doing": "HSK 1: การกระทำ"
+    "hsk1-doing": "HSK 1: การกระทำ",
+    "words": "คำพื้นฐาน"
   },
   "speeds": {
     "verySlow": "ช้ามาก",

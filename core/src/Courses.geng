@@ -56,6 +56,16 @@ handReviews =
         ]
 
 
+{-| A keyboard course's last unit, once its keys are learned: basic words,
+a lesson for each of its vocabulary's topics (family, food, animals…), which
+practises that topic's words alone.
+-}
+basicWords : Array { id : String, words : Array String } -> Array Lesson
+basicWords topics =
+    inUnit "words"
+        (Array.map (\topic -> { id = "words-" ++ topic.id, new = "", focus = OnTopic topic.words, notes = [], unit = "" }) topics)
+
+
 {-| English on US QWERTY. -}
 english : Course
 english =
@@ -94,6 +104,7 @@ english =
                     , introduce "numbers" "1 2 3 4 5 6 7 8 9 0"
                     , review "review-numbers" (OnRow Key.NumberRow)
                     ]
+                ++ basicWords Vocabulary.En.topics
             )
     }
 
@@ -136,6 +147,7 @@ korean =
                     , introduce "shift-2" "ㄸ ㅃ ㅉ"
                     , introduce "shift-3" "ㅒ ㅖ"
                     ]
+                ++ basicWords Vocabulary.Ko.topics
             )
     }
 
@@ -185,6 +197,7 @@ thai =
                     , introduce "shift-3" "ฮ ฐ ฆ ฎ ฑ ฒ ฏ ฬ ฤ"
                     ]
                 ++ handReviews
+                ++ basicWords Vocabulary.Th.topics
             )
     }
 
