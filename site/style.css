@@ -309,8 +309,10 @@ button:focus-visible {
    keeps its shape and leaves room at the sides, or above and below. Its
    size comes from the window's alone, so the browser keeps it right as the
    window changes, and everything on it is placed and sized in cqmin
-   (hundredths of its shorter side) or in shares of it. --chrome is the room
-   the HUD and the help line take. */
+   (hundredths of its shorter side) or in shares of it. --chrome is about
+   the room the HUD and the help line take; the board's height is what they
+   leave in .board, so a HUD on two lines (a big zoom) shortens the board
+   rather than pushing the page past the window, which would let it scroll. */
 .play {
   --chrome: 6.2rem;
   --board-width: min(calc(100vw - 1.2rem), calc((100dvh - var(--chrome)) * 2.4));
@@ -332,6 +334,31 @@ button:focus-visible {
   width: var(--board-width);
   margin-bottom: 0.5rem;
   color: var(--muted);
+}
+
+/* A number in the HUD keeps its width as it changes (viewNumber). */
+.hud .num {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud .num.leads {
+  text-align: end;
+}
+
+.board {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board > .arena {
+  width: min(var(--board-width), 100cqw, 100cqh * 2.4);
+  height: min(100cqh, 100cqw * 0.75);
 }
 
 .hud .lesson-title {

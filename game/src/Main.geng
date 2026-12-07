@@ -3085,10 +3085,10 @@ viewRound model round overlay =
             ([ Html.span [ Attr.class "lesson-title", Attr.lang (languageOf course) ]
                 [ Html.text (lessonTitle model lesson) ]
              , viewPips game
-             , Html.span [] [ Html.text (tr model "ui.toGo" "n" (String.fromInt remaining)) ]
-             , Html.span [] [ Html.text (t model "ui.accuracy" ++ " " ++ percent (Game.accuracy game.stats)) ]
+             , Html.span [] (withNumber model "ui.toGo" "2ch" (String.fromInt remaining))
+             , Html.span [] [ Html.text (t model "ui.accuracy" ++ " "), viewNumber False "4ch" (percent (Game.accuracy game.stats)) ]
              , Html.span [ Attr.title (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
-                [ Html.text (tr model "ui.perMinuteShort" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
+                (withNumber model "ui.perMinuteShort" "3ch" (String.fromInt (Math.round (Game.strokesPerMinute game.stats))))
              , Html.button
                 [ Attr.class "speed"
                 , Html.Events.onClick CycleSpeed
@@ -3099,17 +3099,19 @@ viewRound model round overlay =
              ]
                 ++ viewSwitches plainLabel model course
             )
-        , Html.div [ Attr.class "arena", Attr.lang (languageOf course) ]
-            (Array.flatten
-                [ viewBoard model.meaningsShown game
-                , when overlay is
-                    Just content ->
-                        [ content ]
+        , Html.div [ Attr.class "board" ]
+            [ Html.div [ Attr.class "arena", Attr.lang (languageOf course) ]
+                (Array.flatten
+                    [ viewBoard model.meaningsShown game
+                    , when overlay is
+                        Just content ->
+                            [ content ]
 
-                    Nothing ->
-                        meant Reason.Absent []
-                ]
-            )
+                        Nothing ->
+                            meant Reason.Absent []
+                    ]
+                )
+            ]
         , if showsKeys then
             viewOnScreen course lesson game
 
@@ -3157,6 +3159,42 @@ withLinks model key links =
                     Linked link ->
                         Html.a [ Attr.href link.href, Attr.target "_blank", Attr.rel "noopener" ] [ Html.text link.text ]
             )
+
+
+{-| A translation with a number in it (`{{n}}`), the number in a box at
+least `width` wide (`viewNumber`).
+-}
+withNumber : Model -> String -> String -> String -> Array (Html Msg)
+withNumber model key width shown =
+    let
+        pieces =
+            String.split "{{n}}" (t model key)
+    in
+    pieces
+        |> Array.indexedMap
+            (\i piece ->
+                if i == 0 then
+                    [ Html.text piece ]
+
+                else
+                    [ viewNumber (i == 1 && String.trim (Maybe.withDefault "" (Array.first pieces)) == "") width shown, Html.text piece ]
+            )
+        |> Array.flatten
+
+
+{-| A number in the bar over the board, in a box at least `width` wide with
+digits all one width, so the bar keeps its length as the number changes: a
+bar that grew could wrap onto a second line, and the page would jump. One
+that `leads` its phrase ("16 to go") keeps to the box's end, next to its
+words; any other keeps to its start.
+-}
+viewNumber : Bool -> String -> String -> Html Msg
+viewNumber leads width shown =
+    Html.span
+        [ Attr.classList [ { name = "num", on = True }, { name = "leads", on = leads } ]
+        , Attr.style "min-width" width
+        ]
+        [ Html.text shown ]
 
 
 type Part
