@@ -270,7 +270,7 @@ so a bigger window is neither easier nor harder.
 ## Breathing room, sound and stars
 
 When a shield is lost the round waits, as MasterType's did: "Shield down!",
-with Go on and Quit. For its first ¾ second it takes no keys, so letters typed
+with Go on and Menu. For its first ¾ second it takes no keys, so letters typed
 in a hurry as the shield went do not press its buttons.
 
 The sounds and the music are made on the spot with Web Audio (`web/`'s

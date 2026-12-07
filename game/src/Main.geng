@@ -1531,13 +1531,13 @@ damagedCalm =
     750
 
 
-{-| After a shield is lost the round waits, for a breath: go on, or quit to
+{-| After a shield is lost the round waits, for a breath: go on, or back to
 the menu with the same lesson chosen.
 -}
 damagedActions : Model -> Round -> Array Action
 damagedActions model round =
     [ { label = t model "ui.goOn", keys = [ "Escape", "Space", "Enter" ], msg = Resume }
-    , { label = t model "ui.quit", keys = [], msg = ToMenuAt (again round) }
+    , { label = t model "ui.menu", keys = [], msg = ToMenuAt (again round) }
     ]
         ++ keyboardAction model round.course
 

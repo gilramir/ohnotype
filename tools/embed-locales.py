@@ -29,7 +29,7 @@ def geng_string(text):
 # choice of them is checked.
 SCREENS = {
     "paused": ["ui.goOn", "ui.speed", "ui.menu", ["ui.thaiLooped", "ui.thaiLoopless"], "ui.keys", "ui.keyboard"],
-    "shield down": ["ui.goOn", "ui.quit", "ui.keyboard"],
+    "shield down": ["ui.goOn", "ui.menu", "ui.keyboard"],
     "results": ["ui.again", "ui.next", "ui.againSlower", "ui.menu", "ui.keyboard"],
     "keyboard": ["ui.close"],
     "players": ["ui.newPlayer", "ui.rename", "ui.delete", "ui.close"],
