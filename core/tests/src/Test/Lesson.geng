@@ -44,12 +44,16 @@ suite =
                     |> Array.mapAndFlatten
                         (\course ->
                             let
+                                inTypeableWords =
+                                    course.vocabulary
+                                        |> Array.keepIf (\word -> not (isErr (Typing.target (layoutOf course) word)))
+                                        |> Array.mapAndFlatten Lesson.symbolsOf
+                                        |> Set.fromArray
+
                                 typeable symbol =
                                     when course.writing is
                                         Lesson.Chinese ->
-                                            Array.any
-                                                (\word -> Array.member symbol (Lesson.symbolsOf word) && not (isErr (Typing.target (layoutOf course) word)))
-                                                course.vocabulary
+                                            Set.member symbol inTypeableWords
 
                                         _ ->
                                             not (isErr (Typing.target (layoutOf course) symbol))

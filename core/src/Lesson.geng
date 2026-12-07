@@ -96,7 +96,9 @@ type Reading
 
 {-| What a lesson's practice leans on: its new symbols; a row, hand or
 finger; or, once the keys are learned, a topic's words (family, food…),
-which are then all it practises.
+which are then all it practises. `Recalling` is a review of words already
+met, which are all it practises too, but with nothing new to lean on: a
+Chinese word shows no pinyin under it.
 -}
 type Focus
     = NewSymbols
@@ -104,6 +106,7 @@ type Focus
     | OnHand Key.Hand
     | OnFinger Key.Finger
     | OnTopic (Array String)
+    | Recalling (Array String)
 
 
 {-| A lesson: an identifier for saving progress, the symbols it brings in
@@ -236,6 +239,9 @@ words layout course index =
         OnTopic topic ->
             topic
 
+        Recalling reviewed ->
+            reviewed
+
         _ ->
             course.vocabulary
     )
@@ -313,6 +319,9 @@ emphasis lesson t =
 
         OnTopic _ ->
             1
+
+        Recalling _ ->
+            0
 
 
 {-| The share of a target's keystrokes, by its usual spelling, on keys that

@@ -6,6 +6,7 @@ import Keyboard.Layout as Layout exposing (Keystroke)
 import Keyboard.Layout.UsQwerty as UsQwerty
 import Lesson
 import Pinyin
+import Set
 import Test.Runner.UnitNode as U
 import Test.Support exposing (check)
 import Typing exposing (Outcome(..))
@@ -16,18 +17,34 @@ suite =
     Test.Support.suite "Pinyin"
         [ check "a word with its pinyin is read; other text is not" <| \_ ->
             Expect.equal
-                [ Just { characters = [ "学", "校" ], syllables = [ [ "xue2" ], [ "xiao4" ] ], toned = True }
+                [ Just { characters = [ "学", "校" ], syllables = [ [ "xue2" ], [ "xiao4" ] ], toned = True, meaning = "" }
+                , Just { characters = [ "学", "校" ], syllables = [ [ "xue2" ], [ "xiao4" ] ], toned = True, meaning = "school" }
+                , Just { characters = [ "学", "校" ], syllables = [ [ "xue2" ], [ "xiao4" ] ], toned = False, meaning = "school" }
                 , Nothing
                 , Nothing
                 , Nothing
                 ]
-                [ Pinyin.reading "学校|xue2 xiao4", Pinyin.reading "cat|", Pinyin.reading "学校", Pinyin.reading "学校|xue2" ]
+                [ Pinyin.reading "学校|xue2 xiao4"
+                , Pinyin.reading "学校|xue2 xiao4|school"
+                , Pinyin.reading (Pinyin.toneless "学校|xue2 xiao4|school")
+                , Pinyin.reading "cat|"
+                , Pinyin.reading "学校"
+                , Pinyin.reading "学校|xue2"
+                ]
         , check "tone marks: on a, else e, else the o of ou, else the last vowel" <| \_ ->
             Expect.equal [ "xué", "xiào", "nǚ", "liù", "duì", "hòu", "guó", "ma", "r", "shéi" ]
                 (Array.map Pinyin.marked [ "xue2", "xiao4", "nv3", "liu4", "dui4", "hou4", "guo2", "ma", "r", "shei2" ])
         , check "a word's hint runs its syllables together, the r of 儿 too" <| \_ ->
             Expect.equal [ Ok "xuéxiào", Ok "nǎr", Ok "zěnmeyàng" ]
                 (Array.map (\w -> Typing.target UsQwerty.layout w |> Result.map .hint) [ "学校|xue2 xiao4", "哪儿|na3 r", "怎么样|zen3 me yang4" ])
+        , check "a word's meaning goes with it, typed with tones or without" <| \_ ->
+            Expect.equal [ Ok "school", Ok "school", Ok "" ]
+                (Array.map (\w -> Typing.target UsQwerty.layout w |> Result.map .meaning)
+                    [ "学校|xue2 xiao4|school", Pinyin.toneless "学校|xue2 xiao4|school", "学校|xue2 xiao4" ]
+                )
+        , check "a word with its meaning is typed as one without" <| \_ ->
+            Expect.equal [ "completed", "completed" ]
+                [ run "学校|xue2 xiao4|school" "xue2xiao4", run (Pinyin.toneless "学校|xue2 xiao4|school") "xuexiao" ]
         , check "a word typed without tones still shows them in its hint" <| \_ ->
             Expect.equal (Ok "xuéxiào") (Typing.target UsQwerty.layout (Pinyin.toneless "学校|xue2 xiao4") |> Result.map .hint)
         , check "without tones, a number is a miss" <| \_ ->
@@ -60,15 +77,68 @@ suite =
                     |> Array.mapAndFlatten (\w -> Pinyin.reading w |> Maybe.map (\r -> Array.flatten r.syllables) |> Maybe.withDefault [ w ])
                     |> Array.keepIf (\s -> not (wellFormed s))
                 )
-        , check "HSK 1: 150 words or more, none twice" <| \_ ->
+        , check "HSK 1 to 6: 5,400 words, each with its meaning, none twice" <| \_ ->
             let
                 words =
-                    Array.map Pinyin.characters Courses.chineseTones.vocabulary
+                    Courses.chineseTones.vocabulary
             in
-            Expect.equal { enough = True, twice = [] }
-                { enough = Array.length words >= 150
-                , twice = Array.indexedMap (\i w -> { i = i, w = w }) words |> Array.keepIf (\x -> Array.member x.w (Array.takeFirst x.i words)) |> Array.map .w
+            Expect.equal { count = 5400, meaningless = [], twice = [] }
+                { count = Array.length words
+                , meaningless = Array.keepIf (\w -> Maybe.map .meaning (Pinyin.reading w) == Just "") words
+                , twice =
+                    Array.foldl
+                        (\w acc ->
+                            if Set.member w acc.seen then
+                                { acc | twice = Array.pushLast w acc.twice }
+
+                            else
+                                { acc | seen = Set.set w acc.seen }
+                        )
+                        { seen = Set.empty, twice = [] }
+                        words
+                        |> .twice
                 }
+        , check "a lesson practises its own words only; a review, its unit's, without their pinyin" <| \_ ->
+            let
+                course =
+                    Courses.chineseTones
+            in
+            Expect.equal []
+                (Array.indexedMap
+                    (\i lesson ->
+                        let
+                            items =
+                                if 0 <= i && i < Array.length course.lessons then
+                                    Lesson.words UsQwerty.layout course i
+
+                                else
+                                    []
+
+                            own =
+                                when lesson.focus is
+                                    Lesson.OnTopic topic ->
+                                        Just { words = topic, hinted = True }
+
+                                    Lesson.Recalling reviewed ->
+                                        Just { words = reviewed, hinted = False }
+
+                                    _ ->
+                                        Nothing
+                        in
+                        when own is
+                            Just o ->
+                                if Array.length items == Array.length o.words && Array.all (\item -> Array.member item.text o.words && (item.emphasis > 0) == o.hinted) items then
+                                    Nothing
+
+                                else
+                                    Just lesson.id
+
+                            Nothing ->
+                                Just lesson.id
+                    )
+                    course.lessons
+                    |> Array.mapAndKeepJust identity
+                )
         , check "every lesson has words, the ones with new characters first" <| \_ ->
             let
                 course =

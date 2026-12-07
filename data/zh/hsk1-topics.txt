@@ -1,0 +1,29 @@
+# HSK 1's words by topic, for the Chinese courses' first units. A line
+# `unit <id>` starts a unit, and each line after it is a topic, a lesson:
+# its id, then its words in Chinese characters, as in the HSK list.
+# tools/zh-vocabulary.py gives each word its pinyin and English from the
+# HSK list, from its row at HSK 1.
+
+unit hsk1-people
+numbers 一 二 三 四 五 六 七 八 九 十 零 两 百 千 几 半 一半 第 岁
+pronouns 我 你 您 他 她 它 我们 你们 他们 她们 它们 们 人 大家 谁
+family 爸爸 妈妈 哥哥 姐姐 弟弟 妹妹 儿子 女儿 孩子 家 家人 口 男 女
+friends 朋友 男朋友 女朋友 小朋友 老师 同学 学生 大学生 小学生 中学生 医生 先生 女士 名字 和
+
+unit hsk1-words
+greetings 你好 谢谢 不客气 对不起 没关系 没事 再见 请 请问 喂 是 不 不要 也 都 很 太 真 非常
+questions 的 了 吗 呢 吧 什么 怎么 怎么样 哪 哪个 哪些 多少 多 少 些 一些 有些 有的
+days 今天 明天 昨天 天 日 年 今年 明年 去年 月 号 星期 星期日 星期天 现在 时候 时间
+hours 早 早上 上午 中午 下午 晚 晚上 白天 点 分 分钟 小时 一下 正在 再 还
+
+unit hsk1-around
+food 吃 喝 饭 米饭 菜 茶 水 水果 苹果 包子 饺子 面包 面条儿 鸡蛋 牛奶 早饭 午饭 晚饭 做饭 好吃 杯子
+shopping 买 卖 钱 块 元 贵 便宜 店 商店 书店 超市 东西 个 本 件 只 给 要
+where 这 那 这个 那个 这些 那些 这儿 那儿 哪儿 这里 那里 哪里 这边 那边 边 里 外 外边 上 下 前 后 在
+town 国 中国 学校 小学 中学 大学 医院 饭店 电影院 公司 房间 去 来 回 到 住
+
+unit hsk1-doing
+school 学 学习 上学 上课 下课 课 上班 下班 工作 汉语 汉字 中文 字 书 读 读书 写 问 问题
+verbs 看 见 看见 听 听见 说 说话 叫 找 想 觉得 知道 认识 爱 喜欢 会 能 可以 有 没有 做 坐 开
+daily 睡 睡觉 起床 休息 穿 衣服 玩 好玩儿 唱 歌 打电话 电话 手机 电脑 电视 电影 开车 车 出租车 火车 飞机
+describing 天气 冷 热 下雨 雨 雪 病 生病 看病 忙 高兴 好 好看 好听 漂亮 新 大 小 一点儿 有点儿 对 事 狗 猫 桌子 椅子

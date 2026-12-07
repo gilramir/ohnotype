@@ -19,9 +19,10 @@ with its tone as a number after it, `v` for ü (`nv3` for 女, as a pinyin
 input method types it) and no number for the neutral tone (`ma` in 妈妈); a
 character read more than one way in the same word has its readings joined by
 `/` (`shei2/shui2` for 谁). The 儿 that makes a syllable end in r (哪儿,
-nǎr) is the syllable `r`. A course typed without tones has the numbers
-left out of its typing, but not of its hint, by a double bar
-(`toneless`: `学校||xue2 xiao4`).
+nǎr) is the syllable `r`. A word may end with its meaning in English, after
+another bar (`学校|xue2 xiao4|school`). A course typed without tones has the
+numbers left out of its typing, but not of its hint, by a double bar
+(`toneless`: `学校||xue2 xiao4|school`).
 
 @docs Reading, reading, characters, toneless, isHan
 @docs spellings, marked, hint
@@ -31,13 +32,14 @@ left out of its typing, but not of its hint, by a double bar
 import Reason
 
 
-{-| A word's characters, the readings of each (at least one), and whether
-its tones are typed.
+{-| A word's characters, the readings of each (at least one), whether its
+tones are typed, and its meaning in English (empty if it has none).
 -}
 type alias Reading =
     { characters : Array String
     , syllables : Array (Array String)
     , toned : Bool
+    , meaning : String
     }
 
 
@@ -62,16 +64,22 @@ reading entry =
         parts =
             when String.split "|" entry is
                 [ written, pinyin ] ->
-                    Just { written = written, pinyin = pinyin, toned = True }
+                    Just { written = written, pinyin = pinyin, toned = True, meaning = "" }
 
                 [ written, "", pinyin ] ->
-                    Just { written = written, pinyin = pinyin, toned = False }
+                    Just { written = written, pinyin = pinyin, toned = False, meaning = "" }
+
+                [ written, pinyin, meaning ] ->
+                    Just { written = written, pinyin = pinyin, toned = True, meaning = meaning }
+
+                [ written, "", pinyin, meaning ] ->
+                    Just { written = written, pinyin = pinyin, toned = False, meaning = meaning }
 
                 _ ->
                     Nothing
     in
     when parts is
-        Just { written, pinyin, toned } ->
+        Just { written, pinyin, toned, meaning } ->
             let
                 chars =
                     String.toArray written |> Array.map String.fromChar
@@ -86,7 +94,7 @@ reading entry =
                     && String.all isHan written
                     && Array.length chars == Array.length syllables
             then
-                Just { characters = chars, syllables = syllables, toned = toned }
+                Just { characters = chars, syllables = syllables, toned = toned, meaning = meaning }
 
             else
                 Nothing
@@ -112,7 +120,16 @@ characters entry =
 {-| A word typed without its tones: `学校||xue2 xiao4`, typed xuexiao. -}
 toneless : String -> String
 toneless entry =
-    String.replace "|" "||" entry
+    when String.split "|" entry is
+        [ written, pinyin ] ->
+            written ++ "||" ++ pinyin
+
+        [ written, pinyin, meaning ] ->
+            written ++ "||" ++ pinyin ++ "|" ++ meaning
+
+        -- not a toned word with its pinyin: left as it is
+        _ ->
+            entry
 
 
 {-| The ways to type a syllable, the usual one first. Without tones, its

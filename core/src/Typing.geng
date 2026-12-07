@@ -67,12 +67,15 @@ type alias Unit =
 
 {-| A word, ready to type. It always has at least one unit: an empty word is
 not a target. `hint` is how it reads, for a word whose reading is not in its
-letters (Chinese: its pinyin, `xuéxiào`), and empty for others.
+letters (Chinese: its pinyin, `xuéxiào`), and empty for others; `meaning` is
+what it means in English, for a word that carries it (a Chinese word from the
+HSK list), and empty for others.
 -}
 type alias Target =
     { word : String
     , units : Array Unit where Array.length units > 0
     , hint : String
+    , meaning : String
     }
 
 
@@ -115,6 +118,13 @@ target layout entry =
                         when chinese is
                             Just r ->
                                 Pinyin.hint r
+
+                            Nothing ->
+                                meant Reason.NotOfKind ""
+                    , meaning =
+                        when chinese is
+                            Just r ->
+                                r.meaning
 
                             Nothing ->
                                 meant Reason.NotOfKind ""

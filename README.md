@@ -19,8 +19,9 @@ successor to Gren and Elm.
 | `game/` | the browser program: menu, play screen, results |
 | `site/` | the static files around it: page, styles, SVG sprites |
 | `locales/` | the game's text, one i18next JSON file per language, for gren-i18next |
+| `data/` | word lists the vocabularies are made from: `data/zh`, the HSK list (see `data/zh/README.md`) |
 | `docs/` | notes, among them what the game would like from Geng (`geng-wishlist.md`) |
-| `tools/` | `embed-locales.py` builds the translations into the game; `browser-play.js` plays it in real browsers |
+| `tools/` | `embed-locales.py` builds the translations into the game; `zh-vocabulary.py` writes `Vocabulary.Zh` from the HSK list; `browser-play.js` plays it in real browsers |
 
 ## Building
 
@@ -68,7 +69,8 @@ only from a secure page; saving the log as a file works either way. Each
 player's progress and settings are kept in their browser (local storage),
 by the site's address, so moving the game to another address starts
 everyone afresh. Compressing responses (gzip) helps: `game.js` is about
-0.8 MB, about 0.2 MB compressed.
+1 MB, about 0.27 MB compressed; a quarter of it is the Chinese courses'
+5,400 words, with their pinyin and English.
 
 ## How typing works
 
@@ -133,7 +135,9 @@ in 你好 and hào in 爱好), each word carries its pinyin (`Pinyin`):
 `学校|xue2 xiao4`, with `v` for ü (`nv3`, 女), no number for a neutral tone
 (which may also be typed as 5: `ma1ma` or `ma1ma5`), `/` between a
 character's readings in the same word (`shei2/shui2`, 谁), and `r` for the 儿
-that ends a syllable (`na3r`, 哪儿). A typed syllable shows its letters and
+that ends a syllable (`na3r`, 哪儿). A word may carry its meaning in English
+after another bar (`学校|xue2 xiao4|school`), which the game shows under it
+(see Settings). A typed syllable shows its letters and
 then its character. The tones are the dictionary's, before tone sandhi
 (`yi1`, `bu4`, `ni3hao3` for 你好 though it is said ní hǎo), and only
 those are taken, as in textbooks and Chinese input methods; the tones
@@ -155,15 +159,33 @@ Japanese. The keyboard courses go the way touch typing is taught, the home row
 first, with a review of each row and of each hand. The Japanese courses go by
 the rows of the kana table (あ, か, さ…) instead: hiragana, katakana, and a mixed
 course that brings in both forms of each row together and adds short phrases
-such as パンをたべる. The Chinese courses go by topic, the 300 words of HSK 1
-(HSK 3.0; `Vocabulary.Zh`, from <https://hsk1.org/hsk/1/vocabulary>) a group
-at a time in four units (numbers and people, little words and time, food and
-places, doing things), each lesson bringing in the characters of its words
-that are new, and each unit ending in a review. A new word shows its pinyin under it, with its
-tone marks even in the course typed without tones; the reviews leave the
-player to read it. When a Chinese word gets through to a shield, "Shield
-down!" shows it with its pinyin (`Game.crashed`), a moment to look at a
-word the player may not have known.
+such as パンをたべる. The Chinese courses go through the 5,400 words of HSK 1
+to 6, as the HSK 3.0 syllabus (2025) has them, a group at a time. HSK 1's
+300 words go by topic in four units (numbers and people, little words and
+time, food and places, doing things); HSK 2 to 6 go in the list's order, by
+pinyin, 25 words a lesson and up to 12 lessons a unit (`HSK 4 · a–g`), each
+lesson named by its first and last words (冬天 – 放假). Each lesson practises
+its own words alone, as a later level's word is often written with an
+earlier one's characters, and each unit ends in a review of its words. A
+new word shows its pinyin under it, with its tone marks even in the course
+typed without tones; the reviews leave the player to read it. When a Chinese
+word gets through to a shield, "Shield down!" shows it with its pinyin and
+its meaning (`Game.crashed`), a moment to look at a word the player may not
+have known.
+
+The words, their pinyin and their English come from the HSK 1–6 vocabulary
+list downloaded from <https://www.saymei.app/tools/hsk-vocabulary-list>
+(`data/zh/hsk-1-6-vocabulary-list.csv`, kept as it was downloaded; see
+`data/zh/README.md`). `Vocabulary.Zh` is not written by hand:
+`tools/zh-vocabulary.py` makes it from the list and from
+`data/zh/hsk1-topics.txt`, HSK 1's topics, and `make` makes it again when
+either changes. The script rewrites the list's pinyin as the game reads it
+(`bàba` is `ba4 ba`, `yìdiǎnr` is `yi1 dian3 r`), splitting it into a syllable
+per character by the rules of pinyin spelling (an apostrophe before a
+syllable that starts with a vowel, so `xīnán` is xi nan), and puts back the
+dictionary tones of 一 and 不 where the list writes those of speech (`bú
+kèqi`). A word the list has twice, at two levels or with two readings (得
+de, dé, děi), is in the game twice, each with its own meaning.
 
 A lesson's practice (`Lesson`) is **drills**, made up from its new symbols
 (`fff`, `fj`, 마, กิ, かき, きゃ; capitals and punctuation as they are used,
@@ -184,7 +206,7 @@ through `Clean.isClean`, a list per language of words that are vulgar, rude
 or slurs, matched as whole words (`class` is not `ass`), and the tests check
 that no lesson of any course asks for one.
 
-The vocabularies (`Vocabulary.*`) are hand-picked basic textbook words,
+The other vocabularies (`Vocabulary.*`) are hand-picked basic textbook words,
 grouped by topic, one line per group, meant to be edited. The tests check
 that every word can be reached by the end of its course and typed on its
 layout, and that every lesson has something to practise.
@@ -273,7 +295,12 @@ and ↓ for a lesson, and Enter to start it.
 ## Settings
 
 The settings are behind a gear at the top right of the menu: the on-screen
-keyboard (for a course that teaches one), sound, music and the game's speed.
+keyboard (for a course that teaches one), English meanings (for Chinese),
+sound, music and the game's speed. English meanings (E), on unless turned
+off, shows each Chinese word's meaning in English under it, under its pinyin
+when that shows: on the board the first of its senses (`to drill` of `to
+drill; to get into; to delve into`), to keep it clear, and on "Shield
+down!" all of them. It is on the pause screen too.
 The gear has no key; Escape or a click outside closes the panel, and each
 setting keeps its letter, open or not. The Thai font is not among them, being
 Thai's alone: it is beside Thai's course.

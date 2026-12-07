@@ -43,15 +43,20 @@ Object.assign(ko, { "ㅃ": { code: "KeyQ", shift: true }, "ㅉ": { code: "KeyW",
 const L = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", V = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ", T = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
 const split = { "ㅘ":"ㅗㅏ","ㅙ":"ㅗㅐ","ㅚ":"ㅗㅣ","ㅝ":"ㅜㅓ","ㅞ":"ㅜㅔ","ㅟ":"ㅜㅣ","ㅢ":"ㅡㅣ","ㄳ":"ㄱㅅ","ㄵ":"ㄴㅈ","ㄶ":"ㄴㅎ","ㄺ":"ㄹㄱ","ㄻ":"ㄹㅁ","ㄼ":"ㄹㅂ","ㄽ":"ㄹㅅ","ㄾ":"ㄹㅌ","ㄿ":"ㄹㅍ","ㅀ":"ㄹㅎ","ㅄ":"ㅂㅅ" };
 // Chinese: each word's pinyin, from the vocabulary's source (the first
-// reading of each syllable); CHINESE=tones keeps the tone numbers.
+// reading of each syllable); CHINESE=tones keeps the tone numbers. A word
+// the HSK list has more than once (得 de, dé, děi) is told apart by the
+// meaning shown under it.
 const zh = {};
 const tones = process.env.CHINESE === "tones";
-for (const m of fs.readFileSync(path.join(__dirname, "../core/src/Vocabulary/Zh.geng"), "utf8").matchAll(/"([^"|]+)\|([^"]+)"/g)) {
+for (const m of fs.readFileSync(path.join(__dirname, "../core/src/Vocabulary/Zh.geng"), "utf8").matchAll(/"([^"|]+)\|([^"|]+)(?:\|([^"]*))?"/g)) {
   const pinyin = m[2].split(" ").map((s) => s.split("/")[0]).join("");
-  zh[m[1]] = tones ? pinyin : pinyin.replace(/[0-9]/g, "");
+  (zh[m[1]] ||= []).push({ pinyin: tones ? pinyin : pinyin.replace(/[0-9]/g, ""), sense: (m[3] || "").split(";")[0].trim() });
 }
-function keysFor(word) {
-  if (zh[word]) return [...zh[word]].map((c) => us[c]);
+function keysFor(word, meaning) {
+  if (zh[word]) {
+    const found = zh[word].find((r) => r.sense === meaning) || zh[word][0];
+    return [...found.pinyin].map((c) => us[c]);
+  }
   const keys = [];
   for (const ch of word) {
     const c = ch.codePointAt(0);
@@ -128,7 +133,9 @@ async function run(browserType, name, port) {
       midShot = true;
     }
     const word = words[0];
-    const keys = keysFor(word);
+    const first = page.locator(".enemy").first().locator(".meaning");
+    const meaning = (await first.count()) ? (await first.innerText()).trim() : "";
+    const keys = keysFor(word, meaning);
     for (let i = 0; i < keys.length; i++) {
       await pressKey(page, keys[i]);
       await page.waitForTimeout(slow ? 140 : 0);

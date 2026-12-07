@@ -55,6 +55,7 @@
     "sound": "&Sound",
     "music": "&Music",
     "keys": "&On-screen keyboard",
+    "meanings": "&English meanings",
     "markOn": "✓",
     "markOff": "✗",
     "switchOn": "on",
@@ -121,6 +122,7 @@
     "zh-review-hsk1-words": "Review: little words and time",
     "zh-review-hsk1-around": "Review: food, shopping and places",
     "zh-review-hsk1-doing": "Review: doing things",
+    "reviewOf": "Review: {{unit}}",
     "words-family": "Family and people",
     "words-body": "The body",
     "words-home": "Home",
@@ -146,7 +148,7 @@
       "smallTsu": "A small っ doubles the consonant after it: kitte for きって, matcha or maccha for まっちゃ. On its own it is xtu or ltu."
     },
     "zh": {
-      "pinyin": "Type each word's pinyin on your own keyboard, as you would with a Chinese input method: xuexiao for 学校. Type ü as v: nv for 女. A new word shows its pinyin under it until the review lessons, which leave you to read it. If your computer's keyboard is set to one that does not type Latin letters, switch it to one that does.",
+      "pinyin": "Type each word's pinyin on your own keyboard, as you would with a Chinese input method: xuexiao for 学校. Type ü as v: nv for 女. A new word shows its pinyin under it until the review lessons, which leave you to read it. If your computer's keyboard is set to one that does not type Latin letters, switch it to one that does. With English meanings on (in the settings), each word also shows what it means.",
       "tones": "Type the tone as a number after each syllable: xue2xiao4 for 学校. A neutral tone has no number (ma1ma for 妈妈), or 5 if you like. The tones are always the dictionary's, as textbooks and Chinese input methods write them, not as they change in speech: ni3hao3 for 你好, though it is said ní hǎo; liang3dian3 for 两点, though it is said liáng diǎn; and always yi1 for 一 and bu4 for 不, wherever they are."
     }
   },
@@ -172,6 +174,25 @@
     "hsk1-words": "HSK 1: little words and time",
     "hsk1-around": "HSK 1: food, shopping and places",
     "hsk1-doing": "HSK 1: doing things",
+    "hsk2": "HSK 2",
+    "hsk3-1": "HSK 3 · a–l",
+    "hsk3-2": "HSK 3 · l–z",
+    "hsk4-1": "HSK 4 · a–g",
+    "hsk4-2": "HSK 4 · g–m",
+    "hsk4-3": "HSK 4 · m–t",
+    "hsk4-4": "HSK 4 · t–z",
+    "hsk5-1": "HSK 5 · a–d",
+    "hsk5-2": "HSK 5 · d–j",
+    "hsk5-3": "HSK 5 · j–p",
+    "hsk5-4": "HSK 5 · p–t",
+    "hsk5-5": "HSK 5 · t–y",
+    "hsk5-6": "HSK 5 · y–z",
+    "hsk6-1": "HSK 6 · a–d",
+    "hsk6-2": "HSK 6 · d–h",
+    "hsk6-3": "HSK 6 · h–m",
+    "hsk6-4": "HSK 6 · m–s",
+    "hsk6-5": "HSK 6 · s–y",
+    "hsk6-6": "HSK 6 · y–z",
     "words": "Basic words"
   },
   "speeds": {

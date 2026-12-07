@@ -25,6 +25,7 @@ import Lesson exposing (Course, Focus(..), Lesson)
 import Locale
 import Locales
 import Math
+import Pinyin
 import Players exposing (Player, Players)
 import Random
 import Reason
@@ -59,6 +60,7 @@ type alias Model =
     , music : Bool
     , thaiFont : ThaiFont
     , keysShown : Bool
+    , meaningsShown : Bool
     , lastFrame : Maybe Float
     , now : Float
     , keyboardShown : Bool
@@ -313,6 +315,7 @@ type Msg
     | ShowKeyboard Bool
     | ToggleThaiFont
     | ToggleKeys
+    | ToggleMeanings
     | CycleSpeed
     | SetDisplay String
     | Preferred (Array String)
@@ -351,6 +354,7 @@ init =
         , music = True
         , thaiFont = Looped
         , keysShown = True
+        , meaningsShown = True
         , lastFrame = Nothing
         , now = 0
         , keyboardShown = False
@@ -402,6 +406,8 @@ encodeSettings model =
            )
         ++ ";keys="
         ++ onOff model.keysShown
+        ++ ";meanings="
+        ++ onOff model.meaningsShown
         ++ ";speed="
         ++ speedName model.speed
         ++ ";ui="
@@ -442,6 +448,12 @@ decodeSettings stored model =
 
                     [ "keys", "off" ] ->
                         { m | keysShown = False }
+
+                    [ "meanings", "on" ] ->
+                        { m | meaningsShown = True }
+
+                    [ "meanings", "off" ] ->
+                        { m | meaningsShown = False }
 
                     [ "speed", name ] ->
                         when Array.findFirst (\sp -> speedName sp == name) allSpeeds is
@@ -513,7 +525,7 @@ applyPlayers players model =
             players.current
 
         settled =
-            decodeSettings player.settings { model | sound = True, music = True, thaiFont = Looped, keysShown = True, speed = Normal, display = "auto" }
+            decodeSettings player.settings { model | sound = True, music = True, thaiFont = Looped, keysShown = True, meaningsShown = True, speed = Normal, display = "auto" }
 
         course =
             Courses.all
@@ -1319,6 +1331,9 @@ react msg model =
         ToggleKeys ->
             saveSettings { model | keysShown = not model.keysShown }
 
+        ToggleMeanings ->
+            saveSettings { model | meaningsShown = not model.meaningsShown }
+
         CycleSpeed ->
             let
                 speed =
@@ -1744,7 +1759,7 @@ pausedActions model =
     ]
         ++ (when model.screen is
                 Paused round ->
-                    thaiFontAction model round.course ++ keysAction model round.course ++ keyboardAction model round.course
+                    thaiFontAction model round.course ++ keysAction model round.course ++ meaningsAction model round.course ++ keyboardAction model round.course
 
                 _ ->
                     []
@@ -1950,7 +1965,7 @@ deletingActions model name =
 
 settingsActions : Model -> Course -> Array Action
 settingsActions model course =
-    thaiFontAction model course ++ keysAction model course ++ [ soundAction model, musicAction model, speedAction model ]
+    thaiFontAction model course ++ keysAction model course ++ meaningsAction model course ++ [ soundAction model, musicAction model, speedAction model ]
 
 
 speedAction : Model -> Action
@@ -2017,6 +2032,18 @@ keysAction model course =
         []
 
 
+{-| Showing a word's meaning in English under it, for a course whose words
+carry one (Chinese, from the HSK list).
+-}
+meaningsAction : Model -> Course -> Array Action
+meaningsAction model course =
+    if course.writing == Lesson.Chinese then
+        [ { label = t model "ui.meanings", keys = [], msg = ToggleMeanings } ]
+
+    else
+        []
+
+
 {-| Whether a course teaches a keyboard of its own (not romaji, typed on the
 player's). -}
 teachesKeyboard : Course -> Bool
@@ -2069,7 +2096,9 @@ viewThaiFont label model course =
         (thaiFontAction model course)
 
 
-{-| The switches: the on-screen keyboard, sound and music. -}
+{-| The switches: the on-screen keyboard, the meanings of Chinese words,
+sound and music.
+-}
 viewSwitches : (String -> Array (Html Msg)) -> Model -> Course -> Array (Html Msg)
 viewSwitches label model course =
     Array.map
@@ -2078,6 +2107,7 @@ viewSwitches label model course =
                 (label switch.action.label ++ [ viewMark model switch.on ])
         )
         (Array.map (\action -> { action = action, on = model.keysShown }) (keysAction model course)
+            ++ Array.map (\action -> { action = action, on = model.meaningsShown }) (meaningsAction model course)
             ++ [ { action = soundAction model, on = model.sound }
                , { action = musicAction model, on = model.music }
                ]
@@ -2355,17 +2385,39 @@ lessonTitle model lesson =
             t model ("lessons." ++ lesson.id)
     in
     -- a lesson with a name of its own (a review, a Chinese topic) goes by it
-    if lesson.new == "" || named /= "lessons." ++ lesson.id then
+    if named /= "lessons." ++ lesson.id then
         named
 
     else
-        tr model
-            "lessons.new"
-            "symbols"
-            (String.split " " lesson.new
-                |> Array.map onDottedCircle
-                |> String.join " "
-            )
+        when lesson.focus is
+            -- a group of words with no name (HSK 2 and up, by pinyin): its
+            -- first word to its last
+            OnTopic words ->
+                (Array.takeFirst 1 words ++ Array.takeLast 1 words)
+                    |> Array.map Pinyin.characters
+                    |> String.join " – "
+
+            Recalling _ ->
+                tr model "lessons.reviewOf" "unit" (t model ("units." ++ lesson.unit))
+
+            _ ->
+                if lesson.new == "" then
+                    named
+
+                else
+                    newTitle model lesson
+
+
+{-| A lesson's title from the symbols it brings in. -}
+newTitle : Model -> Lesson -> String
+newTitle model lesson =
+    tr model
+        "lessons.new"
+        "symbols"
+        (String.split " " lesson.new
+            |> Array.map onDottedCircle
+            |> String.join " "
+        )
 
 
 {-| A Thai vowel or tone mark that sits above or below its letter, shown on
@@ -2552,7 +2604,7 @@ viewDemo model demo =
     Html.div [ Attr.class "modal" ]
         [ Html.div [ Attr.class "overlay demo" ]
             [ Html.h2 [] [ Html.text (t model "ui.demoTitle") ]
-            , Html.div [ Attr.class "arena demo-board", Attr.lang "en", Attr.attribute "aria-hidden" "true" ] (viewBoard demo.game)
+            , Html.div [ Attr.class "arena demo-board", Attr.lang "en", Attr.attribute "aria-hidden" "true" ] (viewBoard False demo.game)
             , Html.p [ Attr.class "demo-text" ] [ Html.text (t model "ui.demoText") ]
             , Html.div [ Attr.class "buttons" ] (Array.map actionButton (demoActions model))
             ]
@@ -2941,12 +2993,12 @@ laserBox lane enemy =
 {-| The board: the ship, its shields, the enemies, the shots, and the word
 being typed under the ship.
 -}
-viewBoard : Game -> Array (Html Msg)
-viewBoard game =
+viewBoard : Bool -> Game -> Array (Html Msg)
+viewBoard meanings game =
     Array.flatten
         [ [ viewShip game ]
         , Array.indexedMap (viewShield game) game.shields
-        , Array.map (viewEnemy game) game.enemies
+        , Array.map (viewEnemy meanings game) game.enemies
         , Array.mapAndKeepJust (viewEffect game) game.effects
         , when game.locked |> Maybe.andThen (\id -> Array.findFirst (\e -> e.id == id) game.enemies) is
             Just found ->
@@ -3004,7 +3056,7 @@ viewRound model round overlay =
             )
         , Html.div [ Attr.class "arena", Attr.lang (languageOf course) ]
             (Array.flatten
-                [ viewBoard game
+                [ viewBoard model.meaningsShown game
                 , when overlay is
                     Just content ->
                         [ content ]
@@ -3226,8 +3278,8 @@ heading lane =
             -147
 
 
-viewEnemy : Game -> Game.Enemy -> Html Msg
-viewEnemy game enemy =
+viewEnemy : Bool -> Game -> Game.Enemy -> Html Msg
+viewEnemy meanings game enemy =
     let
         shown =
             Typing.view enemy.progress
@@ -3266,6 +3318,7 @@ viewEnemy game enemy =
             ]
          ]
             ++ viewHint enemy
+            ++ viewMeaning meanings enemy
         )
 
 
@@ -3279,6 +3332,30 @@ viewHint enemy =
 
     else
         []
+
+
+{-| What a word means, in English, under it (and under its pinyin), for a
+word that carries its meaning, while the setting is on: the first of its
+senses, to keep the board clear ("to drill" of "to drill; to get into").
+-}
+viewMeaning : Bool -> Game.Enemy -> Array (Html Msg)
+viewMeaning meanings enemy =
+    if meanings && enemy.progress.target.meaning /= "" then
+        [ Html.div [ Attr.class "meaning", Attr.lang "en" ] [ Html.text (firstSense enemy.progress.target.meaning) ] ]
+
+    else
+        []
+
+
+{-| The first of a meaning's senses, which the HSK list separates with
+semicolons.
+-}
+firstSense : String -> String
+firstSense meaning =
+    String.split ";" meaning
+        |> Array.first
+        |> Maybe.withDefault meaning
+        |> String.trim
 
 
 viewEffect : Game -> Game.Shown -> Maybe (Html Msg)
@@ -3574,7 +3651,7 @@ viewDamaged model damaged =
     in
     Html.div [ Attr.class "overlay damaged" ]
         ([ Html.h2 [] [ Html.text (t model "ui.shieldDown") ] ]
-            ++ viewCrashed damaged.round
+            ++ viewCrashed model damaged.round
             ++ [ Html.p [] [ Html.text (tr model "ui.shieldsLeft" "n" (String.fromInt left)) ]
                , Html.div
                     [ Attr.classList
@@ -3592,15 +3669,22 @@ viewDamaged model damaged =
 is not in its letters (Chinese): a moment to look at it again, and see the
 pinyin the player may not have known.
 -}
-viewCrashed : Round -> Array (Html Msg)
-viewCrashed round =
+viewCrashed : Model -> Round -> Array (Html Msg)
+viewCrashed model round =
     when round.game.crashed is
         Just target ->
             if target.hint /= "" then
                 [ Html.p [ Attr.class "crashed" ]
-                    [ Html.span [ Attr.class "word", Attr.lang (languageOf round.course) ] [ Html.text target.word ]
-                    , Html.span [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text target.hint ]
-                    ]
+                    ([ Html.span [ Attr.class "word", Attr.lang (languageOf round.course) ] [ Html.text target.word ]
+                     , Html.span [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text target.hint ]
+                     ]
+                        ++ (if model.meaningsShown && target.meaning /= "" then
+                                [ Html.span [ Attr.class "meaning", Attr.lang "en" ] [ Html.text target.meaning ] ]
+
+                            else
+                                []
+                           )
+                    )
                 ]
 
             else

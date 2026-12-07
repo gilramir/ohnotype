@@ -1137,6 +1137,18 @@ button:focus-visible {
   line-height: 1;
 }
 
+/* A Chinese word's meaning in English, under it and its pinyin (a
+   setting). */
+.enemy .meaning {
+  font-family: system-ui, "Noto Sans", sans-serif;
+  font-size: max(10px, 1.7cqmin);
+  color: #ffe6a8;
+  text-shadow: 0 0 0.4cqmin #000;
+  line-height: 1.1;
+  max-width: 24cqmin;
+  text-align: center;
+}
+
 /* A language's flag, on its button. */
 .course .flag {
   height: 0.85em;
@@ -1149,6 +1161,7 @@ button:focus-visible {
 /* The Chinese word that got through, with its pinyin, on "Shield down!". */
 .overlay.damaged .crashed {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: baseline;
   gap: 1.2cqmin;
@@ -1163,6 +1176,12 @@ button:focus-visible {
 .overlay.damaged .crashed .hint {
   font-size: 3.2cqmin;
   color: #9fe8ff;
+}
+
+.overlay.damaged .crashed .meaning {
+  flex-basis: 100%;
+  font-size: 2.6cqmin;
+  color: #ffe6a8;
 }
 
 /* The debug log's switch and copy button, at the foot of the credits. */

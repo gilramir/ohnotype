@@ -18,8 +18,9 @@ courses go by the rows of the kana table instead (あ, か, さ…), as romaji
 keys have little to do with which kana a learner knows, and read the
 characters the player's own keyboard makes, as a Japanese input method does; one course is
 hiragana, one katakana, and one brings in both forms of each row together.
-The Chinese courses go by topic, HSK 1's words a group at a time, and are
-typed in pinyin, with or without tone numbers.
+The Chinese courses go through HSK 1 to 6, a group of words at a time (by
+topic for HSK 1, by pinyin after it), and are typed in pinyin, with or
+without tone numbers.
 
 @docs all, english, korean, thai
 @docs japaneseHiragana, japaneseKatakana, japaneseMixed
@@ -278,9 +279,13 @@ japaneseMixed =
         (Vocabulary.Ja.phrases ++ Vocabulary.Ja.hiragana ++ Vocabulary.Ja.katakana)
 
 
-{-| A Chinese course: HSK 1 unit by unit, a lesson for each topic, bringing
-in the characters of its words that are new, and a review at the end of each
-unit. `spell` makes a word as the course types it (with its tones or not).
+{-| A Chinese course: HSK 1 to 6 unit by unit, a lesson for each topic,
+which practises the topic's words alone, with their pinyin under them, and
+brings in the characters of its words that are new; and at the end of each
+unit a review of its words, without their pinyin. A lesson keeps to its own
+words, as a later level's word is often written with an earlier one's
+characters (大人 with 大 and 人). `spell` makes a word as the course types it
+(with its tones or not).
 -}
 chineseCourse : String -> (String -> String) -> Array String -> Course
 chineseCourse courseId spell notes =
@@ -307,14 +312,30 @@ chineseCourse courseId spell notes =
                                                     []
                                     in
                                     { seen = Array.foldl Set.set acc.seen fresh
-                                    , lessons = Array.pushLast { id = "zh-" ++ topic.id, new = String.join " " fresh, focus = NewSymbols, notes = [], unit = unit.id } acc.lessons
+                                    , lessons =
+                                        Array.pushLast
+                                            { id = "zh-" ++ topic.id
+                                            , new = String.join " " fresh
+                                            , focus = OnTopic (Array.map spell topic.words)
+                                            , notes = []
+                                            , unit = unit.id
+                                            }
+                                            acc.lessons
                                     }
                                 )
                                 outer
                                 unit.topics
                     in
                     { seen = inner.seen
-                    , lessons = Array.pushLast { id = "zh-review-" ++ unit.id, new = "", focus = NewSymbols, notes = [], unit = unit.id } inner.lessons
+                    , lessons =
+                        Array.pushLast
+                            { id = "zh-review-" ++ unit.id
+                            , new = ""
+                            , focus = Recalling (Array.mapAndFlatten .words unit.topics |> Array.map spell)
+                            , notes = []
+                            , unit = unit.id
+                            }
+                            inner.lessons
                     }
                 )
                 { seen = Set.empty, lessons = [] }
@@ -333,7 +354,7 @@ chineseCourse courseId spell notes =
             Just p ->
                 Array.pushLast p.last p.initial
 
-            -- HSK 1 has units, so this is never run
+            -- the HSK list has units, so this is never run
             Nothing ->
                 meant Reason.Absent [ introduce "zh" "" ]
     }

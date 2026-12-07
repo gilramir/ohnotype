@@ -15,6 +15,12 @@ $(BUILD)/core-tests: $(shell find core/src core/tests/src -name '*.geng') core/g
 	mkdir -p $(BUILD)
 	cd core/tests && $(GENG) make Main --output=$(abspath $@)
 
+# The Chinese courses' words, from the HSK list in data/zh (see
+# tools/zh-vocabulary.py). The module is kept in git, so building needs no
+# Python; this remakes it when the list or the topics change.
+core/src/Vocabulary/Zh.geng: data/zh/hsk-1-6-vocabulary-list.csv data/zh/hsk1-topics.txt tools/zh-vocabulary.py
+	python3 tools/zh-vocabulary.py data/zh $@ >/dev/null
+
 # The site: a static directory to serve as it is.
 SITE := $(BUILD)/site
 
@@ -66,6 +72,8 @@ browser-test: site
 	mkdir -p $(BUILD)/screens/zh $(BUILD)/screens/zh-tones
 	PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/zh 4 0 slow
 	CHINESE=tones PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/zh-tones 4 6 slow
+	mkdir -p $(BUILD)/screens/zh-hsk3
+	CHINESE=tones PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/zh-hsk3 4 33 slow
 	mkdir -p $(BUILD)/screens/ja-de
 	KEYBOARD=de PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ja-de 3 10 slow
 
