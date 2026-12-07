@@ -64,6 +64,7 @@
     "nameThis": "&Nazwij tego gracza",
     "namelessHelp": "Grasz bez imienia. Nadaj imię temu graczowi, aby te wyniki były twoje; potem każda osoba, która tu gra, może dodać własnego gracza.",
     "clearedIn": "{{course}}: zaliczone lekcje: {{n}} z {{total}}",
+    "unitCleared": "zaliczone lekcje: {{n}} z {{total}}",
     "roundsPlayed": "Rozegrane rundy: {{n}}",
     "nothingYet": "Jeszcze nic nie rozegrano",
     "typingLanguage": "Język do pisania",

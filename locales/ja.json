@@ -66,6 +66,7 @@
     "nameThis": "このプレイヤーに名前をつける(&N)",
     "namelessHelp": "名前なしで遊んでいます。このプレイヤーに名前をつけると、この記録があなたのものとして残ります。そのあと、ここで遊ぶ人はそれぞれ自分のプレイヤーを追加できます。",
     "clearedIn": "{{course}}：{{total}} レッスン中 {{n}} クリア",
+    "unitCleared": "{{total}} レッスン中 {{n}} クリア",
     "roundsPlayed": "遊んだラウンド：{{n}}",
     "nothingYet": "まだ遊んでいません",
     "typingLanguage": "練習する言語",

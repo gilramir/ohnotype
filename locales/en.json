@@ -67,6 +67,7 @@
     "nameThis": "&Name this player",
     "namelessHelp": "You are playing without a name. Name this player to keep this record as yours; then each person who plays here can add a player of their own.",
     "clearedIn": "{{course}}: {{n}} of {{total}} lessons cleared",
+    "unitCleared": "{{n}} of {{total}} lessons cleared",
     "roundsPlayed": "Rounds played: {{n}}",
     "nothingYet": "Nothing played yet",
     "typingLanguage": "Typing language",

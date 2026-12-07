@@ -66,6 +66,7 @@
     "nameThis": "이 플레이어 이름 짓기(&N)",
     "namelessHelp": "지금은 이름 없이 하고 있어요. 이 플레이어에게 이름을 지어 주면 이 기록이 내 것이 되고, 여기서 하는 사람마다 자기 플레이어를 만들 수 있어요.",
     "clearedIn": "{{course}}: 레슨 {{total}}개 중 {{n}}개 클리어",
+    "unitCleared": "레슨 {{total}}개 중 {{n}}개 클리어",
     "roundsPlayed": "플레이한 라운드: {{n}}",
     "nothingYet": "아직 플레이한 적 없음",
     "typingLanguage": "타자 언어",

@@ -64,6 +64,7 @@
     "nameThis": "Spieler &benennen",
     "namelessHelp": "Du spielst ohne Namen. Gib diesem Spieler einen Namen, damit diese Ergebnisse deine bleiben; dann kann jeder, der hier spielt, einen eigenen Spieler anlegen.",
     "clearedIn": "{{course}}: {{n}} von {{total}} Lektionen geschafft",
+    "unitCleared": "{{n}} von {{total}} Lektionen geschafft",
     "roundsPlayed": "Gespielte Runden: {{n}}",
     "nothingYet": "Noch nichts gespielt",
     "typingLanguage": "Sprache zum Tippen",

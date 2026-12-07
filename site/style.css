@@ -140,7 +140,9 @@ button:focus-visible {
 
 .menu .logo {
   display: block;
-  width: min(100%, 44rem);
+  /* on a short screen (a laptop) no more than a third of its height or so,
+     so the menu under it shows; its shape is 1408×768 */
+  width: min(100%, 44rem, 36vh * 1408 / 768);
   height: auto;
   margin: -1rem 0 0;
   /* it reaches up under the top bar, so it must not take the bar's clicks */
@@ -211,14 +213,40 @@ button:focus-visible {
   line-height: 1.5;
 }
 
-/* Four across, as the arrow keys move (lessonColumns in game/src/Main.geng). */
+/* The chosen unit's lessons, in a panel under the unit buttons, headed by
+   the unit's name, so they read as that unit's and not as more buttons. */
+.unit-lessons {
+  margin: 1rem 0 0;
+  padding: 0.8rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 8px;
+  background: rgba(14, 20, 50, 0.7);
+}
+
+.unit-lessons h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+
+.unit-lessons h3 .count {
+  font-size: 0.85rem;
+  font-weight: normal;
+  color: var(--muted);
+}
+
 /* A unit's lessons, one under another, each with the player's best. */
 .lessons {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
   padding: 0;
-  margin: 0.8rem 0 0;
+  margin: 0.7rem 0 0;
   list-style: none;
 }
 

@@ -64,6 +64,7 @@
     "nameThis": "&Nommer ce joueur",
     "namelessHelp": "Tu joues sans nom. Donne un nom à ce joueur pour garder ces résultats à toi ; ensuite, chaque personne qui joue ici pourra ajouter son propre joueur.",
     "clearedIn": "{{course}} : {{n}} leçons réussies sur {{total}}",
+    "unitCleared": "{{n}} leçons réussies sur {{total}}",
     "roundsPlayed": "Manches jouées : {{n}}",
     "nothingYet": "Rien joué pour l’instant",
     "typingLanguage": "Langue à taper",

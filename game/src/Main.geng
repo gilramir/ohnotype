@@ -2567,11 +2567,14 @@ viewMenu model =
                 )
                 (Lesson.units course)
             )
-        , Html.ol [ Attr.class "lessons", Attr.lang (languageOf course) ]
-            (Array.indexedMap (\i lesson -> { index = i, lesson = lesson }) course.lessons
-                |> Array.keepIf (\x -> Maybe.map (\h -> h.value.id) here == Just x.lesson.unit)
-                |> Array.map (\x -> viewLessonRow model player course x.index x.lesson)
-            )
+        , Html.section [ Attr.class "unit-lessons" ]
+            [ viewUnitHeading model player course here
+            , Html.ol [ Attr.class "lessons", Attr.lang (languageOf course) ]
+                (Array.indexedMap (\i lesson -> { index = i, lesson = lesson }) course.lessons
+                    |> Array.keepIf (\x -> Maybe.map (\h -> h.value.id) here == Just x.lesson.unit)
+                    |> Array.map (\x -> viewLessonRow model player course x.index x.lesson)
+                )
+            ]
         , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.menuHelp") ]
         , Html.footer [ Attr.class "credits" ]
             [ Html.p []
@@ -2607,6 +2610,30 @@ viewMenu model =
             Nothing ->
                 meant Reason.Absent (Html.text "")
         ]
+
+
+{-| The heading over the chosen unit's lessons: its name, and how many of
+its lessons the player has cleared, so the lessons read as that unit's and
+not as more of the unit buttons above them.
+-}
+viewUnitHeading : Model -> Player -> Course -> Maybe { index : Int, value : Lesson.Unit } -> Html Msg
+viewUnitHeading model player course here =
+    when here is
+        Just h ->
+            let
+                cleared =
+                    Array.range h.value.first (h.value.first + h.value.count - 1)
+                        |> Array.keepIf (isCleared player course)
+                        |> Array.length
+            in
+            Html.h3 []
+                [ Html.span [ Attr.class "name" ] [ Html.text (t model ("units." ++ h.value.id)) ]
+                , Html.span [ Attr.class "count" ]
+                    [ Html.text (trs model "ui.unitCleared" [ { placeholder = "n", replacement = String.fromInt cleared }, { placeholder = "total", replacement = String.fromInt h.value.count } ]) ]
+                ]
+
+        Nothing ->
+            meant Reason.Absent (Html.text "")
 
 
 {-| The demo, in a box over the menu: the board, small, and what is going

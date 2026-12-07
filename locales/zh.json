@@ -64,6 +64,7 @@
     "nameThis": "给这位玩家起名(&N)",
     "namelessHelp": "你现在没有名字。给这位玩家起个名字，这份记录就归你了；之后在这里玩的每个人都可以添加自己的玩家。",
     "clearedIn": "{{course}}：已通过 {{n}}/{{total}} 课",
+    "unitCleared": "已通过 {{n}}/{{total}} 课",
     "roundsPlayed": "已玩轮数：{{n}}",
     "nothingYet": "还没玩过",
     "typingLanguage": "打字语言",
