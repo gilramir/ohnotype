@@ -1,9 +1,16 @@
 // DebugLog's externs: the browser's details, and the clipboard.
 
+// The build's version, which `make dist` writes into the page.
+function version() {
+  var meta = document.querySelector('meta[name="version"]');
+  return meta ? meta.getAttribute("content") : "a development build";
+}
+
 function header() {
   var languages = navigator.languages && navigator.languages.length ? navigator.languages.join(", ") : navigator.language || "";
   return [
     "Oh No! Type! debug log",
+    "Version: " + version(),
     "When: " + new Date().toISOString(),
     "Page: " + location.href,
     "Browser: " + navigator.userAgent,

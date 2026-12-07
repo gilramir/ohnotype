@@ -6,7 +6,7 @@ GENG      := GENG_BIN=$(COMPILER)/geng GENG_CORE=$(GENG_LANG)/vendor/gren-lang/c
 
 BUILD := build
 
-.PHONY: test site serve browser-test checks clean
+.PHONY: test site serve browser-test checks clean dist
 
 test: $(BUILD)/core-tests
 	$(NODE) $(BUILD)/core-tests $(ARGS)
@@ -30,6 +30,29 @@ $(SITE)/game.js: $(shell find core/src web/src game/src -name '*.geng' -o -name 
 $(SITE)/index.html: $(shell find site -type f)
 	mkdir -p $(SITE)
 	cp -r site/. $(SITE)/
+
+# What to deploy: build/dist, a static directory to put on any web server as
+# it is (no server code, nothing to install), and the same in a tarball,
+# build/ohnotype-<version>.tar.gz. It is built from scratch, the game with
+# the compiler's optimizations, and only once the tests and checks pass. The
+# page carries its version (git describe), which the debug log's header
+# shows, so a bug report says which build it came from, and asks for its
+# scripts and styles by it, so a browser does not keep an old build's.
+DIST    := $(BUILD)/dist
+VERSION := $(shell git describe --always --dirty --tags 2>/dev/null || echo unknown)
+
+dist: test checks $(BUILD)/gen/Locales.geng
+	rm -rf $(DIST)
+	mkdir -p $(DIST)
+	cp -r site/. $(DIST)/
+	sed -i -e 's|<meta charset="utf-8" />|<meta charset="utf-8" />\n    <meta name="version" content="$(VERSION)" />|' \
+	  -e 's|"style.css"|"style.css?v=$(VERSION)"|' -e 's|"game.js"|"game.js?v=$(VERSION)"|' -e 's|"stars.js"|"stars.js?v=$(VERSION)"|' $(DIST)/index.html
+	cd game && $(GENG) make Main --optimize --output=$(abspath $(DIST))/game.js
+	tar -czf $(BUILD)/ohnotype-$(VERSION).tar.gz -C $(DIST) .
+	@echo
+	@echo "Built $(DIST) and $(BUILD)/ohnotype-$(VERSION).tar.gz (version $(VERSION))."
+	@echo "Copy the directory's contents to the web server's document root, for example:"
+	@echo "  rsync -av --delete $(DIST)/ user@host:/var/www/ohnotype/"
 
 # Play rounds in real browsers with geng-lang's Playwright: English, Korean
 # with Shift inside syllables, Japanese, and Japanese from a German keyboard. Screenshots go to build/screens.

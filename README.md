@@ -37,6 +37,29 @@ make test ARGS="-v 'Typing.*'"  # one suite, a line per test
 make GENG_LANG=/elsewhere test
 ```
 
+## Deploying
+
+`make dist` builds what to put on a web server: `build/dist`, and the same
+in `build/ohnotype-<version>.tar.gz`. It runs the tests and the checks
+first and stops if either fails, then builds from scratch, the game with
+the compiler's optimizations. The site is static files only (no server code,
+no database, nothing to install), so any web server will do: copy the
+directory's contents to a document root, for example
+
+    rsync -av --delete build/dist/ user@host:/var/www/ohnotype/
+
+The version is `git describe` (with `-dirty` for uncommitted changes). The
+page carries it, the debug log's header shows it, and the page asks for its
+script and styles by it, so a browser does not keep an old build's after a
+deploy.
+
+Serve it over HTTPS: browsers copy to the clipboard (the debug log's Copy)
+only from a secure page; saving the log as a file works either way. Each
+player's progress and settings are kept in their browser (local storage),
+by the site's address, so moving the game to another address starts
+everyone afresh. Compressing responses (gzip) helps: `game.js` is about
+0.8 MB, about 0.2 MB compressed.
+
 ## How typing works
 
 **No input method is involved.** The game reads `KeyboardEvent.code`, which
