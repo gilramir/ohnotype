@@ -133,6 +133,8 @@ button:focus-visible {
   width: min(100%, 44rem);
   height: auto;
   margin: -1rem 0 0;
+  /* it reaches up under the top bar, so it must not take the bar's clicks */
+  pointer-events: none;
   /* its dark sky gives way to the page's, and only the edges fade, so the
      ship at the top right shows */
   mix-blend-mode: lighten;
@@ -1032,6 +1034,8 @@ button:focus-visible {
 
 .menu .topbar {
   flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
 }
 
 .menu .topbar .settings {
