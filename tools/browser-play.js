@@ -20,7 +20,7 @@ const only = process.argv[7];
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
 
 const server = http.createServer((req, res) => {
-  const file = path.join(root, req.url === "/" ? "index.html" : decodeURIComponent(req.url));
+  const file = path.join(root, req.url === "/" ? "index.html" : decodeURIComponent(req.url.split("?")[0]));
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
