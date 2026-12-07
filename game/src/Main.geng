@@ -2579,6 +2579,11 @@ viewMenu model =
         , Html.footer [ Attr.class "credits" ]
             [ Html.p []
                 (withLinks model
+                    "ui.creditsMore"
+                    [ { placeholder = "{{hangil}}", text = "Hangil.app", href = "https://hangil.app/" } ]
+                )
+            , Html.p []
+                (withLinks model
                     "ui.creditsSource"
                     [ { placeholder = "{{github}}", text = "GitHub", href = "https://github.com/gilramir/ohnotype" }
                     , { placeholder = "{{geng}}", text = "Geng", href = "https://geng-lang.org/" }

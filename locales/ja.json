@@ -21,6 +21,7 @@
     "thaiLooped": "タイ文字の書体(&T)：輪あり",
     "thaiLoopless": "タイ文字の書体(&T)：輪なし",
     "goOn": "続ける(&G)",
+    "creditsMore": "ほかの語学学習アプリは {{hangil}} にあります。",
     "creditsSource": "ソースコードは {{github}} にあり、{{geng}} で書かれています。「Oh No!」はしゃれで、韓国語で「言語」を意味する 언어 と同じように聞こえます。",
     "creditsMasterType": "Bruce Zweig による1981年のすばらしいゲーム {{mastertype}} から着想を得ました。作者はこのゲームで、Apple ]⁠[⁠+ でタッチタイピングを覚えました。",
     "creditsWords": "単語リスト：HSK 3.0 試験大綱『新版HSK考试大纲』（Xīnbǎn HSK Kǎoshì Dàgāng）、中華人民共和国教育部 中外語言交流合作中心（Center for Language Education and Cooperation）、2025年。ピンインは大綱の表記どおりです。英語の意味：{{saymei}}。",
