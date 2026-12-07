@@ -2,7 +2,7 @@
 name = "github.com/gilramir/ohnotype-web"
 version = "0.1.0"
 summary = "Oh No! Type! in the browser: keystrokes as the game reads them, and sound"
-license = "BSD-3-Clause"
+license = "ISC"
 geng = "0.6.0 <= v < 0.7.0"
 
 [platform]

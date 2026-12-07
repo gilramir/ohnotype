@@ -2,7 +2,7 @@
 name = "github.com/gilramir/ohnotype-core"
 version = "0.1.0"
 summary = "Oh No! Type!: physical keys, keyboard layouts, scripts and typing targets."
-license = "BSD-3-Clause"
+license = "ISC"
 geng = "0.6.0 <= v < 0.7.0"
 
 [platform]

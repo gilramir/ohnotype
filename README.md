@@ -406,3 +406,10 @@ log or save it as a file (`DebugLog` in `web/`), headed with the time, the
 page, the browser, its languages and the window's size, and the page says to
 send it as a GitHub issue or to info@hangil.app. Where the browser will not
 copy, it shows the text to copy by hand. Turned off, the log is forgotten.
+
+## License
+
+The game is under the ISC License (`LICENSE`). What it ships that others
+made keeps its own terms: the fonts in `site/fonts`, under the SIL Open
+Font License (their `*-OFL.txt`), and the HSK word list in `data/zh`, from
+SayMei (`data/zh/README.md`).
