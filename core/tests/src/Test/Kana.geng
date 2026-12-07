@@ -1,4 +1,4 @@
-module Test.Kana exposing (suite)
+module Test.Kana exposing (suites)
 
 import Expect
 import Kana
@@ -6,13 +6,13 @@ import Keyboard.Key exposing (Key(..))
 import Keyboard.Layout as Layout exposing (Keystroke, Layout, Level(..))
 import Keyboard.Layout.ThKedmanee as ThKedmanee
 import Keyboard.Layout.UsQwerty as UsQwerty
-import Test.Runner.UnitNode as U
+import Test exposing (Suite)
 import Test.Support exposing (check)
 import Typing exposing (Outcome(..))
 
 
-suite : U.Suite
-suite =
+suites : Array Suite
+suites =
     Test.Support.suite "Kana"
         [ check "units: small kana join the kana before, っ the unit after" <| \_ ->
             Expect.equal (Ok [ "きゃ", "っと" ]) (Kana.units "きゃっと")

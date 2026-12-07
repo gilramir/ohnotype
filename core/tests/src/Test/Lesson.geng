@@ -1,4 +1,4 @@
-module Test.Lesson exposing (suite)
+module Test.Lesson exposing (suites)
 
 import Courses
 import Expect
@@ -6,13 +6,13 @@ import Keyboard.Layout exposing (Layout)
 import Keyboard.Layout.UsQwerty as UsQwerty
 import Lesson exposing (Course)
 import Set
-import Test.Runner.UnitNode as U
+import Test exposing (Suite)
 import Test.Support exposing (check)
 import Typing
 
 
-suite : U.Suite
-suite =
+suites : Array Suite
+suites =
     Test.Support.suite "Lesson"
         [ check "every course: every word can be typed by its last lesson" <| \_ ->
             Expect.equal []

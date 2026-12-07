@@ -1,13 +1,13 @@
-module Test.Hangul exposing (suite)
+module Test.Hangul exposing (suites)
 
 import Expect
 import Hangul
-import Test.Runner.UnitNode as U
+import Test exposing (Suite)
 import Test.Support exposing (check)
 
 
-suite : U.Suite
-suite =
+suites : Array Suite
+suites =
     Test.Support.suite "Hangul"
         [ check "addFinal: 가 and ㄴ make 간" <| \_ ->
             Expect.equal (Just '간') (Hangul.addFinal '가' 'ㄴ')

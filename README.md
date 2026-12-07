@@ -14,7 +14,7 @@ successor to Gren and Elm.
 | directory | what |
 |---|---|
 | `core/` | the language core, a Geng package with no effects: keys, layouts, scripts, typing targets |
-| `core/tests/` | its tests, on [gren-unit-node](https://github.com/gilramir/gren-unit-node) |
+| `core/tests/` | its tests: each `Test.*` module's `suites`, run by `geng test` |
 | `web/` | a browser package: keydowns as the game reads them, and sound (JavaScript externs) |
 | `game/` | the browser program: menu, play screen, results |
 | `site/` | the static files around it: page, styles, SVG sprites |
@@ -33,8 +33,8 @@ make site                       # build the game into build/site, a static direc
 make serve                      # … and serve it to the LAN on port 8000 (PORT=…), IPv4 and IPv6
 make browser-test               # play rounds in Chromium and Firefox (Playwright from geng-lang)
 make checks                     # what the compiler proves; fails on a new fallback (geng help checks)
-make test                       # build and run the core's tests
-make test ARGS="-v 'Typing.*'"  # one suite, a line per test
+make test                       # build and run the core's tests (geng test)
+make test ARGS="--verbose 'Typing*'"  # one suite, a line per test
 make GENG_LANG=/elsewhere test
 ```
 

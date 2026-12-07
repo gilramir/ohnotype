@@ -1,4 +1,4 @@
-module Test.Game exposing (suite)
+module Test.Game exposing (suites)
 
 import Expect
 import Game exposing (Cue(..), Game, Status(..))
@@ -7,12 +7,12 @@ import Keyboard.Layout as Layout exposing (Keystroke, Level(..))
 import Keyboard.Layout.UsQwerty as UsQwerty
 import Math
 import Random
-import Test.Runner.UnitNode as U
+import Test exposing (Suite)
 import Test.Support exposing (check)
 
 
-suite : U.Suite
-suite =
+suites : Array Suite
+suites =
     Test.Support.suite "Game"
         [ check "nothing comes before the first spawn, then one enemy" <| \_ ->
             Expect.equal [ 0, 1 ]

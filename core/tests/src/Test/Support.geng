@@ -3,22 +3,22 @@ module Test.Support exposing (check, suite)
 {-| A suite of pure tests, with no fixtures. -}
 
 import Expect exposing (Expectation)
-import Task
-import Test.Runner.UnitNode as U
+import Test exposing (Suite, Test)
 
 
-suite : String -> Array (U.Test {}) -> U.Suite
+suite : String -> Array (Test {}) -> Array Suite
 suite name tests =
-    U.suite
+    [ Test.suite
         { name = name
-        , setUpSuite = U.noSuiteFixture
-        , tearDownSuite = U.noTearDown
-        , setUp = U.noFixture
-        , tearDown = U.noTearDown
+        , setUpSuite = Test.noSuiteFixture
+        , tearDownSuite = Test.noTearDown
+        , setUp = Test.noFixture
+        , tearDown = Test.noTearDown
         , tests = tests
         }
+    ]
 
 
-check : String -> ({} -> Expectation) -> U.Test {}
-check name body =
-    U.test name <| \_ -> Task.succeed (body {})
+check : String -> ({} -> Expectation) -> Test {}
+check =
+    Test.pure

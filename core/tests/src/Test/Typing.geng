@@ -1,4 +1,4 @@
-module Test.Typing exposing (suite)
+module Test.Typing exposing (suites)
 
 import Courses
 import Expect
@@ -8,13 +8,13 @@ import Keyboard.Layout.KoDubeolsik as KoDubeolsik
 import Keyboard.Layout.ThKedmanee as ThKedmanee
 import Keyboard.Layout.UsQwerty as UsQwerty
 import Lesson
-import Test.Runner.UnitNode as U
+import Test exposing (Suite)
 import Test.Support exposing (check)
 import Typing exposing (Outcome(..), Progress)
 
 
-suite : U.Suite
-suite =
+suites : Array Suite
+suites =
     Test.Support.suite "Typing"
         [ check "Korean: every drill and word shows its first jamo alone after its first keystroke" <| \_ ->
             let

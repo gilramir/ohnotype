@@ -13,8 +13,6 @@ exposed = ["DebugLog", "Keys", "Locale", "Sound", "Storage"]
 
 [dependencies]
 "github.com/gilramir/ohnotype-core" = "0.1.0 <= v < 0.2.0"
-"github.com/geng-language/browser" = "0.1.0 <= v < 0.2.0"
 
 [sources]
 "github.com/gilramir/ohnotype-core" = { path = "../core" }
-"github.com/geng-language/browser" = { path = "../../geng-lang/packages/browser" }

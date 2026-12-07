@@ -1,4 +1,4 @@
-module Test.Layout exposing (suite)
+module Test.Layout exposing (suites)
 
 import Expect
 import Keyboard.Key exposing (Key(..))
@@ -6,12 +6,12 @@ import Keyboard.Layout as Layout exposing (Layout, Level(..), Output(..))
 import Keyboard.Layout.KoDubeolsik as KoDubeolsik
 import Keyboard.Layout.ThKedmanee as ThKedmanee
 import Keyboard.Layout.UsQwerty as UsQwerty
-import Test.Runner.UnitNode as U
+import Test exposing (Suite)
 import Test.Support exposing (check)
 
 
-suite : U.Suite
-suite =
+suites : Array Suite
+suites =
     Test.Support.suite "Layout"
         [ check "fromKeyDown: modifier keydowns type nothing" <| \_ ->
             Expect.equal [ Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing ]

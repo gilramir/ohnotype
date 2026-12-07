@@ -1,4 +1,4 @@
-module Test.Clean exposing (suite)
+module Test.Clean exposing (suites)
 
 import Clean
 import Courses
@@ -6,12 +6,12 @@ import Expect
 import Keyboard.Layout exposing (Layout)
 import Keyboard.Layout.UsQwerty as UsQwerty
 import Lesson
-import Test.Runner.UnitNode as U
+import Test exposing (Suite)
 import Test.Support exposing (check)
 
 
-suite : U.Suite
-suite =
+suites : Array Suite
+suites =
     Test.Support.suite "Clean"
         [ check "a blocked word is caught alone, capitalised, with punctuation or joined; a word containing one is not" <| \_ ->
             Expect.equal

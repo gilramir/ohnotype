@@ -1,13 +1,13 @@
-module Test.Key exposing (suite)
+module Test.Key exposing (suites)
 
 import Expect
 import Keyboard.Key as Key exposing (Key(..))
-import Test.Runner.UnitNode as U
+import Test exposing (Suite)
 import Test.Support exposing (check)
 
 
-suite : U.Suite
-suite =
+suites : Array Suite
+suites =
     Test.Support.suite "Key"
         [ check "there are 51 keys" <| \_ ->
             Expect.equal 51 (Array.length Key.all)

@@ -1,4 +1,4 @@
-module Test.Pinyin exposing (suite)
+module Test.Pinyin exposing (suites)
 
 import Courses
 import Expect
@@ -7,13 +7,13 @@ import Keyboard.Layout.UsQwerty as UsQwerty
 import Lesson
 import Pinyin
 import Set
-import Test.Runner.UnitNode as U
+import Test exposing (Suite)
 import Test.Support exposing (check)
 import Typing exposing (Outcome(..))
 
 
-suite : U.Suite
-suite =
+suites : Array Suite
+suites =
     Test.Support.suite "Pinyin"
         [ check "a word with its pinyin is read; other text is not" <| \_ ->
             Expect.equal

@@ -2,18 +2,14 @@
 GENG_LANG ?= $(HOME)/prj/geng-lang
 NODE      ?= $(GENG_LANG)/.devbox/nix/profile/default/bin/node
 COMPILER  := $(GENG_LANG)/vendor/gren-lang/compiler
-GENG      := GENG_BIN=$(COMPILER)/geng GENG_CORE=$(GENG_LANG)/vendor/gren-lang/core $(NODE) $(COMPILER)/app
+GENG      := GENG_BIN=$(COMPILER)/geng GENG_STD=$(GENG_LANG)/std $(NODE) $(COMPILER)/app
 
 BUILD := build
 
 .PHONY: test site serve browser-test checks clean dist
 
-test: $(BUILD)/core-tests
-	$(NODE) $(BUILD)/core-tests $(ARGS)
-
-$(BUILD)/core-tests: $(shell find core/src core/tests/src -name '*.geng') core/geng.toml core/tests/geng.toml
-	mkdir -p $(BUILD)
-	cd core/tests && $(GENG) make Main --output=$(abspath $@)
+test:
+	cd core/tests && PATH=$(dir $(NODE)):$$PATH $(GENG) test $(ARGS)
 
 # The Chinese courses' words, from the HSK list in data/zh (see
 # tools/zh-vocabulary.py). The module is kept in git, so building needs no
