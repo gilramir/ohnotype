@@ -664,11 +664,19 @@ displayLanguage model =
         model.display
 
     else
-        model.browserLanguages
-            |> Array.map displayCode
-            |> Array.findFirst (\code -> Array.member code displayLanguages)
-            |> Maybe.map .value
-            |> Maybe.withDefault (meant Reason.Absent "en")
+        automaticLanguage model
+
+
+{-| The language "auto" shows: the first the browser asks for that the game
+has, or English. The Display language list names it, whatever is chosen.
+-}
+automaticLanguage : Model -> String
+automaticLanguage model =
+    model.browserLanguages
+        |> Array.map displayCode
+        |> Array.findFirst (\code -> Array.member code displayLanguages)
+        |> Maybe.map .value
+        |> Maybe.withDefault (meant Reason.Absent "en")
 
 
 {-| The display language a browser's language tag asks for: its language
@@ -2008,7 +2016,7 @@ viewDisplayLanguage model =
                     Html.option [ Attr.value code, Attr.selected (code == model.display) ]
                         [ Html.text
                             (if code == "auto" then
-                                tr model "ui.displayAuto" "name" (languageName (displayLanguage model))
+                                tr model "ui.displayAuto" "name" (languageName (automaticLanguage model))
 
                              else
                                 languageName code
