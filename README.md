@@ -129,7 +129,9 @@ in 你好 and hào in 爱好), each word carries its pinyin (`Pinyin`):
 character's readings in the same word (`shei2/shui2`, 谁), and `r` for the 儿
 that ends a syllable (`na3r`, 哪儿). A typed syllable shows its letters and
 then its character. The tones are the dictionary's, before tone sandhi
-(`yi1`, `bu4`). The characters are tagged `zh-Hans`, so they are drawn in
+(`yi1`, `bu4`, `ni3hao3` for 你好 though it is said ní hǎo), and only
+those are taken, as in textbooks and Chinese input methods; the tones
+course's note says so. The characters are tagged `zh-Hans`, so they are drawn in
 their simplified forms rather than as Japanese ones.
 
 Layouts so far: US QWERTY, Korean 두벌식, Thai Kedmanee. Layouts are Geng

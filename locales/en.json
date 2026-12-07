@@ -147,7 +147,7 @@
     },
     "zh": {
       "pinyin": "Type each word's pinyin on your own keyboard, as you would with a Chinese input method: xuexiao for 学校. Type ü as v: nv for 女. A new word shows its pinyin under it until the review lessons, which leave you to read it. If your computer's keyboard is set to one that does not type Latin letters, switch it to one that does.",
-      "tones": "Type the tone as a number after each syllable: xue2xiao4 for 学校. A neutral tone has no number (ma1ma for 妈妈), or 5 if you like. The tones are the dictionary's, before they change in speech: yi1 for 一, bu4 for 不."
+      "tones": "Type the tone as a number after each syllable: xue2xiao4 for 学校. A neutral tone has no number (ma1ma for 妈妈), or 5 if you like. The tones are always the dictionary's, as textbooks and Chinese input methods write them, not as they change in speech: ni3hao3 for 你好, though it is said ní hǎo; liang3dian3 for 两点, though it is said liáng diǎn; and always yi1 for 一 and bu4 for 不, wherever they are."
     }
   },
   "languages": {
