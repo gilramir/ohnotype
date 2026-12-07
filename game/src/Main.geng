@@ -2578,7 +2578,11 @@ viewMenu model =
                     "ui.creditsMasterType"
                     [ { placeholder = "{{mastertype}}", text = "MasterType", href = "https://en.wikipedia.org/wiki/MasterType" } ]
                 )
-            , Html.p [] [ Html.text (t model "ui.creditsWords") ]
+            , Html.p []
+                (withLinks model
+                    "ui.creditsWords"
+                    [ { placeholder = "{{saymei}}", text = "SayMei", href = "https://www.saymei.app/tools/hsk-vocabulary-list" } ]
+                )
             , viewDebug model
             ]
         , if model.keyboardShown then
