@@ -64,6 +64,7 @@ type alias Model =
     , players : Players
     , panel : Panel
     , debug : Debug
+    , settingsOpen : Bool
     }
 
 
@@ -215,6 +216,7 @@ type Msg
     | ChoosePlayer String
     | DeletePlayer String
     | ToggleDebug
+    | ToggleSettings
     | CopyDebug
     | SaveDebug
     | CopiedDebug Bool
@@ -246,6 +248,7 @@ init =
         , players = { current = Players.blank, others = [] }
         , panel = NoPanel
         , debug = { on = False, events = [], copied = Nothing }
+        , settingsOpen = False
         }
     , command =
         Command.batch
@@ -638,9 +641,10 @@ update msg model =
             result.model
     in
     { model =
-        -- the keyboard's picture belongs to the screen it was opened on
+        -- the keyboard's picture and the settings belong to the screen they
+        -- were opened on
         if screenName model.screen /= screenName result.model.screen then
-            logged msg model { after | keyboardShown = False }
+            logged msg model { after | keyboardShown = False, settingsOpen = False }
 
         else
             logged msg model after
@@ -1132,6 +1136,9 @@ react msg model =
         ToggleSound ->
             saveSettings { model | sound = not model.sound }
 
+        ToggleSettings ->
+            { model = { model | settingsOpen = not model.settingsOpen }, command = Command.none }
+
         ToggleDebug ->
             let
                 debug =
@@ -1405,6 +1412,9 @@ pressed event model =
         Menu ->
             if model.keyboardShown then
                 act event (keyboardActions model) model
+
+            else if model.settingsOpen then
+                act event (settingsActions model model.choice.course ++ [ { label = "", keys = [ "Escape" ], msg = ToggleSettings } ]) model
 
             else
                 act event (menuActions model) model
@@ -1839,7 +1849,10 @@ so it has no key; a list, as there will be many.
 viewDisplayLanguage : Model -> Html Msg
 viewDisplayLanguage model =
     Html.label [ Attr.class "display-language" ]
-        [ Html.span [] [ Html.text (t model "ui.display") ]
+        [ -- a globe, for a player who cannot read the language shown and looks
+          -- for where to choose another
+          Html.img [ Attr.src "img/globe.svg", Attr.alt "", Attr.class "globe" ] []
+        , Html.span [] [ Html.text (t model "ui.display") ]
         , Html.select [ Html.Events.on "change" (Html.Events.map SetDisplay Html.Events.targetValue) ]
             (Array.map
                 (\code ->
@@ -1934,6 +1947,48 @@ viewSwitches label model course =
             ++ [ { action = soundAction model, on = model.sound }
                , { action = musicAction model, on = model.music }
                ]
+        )
+
+
+{-| The settings, behind a gear at the top right of the menu: the
+on-screen keyboard (for a course that teaches one), sound, music and the
+game's speed. Open, a click outside or Escape closes them; each keeps its
+letter, open or not, so the menu can still be driven from the keyboard.
+-}
+viewSettings : Model -> Course -> Html Msg
+viewSettings model course =
+    let
+        label =
+            t model "ui.settings"
+    in
+    Html.div [ Attr.class "settings" ]
+        ([ Html.button
+            [ Attr.classList [ { name = "gear", on = True }, { name = "open", on = model.settingsOpen } ]
+            , Attr.title label
+            , Attr.attribute "aria-label" label
+            , Attr.attribute "aria-expanded"
+                (if model.settingsOpen then
+                    "true"
+
+                 else
+                    "false"
+                )
+            , Html.Events.onClick ToggleSettings
+            ]
+            [ Html.img [ Attr.src "img/gear.svg", Attr.alt "" ] [] ]
+         ]
+            ++ (if model.settingsOpen then
+                    [ Html.div [ Attr.class "backdrop", Html.Events.onClick ToggleSettings ] []
+                    , Html.div [ Attr.class "settings-panel" ]
+                        ([ Html.h3 [] [ Html.text label ] ]
+                            ++ viewSwitches (\text -> [ Html.span [] (keyedLabel text) ]) model course
+                            ++ [ Html.button [ Html.Events.onClick (speedAction model).msg ] [ Html.span [] (keyedLabel (speedAction model).label) ] ]
+                        )
+                    ]
+
+                else
+                    []
+               )
         )
 
 
@@ -2230,7 +2285,7 @@ viewMenu model =
                     [ Html.button [ Attr.class "player", Html.Events.onClick (playerAction model).msg ] [ Html.text (playerAction model).label ]
                     , viewDisplayLanguage model
                     ]
-                , Html.div [ Attr.class "settings" ] (viewSwitches keyedLabel model course)
+                , viewSettings model course
                 ]
             , Html.h1 []
                 [ Html.img [ Attr.src "img/logo.jpg", Attr.alt (t model "ui.title"), Attr.class "logo" ] [] ]
@@ -2283,7 +2338,7 @@ viewMenu model =
                        )
                 )
             )
-        , Html.div [ Attr.class "tools" ] (Array.map actionButton ([ speedAction model ] ++ keyboardAction model course))
+        , Html.div [ Attr.class "tools" ] (Array.map actionButton (keyboardAction model course))
         , Html.h2 [] [ Html.text (tr model "ui.lessonsIn" "language" (t model ("languageNames." ++ course.language))) ]
         , Html.div [ Attr.class "units" ]
             (Array.map

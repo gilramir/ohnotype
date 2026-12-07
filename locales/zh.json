@@ -73,7 +73,8 @@
     "debugSave": "将日志保存为文件",
     "debugHelp": "日志会保留游戏中最近发生的 1,000 件事：按下的键、词语，以及游戏显示的内容。如果出了问题，请复制日志或保存为文件发给我们：在 {{github}} 上提交 issue，或发邮件到 {{email}}。",
     "debugCopied": "已复制 {{n}} 条记录。请粘贴到你的 issue 或邮件中。",
-    "debugCopyFailed": "浏览器无法复制。请选中下面的文字自己复制："
+    "debugCopyFailed": "浏览器无法复制。请选中下面的文字自己复制：",
+    "settings": "设置"
   },
   "courses": {
     "en-us": "美式 QWERTY",

@@ -76,7 +76,8 @@
     "debugHelp": "The log keeps the last 1,000 things that happened in the game: the keys pressed, the words, and what the game showed. If something goes wrong, copy the log or save it as a file, and send it to us: open an issue on {{github}}, or email {{email}}.",
     "debugCopied": "Copied {{n}} events. Paste them into your issue or email.",
     "debugCopyFailed": "Your browser would not copy it. Select the text below and copy it yourself:",
-    "debugSave": "Save the log as a file"
+    "debugSave": "Save the log as a file",
+    "settings": "Settings"
   },
   "courses": {
     "en-us": "US QWERTY",

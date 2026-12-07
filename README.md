@@ -213,9 +213,17 @@ refuses a translation in which two buttons on one screen share a letter. The men
 number (pressed again, the language's next course), ← and → for a unit, ↑
 and ↓ for a lesson, and Enter to start it.
 
+## Settings
+
+The settings are behind a gear at the top right of the menu: the on-screen
+keyboard (for a course that teaches one), sound, music and the game's speed.
+The gear has no key; Escape or a click outside closes the panel, and each
+setting keeps its letter, open or not. The Thai font is not among them, being
+Thai's alone: it is beside Thai's course.
+
 ## Speed
 
-As in MasterType, the game can be played slower: Game speed on the menu (P)
+As in MasterType, the game can be played slower: Game speed in the settings (P)
 goes through 🐌 very slow, 🐢 slow, 🐇 normal and 🐆 fast (an animal for a
 glance, a word for the reader), kept with the player's other
 settings. A slower game sends its enemies that much slower and further
@@ -231,7 +239,8 @@ The game's text is in `locales/*.json`, one file a language, and a language
 need not have everything: what it does not have is shown in English. The
 game shows the first language the browser asks for that it has, and the
 Display language list at the top of the menu chooses another (a list, as there
-will be many; with no key, as it is chosen seldom). It is in English, Korean,
+will be many; with no key, as it is chosen seldom; after a globe, so a player
+who cannot read the language shown can find it). It is in English, Korean,
 Thai and Simplified Chinese; a browser asking for Traditional Chinese
 (`zh-TW`, `zh-HK`, `zh-Hant`) is not given the Simplified. The page's `lang`
 is the display language's, for its fonts, and Korean breaks lines only
