@@ -16,9 +16,9 @@ The pinyin is rewritten as `Pinyin` reads it: a syllable per character with
 its tone as a number (`bàba` is `ba4 ba`), `v` for ü, no number for the
 neutral tone, `r` for the 儿 that ends a syllable (`yìdiǎnr` is
 `yi1 dian3 r`), and `/` between the readings of a character the list reads
-two ways (谁, `shéi/shuí`). The list writes 一 and 不 with the tones they
-take in speech (`bú kèqi`, `yílù-shùnfēng`); the game takes the dictionary's
-(yi1, bu4), so those are put back. A word that cannot be split into a
+two ways (谁, `shéi/shuí`). The tones are the list's: 一 and 不 with the tones
+they take before another syllable, as the list writes them (`bú kèqi` is
+`bu2 ke4 qi`, `yìdiǎnr` is `yi4 dian3 r`). A word that cannot be split into a
 syllable per character stops the script, naming it.
 """
 
@@ -148,11 +148,6 @@ def syllables(hanzi, pinyin):
             out.append("r")
             continue
         text, tone = part
-        # the dictionary's tones, not speech's
-        if char == "一" and tone in (2, 4):
-            tone = 1
-        if char == "不" and tone == 2:
-            tone = 4
         out.append(text.replace("ü", "v") + (str(tone) if tone else ""))
     return out
 
@@ -253,10 +248,10 @@ list orders them, PER words a lesson.
 A word is written as `Pinyin` reads it, `学校|xue2 xiao4|school`: a tone
 number after each syllable, `v` for ü, no number for the neutral tone, `/`
 between the readings of a character read more than one way (谁 is shei2 or
-shui2), and `r` for the 儿 that ends a syllable in r (一点儿 is yi1 dian3 r).
-The tones are the dictionary's, before the changes in speech (一 is yi1 and 不
-is bu4, where the list has yílù and bú kèqi), as a pinyin input method types
-them.
+shui2), and `r` for the 儿 that ends a syllable in r (一点儿 is yi4 dian3 r).
+The tones are the list's: 一 and 不 take the tones they change to before
+another syllable (不客气 is bu2 ke4 qi, 一下 is yi2 xia4), while two third
+tones in a row are written as they are (你好 is ni3 hao3).
 
 -}
 

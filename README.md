@@ -138,10 +138,11 @@ character's readings in the same word (`shei2/shui2`, 谁), and `r` for the 儿
 that ends a syllable (`na3r`, 哪儿). A word may carry its meaning in English
 after another bar (`学校|xue2 xiao4|school`), which the game shows under it
 (see Settings). A typed syllable shows its letters and
-then its character. The tones are the dictionary's, before tone sandhi
-(`yi1`, `bu4`, `ni3hao3` for 你好 though it is said ní hǎo), and only
-those are taken, as in textbooks and Chinese input methods; the tones
-course's note says so. The characters are tagged `zh-Hans`, so they are drawn in
+then its character. The tones are the HSK list's, and only those are taken:
+一 and 不 with the tones they change to before another syllable, as the list
+and textbooks write them (`bu2ke4qi` for 不客气, `yi2xia4` for 一下), but two
+third tones in a row as they are written (`ni3hao3` for 你好, though it is
+said ní hǎo). The tones course's note says so. The characters are tagged `zh-Hans`, so they are drawn in
 their simplified forms rather than as Japanese ones.
 
 Layouts so far: US QWERTY, Korean 두벌식, Thai Kedmanee. Layouts are Geng
@@ -180,11 +181,10 @@ list downloaded from <https://www.saymei.app/tools/hsk-vocabulary-list>
 `tools/zh-vocabulary.py` makes it from the list and from
 `data/zh/hsk1-topics.txt`, HSK 1's topics, and `make` makes it again when
 either changes. The script rewrites the list's pinyin as the game reads it
-(`bàba` is `ba4 ba`, `yìdiǎnr` is `yi1 dian3 r`), splitting it into a syllable
-per character by the rules of pinyin spelling (an apostrophe before a
-syllable that starts with a vowel, so `xīnán` is xi nan), and puts back the
-dictionary tones of 一 and 不 where the list writes those of speech (`bú
-kèqi`). A word the list has twice, at two levels or with two readings (得
+(`bàba` is `ba4 ba`, `yìdiǎnr` is `yi4 dian3 r`), with the list's tones,
+splitting it into a syllable per character by the rules of pinyin spelling
+(an apostrophe before a syllable that starts with a vowel, so `xīnán` is xi
+nan). A word the list has twice, at two levels or with two readings (得
 de, dé, děi), is in the game twice, each with its own meaning.
 
 A lesson's practice (`Lesson`) is **drills**, made up from its new symbols
