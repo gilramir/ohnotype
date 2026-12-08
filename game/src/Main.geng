@@ -827,7 +827,7 @@ update msg model =
     { model =
         -- the keyboard's picture and the settings belong to the screen they
         -- were opened on
-        if screenName model.screen /= screenName result.model.screen then
+        if screenName model.screen /= screenName result.model.screen && not (opensSettings msg) then
             logged msg model { after | keyboardShown = False, settingsOpen = False }
 
         else
@@ -1336,8 +1336,14 @@ react msg model =
             , command = Command.none
             }
 
+        -- in play, the gear pauses the round, and the settings open over it
         ToggleSettings ->
-            { model = { model | settingsOpen = not model.settingsOpen }, command = Command.none }
+            when model.screen is
+                InPlay round ->
+                    { model = { model | screen = Paused round, settingsOpen = True }, command = Command.none }
+
+                _ ->
+                    { model = { model | settingsOpen = not model.settingsOpen }, command = Command.none }
 
         ToggleDebug ->
             let
@@ -1562,6 +1568,11 @@ pressed event model =
     let
         unchanged =
             { model = model, command = Command.none }
+
+        -- the settings, opened by the gear over a round: their letters, and
+        -- Escape to close them
+        inSettings course =
+            act event (settingsActions model course ++ [ { label = "", keys = [ "Escape" ], msg = ToggleSettings } ]) model
     in
     when model.screen is
         InPlay round ->
@@ -1593,8 +1604,11 @@ pressed event model =
                             Layout.NotTyping ->
                                 unchanged
 
-        Paused _ ->
-            if model.keyboardShown then
+        Paused round ->
+            if model.settingsOpen then
+                inSettings round.course
+
+            else if model.keyboardShown then
                 act event (keyboardActions model) model
 
             else
@@ -1605,6 +1619,9 @@ pressed event model =
             if model.now - damaged.at < damagedCalm then
                 unchanged
 
+            else if model.settingsOpen then
+                inSettings damaged.round.course
+
             else if model.keyboardShown then
                 act event (keyboardActions model) model
 
@@ -1612,7 +1629,10 @@ pressed event model =
                 act event (damagedActions model damaged.round) model
 
         Results round ->
-            if model.keyboardShown then
+            if model.settingsOpen then
+                inSettings round.course
+
+            else if model.keyboardShown then
                 act event (keyboardActions model) model
 
             else
@@ -1740,29 +1760,6 @@ keyedLabel text =
         , Html.span [ Attr.class "access" ] [ Html.text parts.key ]
         , Html.text parts.after
         ]
-
-
-{-| A label's text, its key unmarked. A key a translation gives in
-parentheses after its words, as Korean, Chinese and Thai programs do
-(`다시 하기(&P)`), is left out with them: it is there only to be pressed.
--}
-plainText : String -> String
-plainText text =
-    let
-        parts =
-            labelParts text
-    in
-    if String.endsWith "(" parts.before && String.startsWith ")" parts.after then
-        String.trimRight (String.dropLast 1 parts.before) ++ String.dropFirst 1 parts.after
-
-    else
-        parts.before ++ parts.key ++ parts.after
-
-
-{-| A label without its key marked, for a screen where letters type. -}
-plainLabel : String -> Array (Html msg)
-plainLabel text =
-    [ Html.text (plainText text) ]
 
 
 actionButton : Action -> Html Msg
@@ -2508,6 +2505,19 @@ view model =
         ]
 
 
+{-| Whether a message is the gear's, which may pause a round to open the
+settings over it.
+-}
+opensSettings : Msg -> Bool
+opensSettings msg =
+    when msg is
+        ToggleSettings ->
+            True
+
+        _ ->
+            False
+
+
 t : Model -> String -> String
 t model key =
     I18Next.tf model.translations key
@@ -3058,18 +3068,26 @@ how big the board is. The game itself works in time, not in pixels (an enemy
 takes as long to reach its shield on any board), so a bigger window is not an
 easier or a harder game.
 
+`rx` and `ry` are how many of the style sheet's `--room-x` and `--room-y`
+to add: the room an enemy's word, pinyin and meaning need beyond the
+corner's own, which grows with the text size (`.arena` in the style sheet).
+A corner moves in by that much, so a big word and the ship above it start
+on the board; the shields need none.
+
 -}
 type alias Spot =
     { x : Float
     , y : Float
     , dx : Float
     , dy : Float
+    , rx : Float
+    , ry : Float
     }
 
 
 middle : Spot
 middle =
-    { x = 50, y = 50, dx = 0, dy = 0 }
+    { x = 50, y = 50, dx = 0, dy = 0, rx = 0, ry = 0 }
 
 
 {-| -1 for a lane on the left, 1 for one on the right. -}
@@ -3101,12 +3119,14 @@ cornerSpot lane =
     , y = 50 + 50 * upOrDown lane
     , dx = -15 * across lane
     , dy = -10 * upOrDown lane
+    , rx = 0 - across lane
+    , ry = 0 - upOrDown lane
     }
 
 
 shieldSpot : Int -> Spot
 shieldSpot lane =
-    { x = 50, y = 50, dx = 10 * across lane, dy = 10 * upOrDown lane }
+    { x = 50, y = 50, dx = 10 * across lane, dy = 10 * upOrDown lane, rx = 0, ry = 0 }
 
 
 {-| Where an enemy is: its share of the way from its corner to its shield. -}
@@ -3123,13 +3143,17 @@ enemySpot { lane, distance } =
     , y = from.y + (to.y - from.y) * distance
     , dx = from.dx + (to.dx - from.dx) * distance
     , dy = from.dy + (to.dy - from.dy) * distance
+    , rx = from.rx + (to.rx - from.rx) * distance
+    , ry = from.ry + (to.ry - from.ry) * distance
     }
 
 
-{-| A share and a length, as one CSS length. -}
-cssLength : Float -> Float -> String
-cssLength share size =
-    "calc(" ++ number share ++ "% + " ++ number size ++ "cqmin)"
+{-| A share, a length and some of a room (`--room-x` or `--room-y`), as one
+CSS length.
+-}
+cssLength : Float -> Float -> Float -> String -> String
+cssLength share size room roomName =
+    "calc(" ++ number share ++ "% + " ++ number size ++ "cqmin + " ++ number room ++ " * var(" ++ roomName ++ "))"
 
 
 number : Float -> String
@@ -3139,7 +3163,7 @@ number f =
 
 at : Spot -> Array (Html.Attribute msg)
 at spot =
-    [ Attr.style "left" (cssLength spot.x spot.dx), Attr.style "top" (cssLength spot.y spot.dy) ]
+    [ Attr.style "left" (cssLength spot.x spot.dx spot.rx "--room-x"), Attr.style "top" (cssLength spot.y spot.dy spot.ry "--room-y") ]
 
 
 {-| A laser from the ship to an enemy: a box with the ship and the enemy at
@@ -3178,10 +3202,10 @@ laserBox lane enemy =
             else
                 enemy
     in
-    [ Attr.style "left" (cssLength left.x left.dx)
-    , Attr.style "top" (cssLength top.y top.dy)
-    , Attr.style "width" (cssLength (right.x - left.x) (right.dx - left.dx))
-    , Attr.style "height" (cssLength (bottom.y - top.y) (bottom.dy - top.dy))
+    [ Attr.style "left" (cssLength left.x left.dx left.rx "--room-x")
+    , Attr.style "top" (cssLength top.y top.dy top.ry "--room-y")
+    , Attr.style "width" (cssLength (right.x - left.x) (right.dx - left.dx) (right.rx - left.rx) "--room-x")
+    , Attr.style "height" (cssLength (bottom.y - top.y) (bottom.dy - top.dy) (bottom.ry - top.ry) "--room-y")
     , Attr.class
         (if across lane == upOrDown lane then
             "laser falling"
@@ -3246,18 +3270,17 @@ viewRound model round overlay =
              , Html.span [] [ Html.text (t model "ui.accuracy" ++ " "), viewNumber False "4ch" (percent (Game.accuracy game.stats)) ]
              , Html.span [ Attr.title (tr model "ui.perMinute" "n" (String.fromInt (Math.round (Game.strokesPerMinute game.stats)))) ]
                 (withNumber model "ui.perMinuteShort" "3ch" (String.fromInt (Math.round (Game.strokesPerMinute game.stats))))
-             , Html.button
-                [ Attr.class "speed"
-                , Html.Events.onClick CycleSpeed
-                , Attr.title (plainText (speedAction model).label)
-                , Attr.attribute "aria-label" (plainText (speedAction model).label)
-                ]
-                [ Html.text (speedAnimal model.speed) ]
+             , viewSettings model course
              ]
-                ++ viewSwitches plainLabel model course
             )
         , Html.div [ Attr.class "board" ]
-            [ Html.div [ Attr.class "arena", Attr.lang (languageOf course) ]
+            [ Html.div
+                [ Attr.classList
+                    [ { name = "arena", on = True }
+                    , { name = "with-meanings", on = model.meaningsShown && course.writing == Lesson.Chinese }
+                    ]
+                , Attr.lang (languageOf course)
+                ]
                 (Array.flatten
                     [ viewBoard model.meaningsShown game
                     , when overlay is
