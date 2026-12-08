@@ -17,6 +17,7 @@ words =
     Lesson.wordList
         -- the home row alone
         [ "a as ask add all dad sad had has gas lad flag flask glass glad half hall fall shall salad dash flash"
+
         -- the home row with e, i, r, u, t, o
         , "see sea seed feed feel head heal deal lead leaf self shelf desk fish dish kid kids lid hid his is if"
         , "idea side said sail fail like lake hike file life ride red rule use sure hurt full fresh her here"
@@ -27,15 +28,19 @@ words =
             -- for the rarer letters
             [ "box fox six taxi zoo zebra size lazy pizza quiz prize zero next text fix mix exit"
             , "quick queen quiet question very five seven love give live van visit"
+
             -- one hand only
             , "were water after great sweet street fast best test card start bread"
             , "you only oil pool join kilo hook milk"
+
             -- with capitals
             , "I Monday Tuesday Wednesday Thursday Friday Saturday Sunday"
             , "January February March April May June July August September October November December"
             , "English London Paris Japan Korea Thailand America"
+
             -- with punctuation
             , "don't can't it's I'm let's what? why? who? stop! yes! T-shirt"
+
             -- numbers
             , "1 2 3 4 5 6 7 8 9 10 12 20 25 50 100 365 1000"
             ]
