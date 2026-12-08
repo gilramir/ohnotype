@@ -313,10 +313,14 @@ button:focus-visible {
    the room the HUD and the help line take; the board's height is what they
    leave in .board, so a HUD on two lines (a big zoom) shortens the board
    rather than pushing the page past the window, which would let it scroll. */
-.play {
+.play,
+.text-samples {
   --chrome: 6.2rem;
   --board-width: min(calc(100vw - 1.2rem), calc((100dvh - var(--chrome)) * 2.4));
   --board-height: min(calc(100dvh - var(--chrome)), calc((100vw - 1.2rem) * 0.75));
+}
+
+.play {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -367,7 +371,10 @@ button:focus-visible {
   margin-right: auto;
 }
 
+/* --u is a hundredth of the board's shorter side: the unit the words on it
+   are sized in, which the text size samples work out from the window. */
 .arena {
+  --u: 1cqmin;
   position: relative;
   width: var(--board-width);
   height: var(--board-height);
@@ -518,10 +525,10 @@ button:focus-visible {
 }
 
 .word {
-  font-size: max(15px, 3.8cqmin);
+  font-size: calc(var(--text) * max(0.95rem, 3.8 * var(--u)));
   line-height: 1.2;
-  padding: 0.2cqmin 1.1cqmin;
-  border-radius: 0.8cqmin;
+  padding: 0.05em 0.3em;
+  border-radius: 0.2em;
   background: rgba(5, 8, 24, 0.75);
   border: 1px solid transparent;
   white-space: nowrap;
@@ -546,6 +553,7 @@ button:focus-visible {
    corner: a gradient towards a corner has its middle on the other diagonal,
    whatever the box's shape. "falling" runs from top left to bottom right. */
 .arena > .laser {
+  z-index: 20;
   transform: none;
   pointer-events: none;
   filter: drop-shadow(0 0 0.8cqmin #7ff6ff);
@@ -560,6 +568,7 @@ button:focus-visible {
 }
 
 .boom {
+  z-index: 20;
   width: 10cqmin;
   height: 10cqmin;
   border-radius: 50%;
@@ -573,7 +582,8 @@ button:focus-visible {
 }
 
 .typed {
-  font-size: max(17px, 5cqmin);
+  z-index: 21;
+  font-size: calc(var(--text) * max(1.05rem, 5 * var(--u)));
   padding: 0.3cqmin 1.4cqmin;
   border-radius: 1cqmin;
   background: rgba(5, 8, 24, 0.7);
@@ -587,6 +597,7 @@ button:focus-visible {
 }
 
 .overlay {
+  z-index: 30;
   left: 50%;
   top: 50%;
   min-width: 62cqmin;
@@ -830,7 +841,8 @@ button:focus-visible {
 /* The on-screen keyboard under the board (viewOnScreen). A key is --key
    wide, from the window's height and width; the board gives up the height
    the keyboard takes. Inside, sizes are in em of --key. */
-.play.with-keys {
+.play.with-keys,
+.text-samples.with-keys {
   --key: clamp(20px, min(4.4dvh, calc((100vw - 2rem) / 16)), 46px);
   --chrome: calc(6.2rem + 5.5 * var(--key));
 }
@@ -1183,10 +1195,11 @@ button:focus-visible {
   padding: 0.15rem 0.45rem;
 }
 
-/* A new Chinese word's pinyin, under it. */
+/* A new Chinese word's pinyin, under it: about seven tenths of the word, and
+   never under 0.8rem, so it can be read on a small board too. */
 .enemy .hint {
   font-family: system-ui, "Noto Sans", sans-serif;
-  font-size: max(11px, 1.9cqmin);
+  font-size: calc(var(--text) * max(0.8rem, 2.7 * var(--u)));
   color: #9fe8ff;
   text-shadow: 0 0 0.4cqmin #000;
   line-height: 1;
@@ -1196,11 +1209,11 @@ button:focus-visible {
    setting). */
 .enemy .meaning {
   font-family: system-ui, "Noto Sans", sans-serif;
-  font-size: max(10px, 1.7cqmin);
+  font-size: calc(var(--text) * max(0.75rem, 2.4 * var(--u)));
   color: #ffe6a8;
   text-shadow: 0 0 0.4cqmin #000;
   line-height: 1.1;
-  max-width: 24cqmin;
+  max-width: 12em;
   text-align: center;
 }
 
@@ -1224,18 +1237,18 @@ button:focus-visible {
 }
 
 .overlay.damaged .crashed .word {
-  font-size: 5cqmin;
+  font-size: calc(var(--text) * max(1.05rem, 5 * var(--u)));
   color: var(--ink);
 }
 
 .overlay.damaged .crashed .hint {
-  font-size: 3.2cqmin;
+  font-size: calc(var(--text) * max(0.9rem, 3.6 * var(--u)));
   color: #9fe8ff;
 }
 
 .overlay.damaged .crashed .meaning {
   flex-basis: 100%;
-  font-size: 2.6cqmin;
+  font-size: calc(var(--text) * max(0.85rem, 3.2 * var(--u)));
   color: #ffe6a8;
 }
 
@@ -1304,6 +1317,9 @@ button:focus-visible {
   flex-direction: column;
   gap: 0.4rem;
   min-width: 14rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  box-sizing: border-box;
   padding: 0.8rem;
   background: #0d1333;
   border: 1px solid var(--line);
@@ -1354,4 +1370,50 @@ button:focus-visible {
   line-height: 1.5;
   text-align: left;
   font-size: 0.95rem;
+}
+
+/* The text size: a factor on the words on the board (Model.textSize). */
+:root,
+.text-normal {
+  --text: 1;
+}
+
+.text-large {
+  --text: 1.2;
+}
+
+.text-larger {
+  --text: 1.45;
+}
+
+.text-largest {
+  --text: 1.75;
+}
+
+/* The text sizes in the settings, as the Kindle shows them: a word at each
+   size, as big as it will be on the board, which is worked out from the
+   window as .play does it. */
+.text-samples {
+  --u: calc(var(--board-height) / 100);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.menu .settings .settings-panel .text-sample {
+  display: block;
+  padding: 0.4rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+}
+
+.menu .settings .settings-panel .text-sample.chosen {
+  border-color: var(--accent);
+  background: rgba(255, 210, 63, 0.08);
+}
+
+.text-sample .enemy {
+  gap: 0.2rem;
 }

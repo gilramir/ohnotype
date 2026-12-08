@@ -7,6 +7,7 @@
     "toGo": "{{n}}개 남음",
     "accuracy": "정확도",
     "speed": "게임 속도(&P): {{speed}}",
+    "textSize": "글자 크기(&X): {{size}}",
     "perMinute": "1분에 {{n}}타",
     "words": "낱말",
     "paused": "잠시 멈춤",
@@ -183,6 +184,12 @@
     "slow": "느리게",
     "normal": "보통",
     "fast": "빠르게"
+  },
+  "textSizes": {
+    "normal": "보통",
+    "large": "크게",
+    "larger": "더 크게",
+    "largest": "가장 크게"
   },
   "languageNames": {
     "en": "영어",

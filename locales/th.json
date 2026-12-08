@@ -7,6 +7,7 @@
     "toGo": "เหลืออีก {{n}}",
     "accuracy": "ความแม่นยำ",
     "speed": "ความเร็วเกม(&P): {{speed}}",
+    "textSize": "ขนาดตัวอักษร(&X): {{size}}",
     "perMinute": "กดแป้น {{n}} ครั้งต่อนาที",
     "words": "คำ",
     "paused": "หยุดพัก",
@@ -181,6 +182,12 @@
     "slow": "ช้า",
     "normal": "ปกติ",
     "fast": "เร็ว"
+  },
+  "textSizes": {
+    "normal": "ปกติ",
+    "large": "ใหญ่",
+    "larger": "ใหญ่ขึ้น",
+    "largest": "ใหญ่ที่สุด"
   },
   "languageNames": {
     "en": "อังกฤษ",

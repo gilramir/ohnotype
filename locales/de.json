@@ -7,6 +7,7 @@
     "toGo": "noch {{n}}",
     "accuracy": "Genauigkeit",
     "speed": "Spiel&geschwindigkeit: {{speed}}",
+    "textSize": "Te&xtgröße: {{size}}",
     "perMinute": "{{n}} Anschläge pro Minute",
     "words": "Wörter",
     "paused": "Pause",
@@ -181,6 +182,12 @@
     "slow": "langsam",
     "normal": "normal",
     "fast": "schnell"
+  },
+  "textSizes": {
+    "normal": "normal",
+    "large": "groß",
+    "larger": "größer",
+    "largest": "sehr groß"
   },
   "languageNames": {
     "en": "Englisch",

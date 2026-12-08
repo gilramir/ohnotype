@@ -7,6 +7,7 @@
     "toGo": "还剩 {{n}} 个",
     "accuracy": "准确率",
     "speed": "游戏速度(&P)：{{speed}}",
+    "textSize": "文字大小(&X)：{{size}}",
     "perMinute": "每分钟击键 {{n}} 次",
     "words": "词",
     "paused": "已暂停",
@@ -181,6 +182,12 @@
     "slow": "慢",
     "normal": "正常",
     "fast": "快"
+  },
+  "textSizes": {
+    "normal": "标准",
+    "large": "大",
+    "larger": "更大",
+    "largest": "最大"
   },
   "languageNames": {
     "en": "英语",

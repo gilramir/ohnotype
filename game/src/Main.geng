@@ -54,6 +54,7 @@ type alias Model =
     , display : String
     , browserLanguages : Array String
     , speed : Speed
+    , textSize : TextSize
     , screen : Screen
     , choice : Choice
     , sound : Bool
@@ -272,6 +273,46 @@ allSpeeds =
     [ VerySlow, Slow, Normal, Fast ]
 
 
+{-| How big the words on the board are: their pinyin and meanings, what the
+player has typed, and a word that got through. The style sheet multiplies
+their sizes by the size's factor (`.text-large` and the others), so a player
+who reads them more easily larger can have them so; the rest of the game's
+text follows the browser's zoom.
+-}
+type TextSize
+    = NormalText
+    | Large
+    | Larger
+    | Largest
+
+
+textSizeName : TextSize -> String
+textSizeName size =
+    when size is
+        NormalText ->
+            "normal"
+
+        Large ->
+            "large"
+
+        Larger ->
+            "larger"
+
+        Largest ->
+            "largest"
+
+
+allTextSizes : Array TextSize
+allTextSizes =
+    [ NormalText, Large, Larger, Largest ]
+
+
+{-| A size's class, which sets the factor for everything under it. -}
+textSizeClass : TextSize -> String
+textSizeClass size =
+    "text-" ++ textSizeName size
+
+
 type Screen
     = Menu
     | InPlay Round
@@ -317,6 +358,8 @@ type Msg
     | ToggleKeys
     | ToggleMeanings
     | CycleSpeed
+    | CycleTextSize
+    | SetTextSize TextSize
     | SetDisplay String
     | Preferred (Array String)
     | Slower Choice
@@ -348,6 +391,7 @@ init =
         , display = "auto"
         , browserLanguages = []
         , speed = Normal
+        , textSize = NormalText
         , screen = Menu
         , choice = { course = Courses.english, lesson = 0 }
         , sound = True
@@ -389,7 +433,7 @@ settingsKey =
     "ohnotype.settings"
 
 
-{-| The settings as stored: `sound=on;music=on;thai=looped;keys=on;speed=normal;ui=auto`. -}
+{-| The settings as stored: `sound=on;music=on;thai=looped;keys=on;speed=normal;text=normal;ui=auto`. -}
 encodeSettings : Model -> String
 encodeSettings model =
     "sound="
@@ -410,6 +454,8 @@ encodeSettings model =
         ++ onOff model.meaningsShown
         ++ ";speed="
         ++ speedName model.speed
+        ++ ";text="
+        ++ textSizeName model.textSize
         ++ ";ui="
         ++ model.display
         ++ ";debug="
@@ -459,6 +505,14 @@ decodeSettings stored model =
                         when Array.findFirst (\sp -> speedName sp == name) allSpeeds is
                             Just found ->
                                 { m | speed = found.value }
+
+                            Nothing ->
+                                meant Reason.Stored m
+
+                    [ "text", name ] ->
+                        when Array.findFirst (\size -> textSizeName size == name) allTextSizes is
+                            Just found ->
+                                { m | textSize = found.value }
 
                             Nothing ->
                                 meant Reason.Stored m
@@ -1342,6 +1396,12 @@ react msg model =
         ToggleMeanings ->
             saveSettings { model | meaningsShown = not model.meaningsShown }
 
+        CycleTextSize ->
+            saveSettings { model | textSize = cycle model.textSize allTextSizes }
+
+        SetTextSize size ->
+            saveSettings { model | textSize = size }
+
         CycleSpeed ->
             let
                 speed =
@@ -1973,12 +2033,100 @@ deletingActions model name =
 
 settingsActions : Model -> Course -> Array Action
 settingsActions model course =
-    thaiFontAction model course ++ keysAction model course ++ meaningsAction model course ++ [ soundAction model, musicAction model, speedAction model ]
+    thaiFontAction model course ++ keysAction model course ++ meaningsAction model course ++ [ soundAction model, musicAction model, speedAction model, textSizeAction model ]
 
 
 speedAction : Model -> Action
 speedAction model =
     { label = tr model "ui.speed" "speed" (speedAnimal model.speed ++ " " ++ t model ("speeds." ++ speedName model.speed)), keys = [], msg = CycleSpeed }
+
+
+textSizeAction : Model -> Action
+textSizeAction model =
+    { label = tr model "ui.textSize" "size" (t model ("textSizes." ++ textSizeName model.textSize)), keys = [], msg = CycleTextSize }
+
+
+{-| The text sizes to choose from, as the Kindle shows them: each one a
+word of the course's, in the size it will be on the board (with its pinyin,
+and its meaning if meanings are on, for Chinese), the one chosen marked. The
+style sheet works the board's size out from the window's, as the game does,
+so the sample is the size the word will be in play.
+-}
+viewTextSizes : Model -> Course -> Html Msg
+viewTextSizes model course =
+    let
+        sample =
+            textSample course
+    in
+    Html.div
+        [ Attr.classList
+            [ { name = "text-samples", on = True }
+            , { name = "with-keys", on = model.keysShown && teachesKeyboard course }
+            ]
+        , Attr.lang (languageOf course)
+        ]
+        (Array.map
+            (\size ->
+                let
+                    name =
+                        t model ("textSizes." ++ textSizeName size)
+                in
+                Html.button
+                    [ Attr.classList
+                        [ { name = "text-sample", on = True }
+                        , { name = textSizeClass size, on = True }
+                        , { name = "chosen", on = size == model.textSize }
+                        ]
+                    , Attr.title name
+                    , Attr.attribute "aria-label" name
+                    , Attr.attribute "aria-pressed"
+                        (if size == model.textSize then
+                            "true"
+
+                         else
+                            "false"
+                        )
+                    , Html.Events.onClick (SetTextSize size)
+                    ]
+                    [ Html.div [ Attr.class "enemy" ]
+                        ([ Html.div [ Attr.class "word" ] [ Html.text sample.word ] ]
+                            ++ (if sample.hint /= "" then
+                                    [ Html.div [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text sample.hint ] ]
+
+                                else
+                                    []
+                               )
+                            ++ (if sample.meaning /= "" && model.meaningsShown then
+                                    [ Html.div [ Attr.class "meaning", Attr.lang "en" ] [ Html.text sample.meaning ] ]
+
+                                else
+                                    []
+                               )
+                        )
+                    ]
+            )
+            allTextSizes
+        )
+
+
+{-| A short word in a course's writing, to show a text size with. -}
+textSample : Course -> { word : String, hint : String, meaning : String }
+textSample course =
+    when course.writing is
+        Lesson.Latin ->
+            { word = "Abc", hint = "", meaning = "" }
+
+        Lesson.Korean ->
+            { word = "한글", hint = "", meaning = "" }
+
+        Lesson.Thai ->
+            { word = "ไทย", hint = "", meaning = "" }
+
+        Lesson.Japanese ->
+            { word = "かな", hint = "", meaning = "" }
+
+        Lesson.Chinese ->
+            { word = "学校", hint = "xuéxiào", meaning = "school" }
 
 
 {-| A speed as an animal, read at a glance by children and grown-ups alike,
@@ -2123,8 +2271,8 @@ viewSwitches label model course =
 
 
 {-| The settings, behind a gear at the top right of the menu: the
-on-screen keyboard (for a course that teaches one), sound, music and the
-game's speed. Open, a click outside or Escape closes them; each keeps its
+on-screen keyboard (for a course that teaches one), sound, music, the
+game's speed and the text size. Open, a click outside or Escape closes them; each keeps its
 letter, open or not, so the menu can still be driven from the keyboard.
 -}
 viewSettings : Model -> Course -> Html Msg
@@ -2154,7 +2302,10 @@ viewSettings model course =
                     , Html.div [ Attr.class "settings-panel" ]
                         ([ Html.h3 [] [ Html.text label ] ]
                             ++ viewSwitches (\text -> [ Html.span [] (keyedLabel text) ]) model course
-                            ++ [ Html.button [ Html.Events.onClick (speedAction model).msg ] [ Html.span [] (keyedLabel (speedAction model).label) ] ]
+                            ++ [ Html.button [ Html.Events.onClick (speedAction model).msg ] [ Html.span [] (keyedLabel (speedAction model).label) ]
+                               , Html.button [ Html.Events.onClick (textSizeAction model).msg ] [ Html.span [] (keyedLabel (textSizeAction model).label) ]
+                               , viewTextSizes model course
+                               ]
                         )
                     ]
 
@@ -2323,12 +2474,15 @@ view : Model -> Html Msg
 view model =
     Html.div
         [ Attr.class
-            (when model.thaiFont is
+            ((when model.thaiFont is
                 Looped ->
                     "thai-looped"
 
                 Loopless ->
                     "thai-loopless"
+             )
+                ++ " "
+                ++ textSizeClass model.textSize
             )
 
         -- the game's own text is in the display language, for its fonts
@@ -3373,9 +3527,20 @@ viewEnemy meanings game enemy =
 
         look =
             lookOf enemy
+
+        -- where words overlap, the locked one is drawn on top, then the
+        -- nearer: the one the player reads next (.enemy's z-index, under
+        -- the effects and overlays)
+        layer =
+            if isLocked then
+                9
+
+            else
+                1 + Array.length (Array.keepIf (\e -> e.distance < enemy.distance) game.enemies)
     in
     Html.div
-        ([ Attr.classList
+        ([ Attr.style "z-index" (String.fromInt layer)
+         , Attr.classList
             [ { name = "enemy", on = True }
             , { name = "locked", on = isLocked }
             , { name = "keen", on = enemy.emphasis >= 0.5 }

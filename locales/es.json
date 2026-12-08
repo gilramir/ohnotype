@@ -7,6 +7,7 @@
     "toGo": "faltan {{n}}",
     "accuracy": "Precisión",
     "speed": "&Velocidad del juego: {{speed}}",
+    "textSize": "Tamaño del te&xto: {{size}}",
     "perMinute": "{{n}} pulsaciones por minuto",
     "words": "Palabras",
     "paused": "En pausa",
@@ -181,6 +182,12 @@
     "slow": "lento",
     "normal": "normal",
     "fast": "rápido"
+  },
+  "textSizes": {
+    "normal": "normal",
+    "large": "grande",
+    "larger": "más grande",
+    "largest": "muy grande"
   },
   "languageNames": {
     "en": "inglés",

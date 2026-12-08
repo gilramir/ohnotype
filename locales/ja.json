@@ -7,6 +7,7 @@
     "toGo": "残り {{n}}",
     "accuracy": "正確さ",
     "speed": "ゲームの速さ(&P)：{{speed}}",
+    "textSize": "文字の大きさ(&X)：{{size}}",
     "perMinute": "1分間に {{n}} 打鍵",
     "words": "言葉",
     "paused": "一時停止中",
@@ -183,6 +184,12 @@
     "slow": "ゆっくり",
     "normal": "ふつう",
     "fast": "速い"
+  },
+  "textSizes": {
+    "normal": "標準",
+    "large": "大",
+    "larger": "特大",
+    "largest": "最大"
   },
   "languageNames": {
     "en": "英語",
