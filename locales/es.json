@@ -28,6 +28,8 @@
     "creditsSource": "El código fuente está en {{github}} y está escrito en {{geng}}. «Oh No!» es un juego de palabras: suena como 언어, «idioma» en coreano.",
     "creditsMasterType": "Está inspirado en el maravilloso juego {{mastertype}} de Bruce Zweig, de 1981, con el que su autor aprendió mecanografía en el Apple ]⁠[⁠+.",
     "creditsWords": "Listas de palabras: programa del HSK 3.0, 新版HSK考试大纲 (Xīnbǎn HSK Kǎoshì Dàgāng), Center for Language Education and Cooperation, Ministerio de Educación de la República Popular China, 2025; pinyin tal como aparece impreso allí. Significados en inglés: {{saymei}}.",
+    "creditsTip": "¿Te gusta este juego? {{tip}}.",
+    "tipLink": "Invítame a un café",
     "menuHelp": "Con el teclado: el número de un idioma lo elige, ← y → una unidad, ↑ y ↓ una lección, e Intro la empieza; la letra subrayada de un botón lo pulsa.",
     "shieldDown": "¡Escudo perdido!",
     "shieldsLeft": "Escudos restantes: {{n}}",

@@ -29,6 +29,8 @@
     "creditsSource": "The source code is on {{github}}, and it is written in {{geng}}. “Oh No!” is a play on words: it sounds like 언어, “language” in Korean.",
     "creditsMasterType": "It is inspired by the wonderful 1981 game {{mastertype}} by Bruce Zweig, by which this author learned touch typing on the Apple ]⁠[⁠+.",
     "creditsWords": "Word lists: HSK 3.0 syllabus, 新版HSK考试大纲 (Xīnbǎn HSK Kǎoshì Dàgāng), Center for Language Education and Cooperation, Ministry of Education of the People's Republic of China, 2025; pinyin as printed there. English meanings: {{saymei}}.",
+    "creditsTip": "Do you like this game? {{tip}}.",
+    "tipLink": "Buy me a coffee",
     "menuHelp": "From the keyboard: a language's number chooses it, ← and → a unit, ↑ and ↓ a lesson, and Enter starts it; a button's underlined letter presses it.",
     "shieldDown": "Shield down!",
     "shieldsLeft": "Shields left: {{n}}",

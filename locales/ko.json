@@ -28,6 +28,8 @@
     "creditsSource": "소스 코드는 {{github}}에 있고, {{geng}}로 작성되었어요. “Oh No!”는 말장난이에요. 한국어 “언어”와 소리가 비슷하거든요.",
     "creditsMasterType": "브루스 츠바이크(Bruce Zweig)가 1981년에 만든 멋진 게임 {{mastertype}}에서 영감을 받았어요. 이 게임을 만든 사람은 그 게임으로 Apple ]⁠[⁠+에서 타자를 배웠어요.",
     "creditsWords": "단어 목록: HSK 3.0 요강, 新版HSK考试大纲(Xīnbǎn HSK Kǎoshì Dàgāng), 중화인민공화국 교육부 중외언어교류협력센터(Center for Language Education and Cooperation), 2025년. 병음은 그 요강에 적힌 대로예요. 영어 뜻: {{saymei}}.",
+    "creditsTip": "이 게임이 마음에 드나요? {{tip}}.",
+    "tipLink": "커피 한 잔으로 응원해 주세요",
     "menuHelp": "키보드로: 언어의 번호로 언어를 고르고, ←와 →로 단원, ↑와 ↓로 레슨을 고르고, 엔터로 시작해요. 버튼의 밑줄 친 글자를 누르면 그 버튼이 눌려요.",
     "shieldDown": "방어막이 깨졌어요!",
     "shieldsLeft": "남은 방어막: {{n}}",
