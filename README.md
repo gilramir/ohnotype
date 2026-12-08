@@ -1,6 +1,6 @@
 # Oh No! Type!
 
-Do you like this game? [Buy me a coffee](https://hangil.lemonsqueezy.com/checkout/buy/7c87930a-2131-4659-bef1-dc75808f3a6b?discount=0).
+Do you like this game? [Buy me a coffee](https://hangil.lemonsqueezy.com/checkout/buy/7c87930a-2131-4659-bef1-dc75808f3a6b?discount=0) ☕
 
 A touch-typing game for many languages and keyboards, after the Apple II's
 MasterType: a ship in the middle of the screen, shields at its four corners,

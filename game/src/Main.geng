@@ -3382,6 +3382,14 @@ viewRound model round overlay =
         ]
 
 
+{-| Whether a link tells the site it opens that it came from the game: only
+for the author's own sites, Hangil.app and Geng's, which would like to know.
+-}
+keepsReferrer : String -> Bool
+keepsReferrer href =
+    String.startsWith "https://hangil.app/" href || String.startsWith "https://geng-lang.org/" href
+
+
 {-| A translation with links where it names them (`{{github}}`), so each
 language places them in its own sentences.
 -}
@@ -3418,7 +3426,18 @@ withLinks model key links =
                         Html.text text
 
                     Linked link ->
-                        Html.a [ Attr.href link.href, Attr.target "_blank", Attr.rel "noopener noreferrer" ] [ Html.text link.text ]
+                        Html.a
+                            [ Attr.href link.href
+                            , Attr.target "_blank"
+                            , Attr.rel
+                                (if keepsReferrer link.href then
+                                    "noopener"
+
+                                 else
+                                    "noopener noreferrer"
+                                )
+                            ]
+                            [ Html.text link.text ]
             )
 
 
