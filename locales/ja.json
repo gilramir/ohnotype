@@ -8,6 +8,8 @@
     "accuracy": "正確さ",
     "speed": "ゲームの速さ(&P)：{{speed}}",
     "textSize": "文字の大きさ(&X)：{{size}}",
+    "pinyin": "ピンイン(&I)：{{when}}",
+    "openSettings": "設定(&S)",
     "perMinute": "1分間に {{n}} 打鍵",
     "words": "言葉",
     "paused": "一時停止中",
@@ -190,6 +192,11 @@
     "large": "大",
     "larger": "特大",
     "largest": "最大"
+  },
+  "pinyinShown": {
+    "newWords": "新しい単語だけ",
+    "always": "常に",
+    "never": "表示しない"
   },
   "languageNames": {
     "en": "英語",

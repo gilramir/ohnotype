@@ -62,6 +62,7 @@ type alias Model =
     , thaiFont : ThaiFont
     , keysShown : Bool
     , meaningsShown : Bool
+    , pinyinShown : PinyinShown
     , lastFrame : Maybe Float
     , now : Float
     , keyboardShown : Bool
@@ -307,6 +308,35 @@ allTextSizes =
     [ NormalText, Large, Larger, Largest ]
 
 
+{-| When a Chinese word shows its pinyin under it: while its characters are
+new (the lessons' own way: a lesson that brings a character in shows it,
+its reviews do not), always, or never, for a player who would rather read
+the characters alone, even in the easier lessons.
+-}
+type PinyinShown
+    = WithNewWords
+    | AlwaysPinyin
+    | NeverPinyin
+
+
+pinyinShownName : PinyinShown -> String
+pinyinShownName shown =
+    when shown is
+        WithNewWords ->
+            "newWords"
+
+        AlwaysPinyin ->
+            "always"
+
+        NeverPinyin ->
+            "never"
+
+
+allPinyinShown : Array PinyinShown
+allPinyinShown =
+    [ WithNewWords, AlwaysPinyin, NeverPinyin ]
+
+
 {-| A size's class, which sets the factor for everything under it. -}
 textSizeClass : TextSize -> String
 textSizeClass size =
@@ -359,6 +389,7 @@ type Msg
     | ToggleMeanings
     | CycleSpeed
     | CycleTextSize
+    | CyclePinyin
     | SetTextSize TextSize
     | SetDisplay String
     | Preferred (Array String)
@@ -392,6 +423,7 @@ init =
         , browserLanguages = []
         , speed = Normal
         , textSize = NormalText
+        , pinyinShown = WithNewWords
         , screen = Menu
         , choice = { course = Courses.english, lesson = 0 }
         , sound = True
@@ -433,7 +465,7 @@ settingsKey =
     "ohnotype.settings"
 
 
-{-| The settings as stored: `sound=on;music=on;thai=looped;keys=on;speed=normal;text=normal;ui=auto`. -}
+{-| The settings as stored: `sound=on;music=on;thai=looped;keys=on;speed=normal;text=normal;pinyin=newWords;ui=auto`. -}
 encodeSettings : Model -> String
 encodeSettings model =
     "sound="
@@ -456,6 +488,8 @@ encodeSettings model =
         ++ speedName model.speed
         ++ ";text="
         ++ textSizeName model.textSize
+        ++ ";pinyin="
+        ++ pinyinShownName model.pinyinShown
         ++ ";ui="
         ++ model.display
         ++ ";debug="
@@ -513,6 +547,14 @@ decodeSettings stored model =
                         when Array.findFirst (\size -> textSizeName size == name) allTextSizes is
                             Just found ->
                                 { m | textSize = found.value }
+
+                            Nothing ->
+                                meant Reason.Stored m
+
+                    [ "pinyin", name ] ->
+                        when Array.findFirst (\shown -> pinyinShownName shown == name) allPinyinShown is
+                            Just found ->
+                                { m | pinyinShown = found.value }
 
                             Nothing ->
                                 meant Reason.Stored m
@@ -703,10 +745,28 @@ playerName model player =
         player.name
 
 
-{-| The languages the game's own text is in, `locales/*.json`. -}
+{-| The languages the game's own text is in (`locales/*.json`), as the list
+shows them: the languages whose names are
+in the Latin alphabet first, in the order of their names (Deutsch, English,
+Español, Français, Polski), then the others (日本語, 한국어, ไทย, 中文), so a
+language is with the ones that look like it.
+-}
 displayLanguages : Array String
 displayLanguages =
-    Array.map .language Locales.all
+    let
+        named =
+            Array.map (\locale -> { code = locale.language, name = languageName locale.language }) Locales.all
+
+        isLatin entry =
+            when String.toArray entry.name |> Array.first is
+                Just c ->
+                    Char.toCode c < 0x0250
+
+                Nothing ->
+                    meant Reason.Absent True
+    in
+    (Array.keepIf isLatin named |> Array.sortBy .name) ++ Array.keepIf (\entry -> not (isLatin entry)) named
+        |> Array.map .code
 
 
 {-| The language the game's text is shown in: the one the player chose, or
@@ -1408,6 +1468,9 @@ react msg model =
         SetTextSize size ->
             saveSettings { model | textSize = size }
 
+        CyclePinyin ->
+            saveSettings { model | pinyinShown = cycle model.pinyinShown allPinyinShown }
+
         CycleSpeed ->
             let
                 speed =
@@ -1819,12 +1882,12 @@ keyboardActions model =
 pausedActions : Model -> Array Action
 pausedActions model =
     [ { label = t model "ui.goOn", keys = [ "Escape", "Space", "Enter" ], msg = Resume }
-    , speedAction model
+    , { label = t model "ui.openSettings", keys = [], msg = ToggleSettings }
     , { label = t model "ui.menu", keys = [], msg = ToMenu }
     ]
         ++ (when model.screen is
                 Paused round ->
-                    thaiFontAction model round.course ++ keysAction model round.course ++ meaningsAction model round.course ++ keyboardAction model round.course
+                    keyboardAction model round.course
 
                 _ ->
                     []
@@ -2030,7 +2093,7 @@ deletingActions model name =
 
 settingsActions : Model -> Course -> Array Action
 settingsActions model course =
-    thaiFontAction model course ++ keysAction model course ++ meaningsAction model course ++ [ soundAction model, musicAction model, speedAction model, textSizeAction model ]
+    thaiFontAction model course ++ keysAction model course ++ meaningsAction model course ++ pinyinAction model course ++ [ soundAction model, musicAction model, speedAction model, textSizeAction model ]
 
 
 speedAction : Model -> Action
@@ -2088,7 +2151,7 @@ viewTextSizes model course =
                     [ Html.div [ Attr.class "enemy" ]
                         [ Html.div [ Attr.class "label" ]
                             ([ Html.div [ Attr.class "word" ] [ Html.text sample.word ] ]
-                                ++ (if sample.hint /= "" then
+                                ++ (if sample.hint /= "" && model.pinyinShown /= NeverPinyin then
                                         [ Html.div [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text sample.hint ] ]
 
                                     else
@@ -2199,6 +2262,16 @@ meaningsAction model course =
         []
 
 
+{-| When a Chinese word's pinyin shows, for a course of Chinese. -}
+pinyinAction : Model -> Course -> Array Action
+pinyinAction model course =
+    if course.writing == Lesson.Chinese then
+        [ { label = tr model "ui.pinyin" "when" (t model ("pinyinShown." ++ pinyinShownName model.pinyinShown)), keys = [], msg = CyclePinyin } ]
+
+    else
+        []
+
+
 {-| Whether a course teaches a keyboard of its own (not romaji, typed on the
 player's). -}
 teachesKeyboard : Course -> Bool
@@ -2301,6 +2374,7 @@ viewSettings model course =
                     , Html.div [ Attr.class "settings-panel" ]
                         ([ Html.h3 [] [ Html.text label ] ]
                             ++ viewSwitches (\text -> [ Html.span [] (keyedLabel text) ]) model course
+                            ++ Array.map (\action -> Html.button [ Html.Events.onClick action.msg ] [ Html.span [] (keyedLabel action.label) ]) (pinyinAction model course)
                             ++ [ Html.button [ Html.Events.onClick (speedAction model).msg ] [ Html.span [] (keyedLabel (speedAction model).label) ]
                                , Html.button [ Html.Events.onClick (textSizeAction model).msg ] [ Html.span [] (keyedLabel (textSizeAction model).label) ]
                                , viewTextSizes model course
@@ -2816,7 +2890,7 @@ viewDemo model demo =
     Html.div [ Attr.class "modal" ]
         [ Html.div [ Attr.class "overlay demo" ]
             [ Html.h2 [] [ Html.text (t model "ui.demoTitle") ]
-            , Html.div [ Attr.class "arena demo-board", Attr.lang "en", Attr.attribute "aria-hidden" "true" ] (viewBoard False demo.game)
+            , Html.div [ Attr.class "arena demo-board", Attr.lang "en", Attr.attribute "aria-hidden" "true" ] (viewBoard { meanings = False, pinyin = WithNewWords } demo.game)
             , Html.p [ Attr.class "demo-text" ] [ Html.text (t model "ui.demoText") ]
             , Html.div [ Attr.class "buttons" ] (Array.map actionButton (demoActions model))
             ]
@@ -3219,12 +3293,12 @@ laserBox lane enemy =
 {-| The board: the ship, its shields, the enemies, the shots, and the word
 being typed under the ship.
 -}
-viewBoard : Bool -> Game -> Array (Html Msg)
-viewBoard meanings game =
+viewBoard : { meanings : Bool, pinyin : PinyinShown } -> Game -> Array (Html Msg)
+viewBoard shows game =
     Array.flatten
         [ [ viewShip game ]
         , Array.indexedMap (viewShield game) game.shields
-        , Array.map (viewEnemy meanings game) game.enemies
+        , Array.map (viewEnemy shows game) game.enemies
         , Array.mapAndKeepJust (viewEffect game) game.effects
         , when game.locked |> Maybe.andThen (\id -> Array.findFirst (\e -> e.id == id) game.enemies) is
             Just found ->
@@ -3282,7 +3356,7 @@ viewRound model round overlay =
                 , Attr.lang (languageOf course)
                 ]
                 (Array.flatten
-                    [ viewBoard model.meaningsShown game
+                    [ viewBoard { meanings = model.meaningsShown, pinyin = model.pinyinShown } game
                     , when overlay is
                         Just content ->
                             [ content ]
@@ -3541,8 +3615,8 @@ heading lane =
             -147
 
 
-viewEnemy : Bool -> Game -> Game.Enemy -> Html Msg
-viewEnemy meanings game enemy =
+viewEnemy : { meanings : Bool, pinyin : PinyinShown } -> Game -> Game.Enemy -> Html Msg
+viewEnemy shows game enemy =
     let
         shown =
             Typing.view enemy.progress
@@ -3592,8 +3666,8 @@ viewEnemy meanings game enemy =
                 , Html.span [] [ Html.text shown.rest ]
                 ]
              ]
-                ++ viewHint enemy
-                ++ viewMeaning meanings enemy
+                ++ viewHint shows.pinyin enemy
+                ++ viewMeaning shows.meanings enemy
             )
          ]
         )
@@ -3602,9 +3676,21 @@ viewEnemy meanings game enemy =
 {-| How a word reads, under it, while it is new: a Chinese word's pinyin,
 for a word with a character the lesson brings in. Reviews show none.
 -}
-viewHint : Game.Enemy -> Array (Html Msg)
-viewHint enemy =
-    if enemy.progress.target.hint /= "" && enemy.emphasis > 0 then
+viewHint : PinyinShown -> Game.Enemy -> Array (Html Msg)
+viewHint shown enemy =
+    let
+        wanted =
+            when shown is
+                WithNewWords ->
+                    enemy.emphasis > 0
+
+                AlwaysPinyin ->
+                    True
+
+                NeverPinyin ->
+                    False
+    in
+    if enemy.progress.target.hint /= "" && wanted then
         [ Html.div [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text enemy.progress.target.hint ] ]
 
     else

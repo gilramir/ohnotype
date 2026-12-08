@@ -8,6 +8,8 @@
     "accuracy": "정확도",
     "speed": "게임 속도(&P): {{speed}}",
     "textSize": "글자 크기(&X): {{size}}",
+    "pinyin": "병음(&I): {{when}}",
+    "openSettings": "설정(&S)",
     "perMinute": "1분에 {{n}}타",
     "words": "낱말",
     "paused": "잠시 멈춤",
@@ -190,6 +192,11 @@
     "large": "크게",
     "larger": "더 크게",
     "largest": "가장 크게"
+  },
+  "pinyinShown": {
+    "newWords": "새 단어만",
+    "always": "항상",
+    "never": "표시 안 함"
   },
   "languageNames": {
     "en": "영어",

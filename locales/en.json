@@ -9,6 +9,8 @@
     "accuracy": "Accuracy",
     "speed": "Game s&peed: {{speed}}",
     "textSize": "Te&xt size: {{size}}",
+    "pinyin": "P&inyin: {{when}}",
+    "openSettings": "&Settings",
     "perMinute": "{{n}} keystrokes a minute",
     "words": "Words",
     "paused": "Paused",
@@ -210,6 +212,11 @@
     "large": "large",
     "larger": "larger",
     "largest": "largest"
+  },
+  "pinyinShown": {
+    "newWords": "with new words",
+    "always": "always",
+    "never": "never"
   },
   "languageNames": {
     "en": "English",

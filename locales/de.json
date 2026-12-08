@@ -8,6 +8,8 @@
     "accuracy": "Genauigkeit",
     "speed": "Spiel&geschwindigkeit: {{speed}}",
     "textSize": "Te&xtgröße: {{size}}",
+    "pinyin": "P&inyin: {{when}}",
+    "openSettings": "&Einstellungen",
     "perMinute": "{{n}} Anschläge pro Minute",
     "words": "Wörter",
     "paused": "Pause",
@@ -188,6 +190,11 @@
     "large": "groß",
     "larger": "größer",
     "largest": "sehr groß"
+  },
+  "pinyinShown": {
+    "newWords": "bei neuen Wörtern",
+    "always": "immer",
+    "never": "nie"
   },
   "languageNames": {
     "en": "Englisch",

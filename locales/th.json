@@ -8,6 +8,8 @@
     "accuracy": "ความแม่นยำ",
     "speed": "ความเร็วเกม(&P): {{speed}}",
     "textSize": "ขนาดตัวอักษร(&X): {{size}}",
+    "pinyin": "พินอิน(&I): {{when}}",
+    "openSettings": "การตั้งค่า(&S)",
     "perMinute": "กดแป้น {{n}} ครั้งต่อนาที",
     "words": "คำ",
     "paused": "หยุดพัก",
@@ -188,6 +190,11 @@
     "large": "ใหญ่",
     "larger": "ใหญ่ขึ้น",
     "largest": "ใหญ่ที่สุด"
+  },
+  "pinyinShown": {
+    "newWords": "เฉพาะคำใหม่",
+    "always": "เสมอ",
+    "never": "ไม่แสดง"
   },
   "languageNames": {
     "en": "อังกฤษ",
