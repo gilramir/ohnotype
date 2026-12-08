@@ -2089,20 +2089,22 @@ viewTextSizes model course =
                     , Html.Events.onClick (SetTextSize size)
                     ]
                     [ Html.div [ Attr.class "enemy" ]
-                        ([ Html.div [ Attr.class "word" ] [ Html.text sample.word ] ]
-                            ++ (if sample.hint /= "" then
-                                    [ Html.div [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text sample.hint ] ]
+                        [ Html.div [ Attr.class "label" ]
+                            ([ Html.div [ Attr.class "word" ] [ Html.text sample.word ] ]
+                                ++ (if sample.hint /= "" then
+                                        [ Html.div [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text sample.hint ] ]
 
-                                else
-                                    []
-                               )
-                            ++ (if sample.meaning /= "" && model.meaningsShown then
-                                    [ Html.div [ Attr.class "meaning", Attr.lang "en" ] [ Html.text sample.meaning ] ]
+                                    else
+                                        []
+                                   )
+                                ++ (if sample.meaning /= "" && model.meaningsShown then
+                                        [ Html.div [ Attr.class "meaning", Attr.lang "en" ] [ Html.text sample.meaning ] ]
 
-                                else
-                                    []
-                               )
-                        )
+                                    else
+                                        []
+                                   )
+                            )
+                        ]
                     ]
             )
             allTextSizes
@@ -3558,16 +3560,19 @@ viewEnemy meanings game enemy =
                    )
             )
             []
-         , Html.div [ Attr.class "word" ]
-            [ Html.span [ Attr.class "done" ] [ Html.text shown.done ]
-            , Html.span
-                [ Attr.classList [ { name = "current", on = isLocked } ] ]
-                [ Html.text shown.current ]
-            , Html.span [] [ Html.text shown.rest ]
-            ]
+         , Html.div [ Attr.class "label" ]
+            ([ Html.div [ Attr.class "word" ]
+                [ Html.span [ Attr.class "done" ] [ Html.text shown.done ]
+                , Html.span
+                    [ Attr.classList [ { name = "current", on = isLocked } ] ]
+                    [ Html.text shown.current ]
+                , Html.span [] [ Html.text shown.rest ]
+                ]
+             ]
+                ++ viewHint enemy
+                ++ viewMeaning meanings enemy
+            )
          ]
-            ++ viewHint enemy
-            ++ viewMeaning meanings enemy
         )
 
 

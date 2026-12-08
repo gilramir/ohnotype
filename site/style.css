@@ -534,6 +534,32 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+/* A word with its pinyin and meaning, on one dark plate, so they can be
+   read over the station's ring as the enemy reaches it, and over another
+   enemy. The word keeps its own border, for the lock and the glow. */
+.enemy .label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--text) * 0.15rem);
+  padding: 0 0 calc(var(--text) * 0.2rem);
+  border-radius: calc(var(--text) * 0.4rem);
+  background: rgba(5, 8, 24, 0.78);
+}
+
+.enemy .label .word {
+  background: none;
+}
+
+.enemy .label .hint,
+.enemy .label .meaning {
+  padding: 0 calc(var(--text) * 0.35rem);
+}
+
+.enemy .label .word:last-child {
+  margin-bottom: calc(var(--text) * -0.2rem);
+}
+
 .enemy.locked .word {
   border-color: var(--accent);
   box-shadow: 0 0 1.2cqmin #ffd23f66;
