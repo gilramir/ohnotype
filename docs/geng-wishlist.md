@@ -68,3 +68,10 @@ package rather than here. Geng is being changed elsewhere for now (December
     `Lesson.words layout Courses.english 5` cannot be proved, though
     `Courses.english.lessons` is a literal. *Meanwhile:* the tests ask
     through helpers that test the index (`wordsAt`, `drillsAt`).
+
+13. **A license for a package that is not published.** `geng.toml` must
+    have `license`, and it must be an OSI-approved SPDX identifier, so a
+    private application's packages cannot say they are proprietary
+    (`UNLICENSED` is refused, and so is leaving it out). *Meanwhile:*
+    `core/` and `web/` keep `license = "ISC"`, though the game's code is no
+    longer published and the repository has no `LICENSE`.

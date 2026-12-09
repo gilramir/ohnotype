@@ -1,7 +1,5 @@
 # Oh No! Type!
 
-Do you like this game? [Buy me a coffee](https://hangil.lemonsqueezy.com/checkout/buy/7c87930a-2131-4659-bef1-dc75808f3a6b?discount=0) ☕
-
 A touch-typing game for many languages and keyboards, after the Apple II's
 MasterType: a ship in the middle of the screen, shields at its four corners,
 and things coming in from the corners, each with a word to type before it
@@ -441,13 +439,13 @@ text and all), enemies sent, shot or getting through, rounds, screens and
 settings. Frames are left out, and so are the names players type. Copy the
 log or save it as a file (`DebugLog` in `web/`), headed with the time, the
 page, the browser, its languages and the window's size, and the page says to
-send it as a GitHub issue or to info@hangil.app. Where the browser will not
+email it to info@hangil.app. Where the browser will not
 copy, it shows the text to copy by hand. Turned off, the log is forgotten.
 
 ## License
 
-The game is under the ISC License (`LICENSE`). What it ships that others
-made keeps its own terms: the fonts in `site/fonts`, under the SIL Open
+The game's own code is not published. What it ships that others made keeps
+its own terms: the fonts in `site/fonts`, under the SIL Open
 Font License (their `*-OFL.txt`), the HSK word list in `data/zh`, from
 SayMei (`data/zh/README.md`), and Irodori's word list in `data/ja`, the
 Japan Foundation's (`data/ja/README.md`), whose terms allow use for
