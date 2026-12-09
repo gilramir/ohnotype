@@ -4,9 +4,11 @@ import Courses
 import Expect
 import Keyboard.Layout exposing (Layout)
 import Keyboard.Layout.UsQwerty as UsQwerty
+import Kana
 import Lesson exposing (Course)
 import Set
 import Test exposing (Suite)
+import Test.Books
 import Test.Support exposing (check)
 import Typing
 
@@ -14,9 +16,10 @@ import Typing
 suites : Array Suite
 suites =
     Test.Support.suite "Lesson"
-        [ check "every course: every word can be typed by its last lesson" <| \_ ->
+        [ check "every course: every word can be typed by its last lesson (Irodori's kana are not brought in)" <| \_ ->
             Expect.equal []
-                (Courses.all
+                (Courses.all Test.Books.loaded
+                    |> Array.keepIf (\course -> course.book /= "ja")
                     |> Array.mapAndFlatten
                         (\course ->
                             let
@@ -30,7 +33,7 @@ suites =
                 )
         , check "every course: every word is typeable on its layout" <| \_ ->
             Expect.equal []
-                (Courses.all
+                (Courses.all Test.Books.loaded
                     |> Array.mapAndFlatten
                         (\course ->
                             course.vocabulary
@@ -40,7 +43,7 @@ suites =
                 )
         , check "every course: every new symbol is typeable on its layout (a Chinese character, in a word)" <| \_ ->
             Expect.equal []
-                (Courses.all
+                (Courses.all Test.Books.loaded
                     |> Array.mapAndFlatten
                         (\course ->
                             let
@@ -51,12 +54,11 @@ suites =
                                         |> Set.fromArray
 
                                 typeable symbol =
-                                    when course.writing is
-                                        Lesson.Chinese ->
-                                            Set.member symbol inTypeableWords
+                                    if course.book /= "" then
+                                        Set.member symbol inTypeableWords
 
-                                        _ ->
-                                            not (isErr (Typing.target (layoutOf course) symbol))
+                                    else
+                                        not (isErr (Typing.target (layoutOf course) symbol))
                             in
                             Array.mapAndFlatten (\l -> String.toArray l.new |> Array.keepIf (\c -> c /= ' ') |> Array.map String.fromChar) course.lessons
                                 |> Array.keepIf (\s -> not (typeable s))
@@ -65,7 +67,7 @@ suites =
                 )
         , check "every course: no symbol is brought in twice" <| \_ ->
             Expect.equal []
-                (Courses.all
+                (Courses.all Test.Books.loaded
                     |> Array.mapAndFlatten
                         (\course ->
                             let
@@ -79,7 +81,7 @@ suites =
                 )
         , check "every lesson has something to practise: drills, or five words" <| \_ ->
             Expect.equal []
-                (Courses.all
+                (Courses.all Test.Books.loaded
                     |> Array.mapAndFlatten
                         (\course ->
                             Array.indexedMap
@@ -111,7 +113,7 @@ suites =
                 )
         , check "every course: each lesson is in a unit, and each unit's lessons are together" <| \_ ->
             Expect.equal []
-                (Courses.all
+                (Courses.all Test.Books.loaded
                     |> Array.mapAndKeepJust
                         (\course ->
                             let
@@ -287,19 +289,49 @@ suites =
                 ]
         , check "Japanese: the ん lesson carries the note about nn" <| \_ ->
             Expect.equal (Just [ "notes.ja.nn" ]) (Array.get 9 Courses.japaneseHiragana.lessons |> Maybe.map .notes)
-        , check "Japanese: the mixed course brings in both forms of a row" <| \_ ->
-            Expect.equal [ True, True ]
+        , check "Irodori: a unit for each lesson of its three books" <| \_ ->
+            Expect.equal [ 54, 54 ]
+                [ Array.length (Lesson.units (Courses.irodoriKana (Just Test.Books.ja)))
+                , Array.length (Lesson.units (Courses.irodoriKanji (Just Test.Books.ja)))
+                ]
+        , check "Irodori: the book names its units" <| \_ ->
+            Expect.equal (Just { id = "irodori-starter-01", name = "入門 L1" })
+                (Array.first (Courses.irodoriKanji (Just Test.Books.ja)).unitNames)
+        , check "Irodori: the kana course writes every word in kana" <| \_ ->
+            Expect.equal []
+                ((Courses.irodoriKana (Just Test.Books.ja)).vocabulary
+                    |> Array.keepIf (\w -> not (String.all Kana.isKana (Lesson.written w)))
+                    |> Array.takeFirst 10
+                )
+        , check "Irodori: a kanji lesson brings in its new kanji, and the kana course none" <| \_ ->
+            Expect.equal [ True, False ]
+                [ Array.any (\l -> String.contains "弁" l.new) (Courses.irodoriKanji (Just Test.Books.ja)).lessons
+                , Array.any (\l -> l.new /= "") (Courses.irodoriKana (Just Test.Books.ja)).lessons
+                ]
+        , check "Irodori: no kana drills in a kanji lesson" <| \_ ->
+            Expect.equal []
                 (let
-                    have =
-                        Lesson.unlocked Courses.japaneseMixed 1
+                    course =
+                        Courses.irodoriKanji (Just Test.Books.ja)
                  in
-                 [ Set.member "か" have, Set.member "カ" have ]
+                 Array.indexedMap (\i _ -> drillsAt UsQwerty.layout course i) course.lessons |> Array.flatten |> Array.map .text
                 )
-        , check "Japanese: the mixed course has phrases" <| \_ ->
-            Expect.equal True
-                (wordsAt UsQwerty.layout Courses.japaneseMixed (Array.length Courses.japaneseMixed.lessons - 1)
-                    |> Array.any (\item -> item.text == "パンをたべる")
+        , check "Irodori: each unit ends in a review of its words and those it meets again" <| \_ ->
+            Expect.equal (Just True)
+                ((Courses.irodoriKanji (Just Test.Books.ja)).lessons
+                    |> Array.findFirst (\l -> l.id == "review-irodori-elementary1-10")
+                    |> Maybe.map
+                        (\found ->
+                            when found.value.focus is
+                                Lesson.Recalling words ->
+                                    Array.length words > 20
+
+                                _ ->
+                                    False
+                        )
                 )
+        , check "a course whose book is not loaded is a stand-in" <| \_ ->
+            Expect.equal [ "loading" ] (Array.map .id (Courses.irodoriKanji Nothing).lessons)
         ]
 
 

@@ -9,6 +9,7 @@
     "speed": "Spiel&geschwindigkeit: {{speed}}",
     "textSize": "Te&xtgröße: {{size}}",
     "pinyin": "P&inyin: {{when}}",
+    "readings": "Fur&igana: {{when}}",
     "openSettings": "&Einstellungen",
     "perMinute": "{{n}} Anschläge pro Minute",
     "words": "Wörter",
@@ -25,9 +26,11 @@
     "thaiLoopless": "T&hai-Schrift: ohne Schleifen",
     "goOn": "&Weiter",
     "creditsMore": "Weitere Apps zum Sprachenlernen findest du auf {{hangil}}.",
-    "creditsSource": "Der Quellcode liegt auf {{github}} und ist in {{geng}} geschrieben. „Oh No!“ ist ein Wortspiel: Es klingt wie 언어, „Sprache“ auf Koreanisch.",
+    "creditsSource": "„Oh No!“ ist ein Wortspiel: Es klingt wie 언어, „Sprache“ auf Koreanisch.",
+    "creditsContact": "Einen Fehler gefunden oder eine Idee für das Spiel? Schreib an {{email}}.",
     "creditsMasterType": "Inspiriert vom wunderbaren Spiel {{mastertype}} von Bruce Zweig aus dem Jahr 1981, mit dem der Autor dieses Spiels auf dem Apple ]⁠[⁠+ das Zehnfingersystem gelernt hat.",
     "creditsWords": "Wortlisten: HSK-3.0-Lehrplan, 新版HSK考试大纲 (Xīnbǎn HSK Kǎoshì Dàgāng), Center for Language Education and Cooperation, Bildungsministerium der Volksrepublik China, 2025; Pinyin wie dort gedruckt. Englische Bedeutungen: {{saymei}}.",
+    "creditsIrodori": "Japanische Wortlisten: いろどり 生活の日本語 (Irodori: Japanese for Life in Japan), Japan Foundation, {{irodori}}; zum Tippen aufbereitet (ohne Beispiele und wahlweise Endungen).",
     "creditsTip": "Gefällt dir das Spiel? {{tip}} ☕",
     "tipLink": "Spendier mir einen Kaffee",
     "menuHelp": "Mit der Tastatur: Die Nummer einer Sprache wählt sie, ← und → eine Einheit, ↑ und ↓ eine Lektion, und Enter startet sie; der unterstrichene Buchstabe einer Schaltfläche drückt sie.",
@@ -86,7 +89,9 @@
     "settings": "Einstellungen",
     "demo": "So wird gespielt",
     "demoTitle": "So wird gespielt",
-    "demoText": "Feinde fliegen auf dein Schiff zu, jeder mit einem Wort. Tippe ein Wort, um seinen Feind abzuschießen: Der erste Buchstabe wählt den Feind, der Rest des Wortes schießt ihn ab. Ein Feind, der durchkommt, zerstört einen Schild, und ist ein Schild weg, trifft der nächste Feind auf dieser Seite dein Schiff. Schieß alle ab, um die Runde zu schaffen."
+    "demoText": "Feinde fliegen auf dein Schiff zu, jeder mit einem Wort. Tippe ein Wort, um seinen Feind abzuschießen: Der erste Buchstabe wählt den Feind, der Rest des Wortes schießt ihn ab. Ein Feind, der durchkommt, zerstört einen Schild, und ist ein Schild weg, trifft der nächste Feind auf dieser Seite dein Schiff. Schieß alle ab, um die Runde zu schaffen.",
+    "bookLoading": "Die Wörter werden geladen …",
+    "bookFailed": "Die Wörter konnten nicht geladen werden. Prüfe deine Verbindung und wähle den Kurs dann noch einmal."
   },
   "courses": {
     "en-us": "US-QWERTY",
@@ -94,7 +99,8 @@
     "th-kedmanee": "Kedmanee (เกษมณี)",
     "ja-hiragana": "Hiragana",
     "ja-katakana": "Katakana",
-    "ja-mixed": "Hiragana und Katakana",
+    "ja-irodori-kana": "Irodori in Kana",
+    "ja-irodori-kanji": "Irodori mit Kanji",
     "zh-pinyin": "Pinyin",
     "zh-tones": "Pinyin mit Tönen"
   },
@@ -150,7 +156,9 @@
     "ja": {
       "romaji": "Tippe Japanisch in Rōmaji auf deiner eigenen Tastatur, wie mit einer japanischen Eingabemethode: ka für か, ki für き und so weiter. Die üblichen Schreibweisen gehen alle: shi oder si für し, chi oder ti für ち, tsu oder tu für つ, fu oder hu für ふ. Wenn die Tastatur deines Computers auf eine eingestellt ist, die keine lateinischen Buchstaben tippt, wechsle zu einer, die es tut.",
       "nn": "ん braucht etwas Sorgfalt. Vor den meisten Konsonanten genügt ein einzelnes n: kanji für かんじ, onna für おんな. Am Wortende tippe nn: nihonn für にほん, honn für ほん. Vor einem Vokal tippe n' (ten'in für てんいん), denn nn mit einem Vokal danach wird als ん und ein Kana der な-Reihe gelesen; wenn ' auf deiner Tastatur eine Tottaste ist, tippe stattdessen xn. Vor y tippe nn oder n'.",
-      "smallTsu": "Ein kleines っ verdoppelt den Konsonanten danach: kitte für きって, matcha oder maccha für まっちゃ. Allein ist es xtu oder ltu."
+      "smallTsu": "Ein kleines っ verdoppelt den Konsonanten danach: kitte für きって, matcha oder maccha für まっちゃ. Allein ist es xtu oder ltu.",
+      "irodori": "Diese Lektionen folgen Irodori: Japanese for Life in Japan, dem Kurs der Japan Foundation: eine Einheit für jede Lektion seiner drei Bücher (入門 Starter, 初級1 Elementary 1, 初級2 Elementary 2), jede mit einer Wiederholung ihrer Wörter am Ende. Partikeln tippst du so, wie eine japanische Eingabemethode sie erwartet: ha für は, he für へ, wo für を.",
+      "kanji": "Die Wörter stehen so da, wie Irodori sie schreibt, mit Kanji. Tippe die Lesung eines Wortes: obentou für お弁当. Beim Tippen erscheinen die Kana, und sobald ihre Lesung getippt ist, werden sie zu den Kanji, wie bei einer japanischen Eingabemethode. Mit Furigana (in den Einstellungen) steht die Lesung unter dem Wort, mit englischen Bedeutungen auch, was es bedeutet."
     },
     "zh": {
       "pinyin": "Tippe das Pinyin jedes Wortes auf deiner eigenen Tastatur, wie mit einer chinesischen Eingabemethode: xuexiao für 学校. Tippe ü als v: nv für 女. Ein neues Wort zeigt sein Pinyin darunter, bis zu den Wiederholungslektionen, in denen du es selbst lesen musst. Wenn die Tastatur deines Computers auf eine eingestellt ist, die keine lateinischen Buchstaben tippt, wechsle zu einer, die es tut. Wenn „Englische Bedeutungen“ an ist (in den Einstellungen), zeigt jedes Wort auch, was es auf Englisch bedeutet.",

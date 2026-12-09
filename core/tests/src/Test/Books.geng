@@ -1,0 +1,28 @@
+module Test.Books exposing (ja, loaded, zh)
+
+{-| The game's word books, from their files (`BookFiles`, written by
+tools/embed-books.py), for the tests. A book that does not decode is empty,
+which the tests then fail on.
+-}
+
+import Book exposing (Book)
+import BookFiles
+import Dict exposing (Dict)
+
+
+zh : Book
+zh =
+    Book.decode BookFiles.zh |> Maybe.withDefault { units = [] }
+
+
+ja : Book
+ja =
+    Book.decode BookFiles.ja |> Maybe.withDefault { units = [] }
+
+
+{-| Every book, by name, as the game has them once loaded. -}
+loaded : Dict String Book
+loaded =
+    Dict.empty
+        |> Dict.set "zh" zh
+        |> Dict.set "ja" ja

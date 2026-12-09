@@ -92,6 +92,8 @@ reading entry =
             if
                 Array.length chars > 0
                     && String.all isHan written
+                    -- pinyin is in Latin letters: not a Japanese reading (本|ほん)
+                    && String.all (\c -> Char.toCode c < 0x80) pinyin
                     && Array.length chars == Array.length syllables
             then
                 Just { characters = chars, syllables = syllables, toned = toned, meaning = meaning }

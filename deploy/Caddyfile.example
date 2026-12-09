@@ -12,7 +12,7 @@ typing.example.com {
 	root * /var/www/ohnotype
 	file_server
 
-	# game.js is about 0.8 MB, 0.16 MB compressed
+	# game.js is about 0.9 MB; the word books (books/*.json) 0.16 and 0.28 MB
 	encode zstd gzip
 
 	header {
@@ -26,9 +26,10 @@ typing.example.com {
 	@page path / /index.html
 	header @page Cache-Control "no-cache"
 
-	# The script and styles are asked for by version (game.js?v=fb7191c), so
-	# a new build has new addresses and these can be kept for good.
-	@versioned path /game.js /style.css /stars.js
+	# The script, styles and word books are asked for by version
+	# (game.js?v=fb7191c), so a new build has new addresses and these can be
+	# kept for good.
+	@versioned path /game.js /style.css /stars.js /books/*
 	header @versioned Cache-Control "public, max-age=31536000, immutable"
 
 	# Pictures and fonts are not versioned: keep them a day.

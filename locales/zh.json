@@ -9,6 +9,7 @@
     "speed": "游戏速度(&P)：{{speed}}",
     "textSize": "文字大小(&X)：{{size}}",
     "pinyin": "拼音(&I)：{{when}}",
+    "readings": "注音假名(&I)：{{when}}",
     "openSettings": "设置(&S)",
     "perMinute": "每分钟击键 {{n}} 次",
     "words": "词",
@@ -25,9 +26,11 @@
     "thaiLoopless": "泰文字体(&T)：无圈",
     "goOn": "继续(&G)",
     "creditsMore": "更多语言学习应用，请见 {{hangil}}。",
-    "creditsSource": "源代码在 {{github}} 上，用 {{geng}} 编写。“Oh No!” 是个谐音：听起来像韩语的 언어，意思是“语言”。",
+    "creditsSource": "“Oh No!” 是个谐音：听起来像韩语的 언어，意思是“语言”。",
+    "creditsContact": "发现问题，或对游戏有想法？请发邮件到 {{email}}。",
     "creditsMasterType": "灵感来自 Bruce Zweig 1981 年的精彩游戏 {{mastertype}}，本作者就是靠它在 Apple ]⁠[⁠+ 上学会盲打的。",
     "creditsWords": "词汇表：HSK 3.0 大纲，《新版HSK考试大纲》，中华人民共和国教育部中外语言交流合作中心，2025 年；拼音依照大纲原文。英文释义：{{saymei}}。",
+    "creditsIrodori": "日语词表：《いろどり 生活の日本語》(Irodori: Japanese for Life in Japan)，日本国际交流基金会，{{irodori}}；为打字作了调整（去掉了例句和可省略的部分）。",
     "creditsTip": "喜欢这个游戏吗？{{tip}} ☕",
     "tipLink": "请我喝杯咖啡",
     "menuHelp": "用键盘：按语言的数字选择语言，← 和 → 选单元，↑ 和 ↓ 选课，回车开始；按按钮上带下划线的字母就是按那个按钮。",
@@ -86,7 +89,9 @@
     "settings": "设置",
     "demo": "玩法",
     "demoTitle": "玩法",
-    "demoText": "敌人带着词飞向你的飞船。打出词就能击中那个敌人：第一个字母选中敌人，打完剩下的字母就把它击落。冲过来的敌人会打破一面护盾；护盾没了以后，从那一边来的下一个敌人就会撞上你的飞船。把它们全部击落就能通过本轮。"
+    "demoText": "敌人带着词飞向你的飞船。打出词就能击中那个敌人：第一个字母选中敌人，打完剩下的字母就把它击落。冲过来的敌人会打破一面护盾；护盾没了以后，从那一边来的下一个敌人就会撞上你的飞船。把它们全部击落就能通过本轮。",
+    "bookLoading": "正在加载词语……",
+    "bookFailed": "无法加载词语。请检查网络连接，然后重新选择课程。"
   },
   "courses": {
     "en-us": "美式 QWERTY",
@@ -94,7 +99,8 @@
     "th-kedmanee": "Kedmanee（เกษมณี）",
     "ja-hiragana": "平假名",
     "ja-katakana": "片假名",
-    "ja-mixed": "平假名和片假名",
+    "ja-irodori-kana": "Irodori（假名）",
+    "ja-irodori-kanji": "Irodori（汉字）",
     "zh-pinyin": "拼音",
     "zh-tones": "带声调的拼音"
   },
@@ -150,7 +156,9 @@
     "ja": {
       "romaji": "像用日文输入法一样，在你自己的键盘上用罗马字打日文：か 打 ka，き 打 ki，以此类推。常见的拼法都可以：し 打 shi 或 si，ち 打 chi 或 ti，つ 打 tsu 或 tu，ふ 打 fu 或 hu。如果电脑的键盘设成了打不出拉丁字母的布局，请换成能打的布局。",
       "nn": "ん 要稍加注意。在大多数辅音前，一个 n 就够了：かんじ 打 kanji，おんな 打 onna。在词尾要打 nn：にほん 打 nihonn，ほん 打 honn。在元音前打 n'（てんいん 打 ten'in），因为 nn 后面跟元音会读成 ん 加一个な行假名；如果 ' 在你的键盘上是死键，就改打 xn。在 y 前打 nn 或 n'。",
-      "smallTsu": "小 っ 让后面的辅音重复：きって 打 kitte，まっちゃ 打 matcha 或 maccha。单独打是 xtu 或 ltu。"
+      "smallTsu": "小 っ 让后面的辅音重复：きって 打 kitte，まっちゃ 打 matcha 或 maccha。单独打是 xtu 或 ltu。",
+      "irodori": "这些课程依照日本国际交流基金会的《いろどり 生活の日本語》(Irodori: Japanese for Life in Japan)：三册书（入門、初級1、初級2）的每一课是一个单元，单元最后复习这一课的词语。助词按日语输入法的方式输入：は打 ha，へ打 he，を打 wo。",
+      "kanji": "词语按 Irodori 的写法显示，带汉字。请用罗马字输入词语的读音：お弁当打 obentou。输入时先显示假名，读音打完后变成汉字，就像日语输入法的转换一样。在设置中打开注音假名，词语下方会显示读音；打开英文释义，还会显示意思。"
     },
     "zh": {
       "pinyin": "像用中文输入法一样，在你自己的键盘上打出每个词的拼音：学校 打 xuexiao。ü 打成 v：女 打 nv。复习课之前，新词下面会显示拼音；复习课就要靠你自己认了。如果电脑的键盘设成了打不出拉丁字母的布局，请换成能打的布局。在设置里打开英文释义，每个词下面还会显示它的英文意思。",

@@ -8,6 +8,7 @@ import Lesson
 import Pinyin
 import Set
 import Test exposing (Suite)
+import Test.Books
 import Test.Support exposing (check)
 import Typing exposing (Outcome(..))
 
@@ -68,19 +69,19 @@ suites =
             Expect.equal "completed" (run "哪儿|na3 r" "na3r")
         , check "every word of both courses is read and can be typed" <| \_ ->
             Expect.equal { unread = [], untypeable = [] }
-                { unread = Array.keepIf (\w -> Pinyin.reading w == Nothing) (Courses.chineseTones.vocabulary ++ Courses.chinesePinyin.vocabulary)
-                , untypeable = Array.keepIf (\w -> isErr (Typing.target UsQwerty.layout w)) (Courses.chineseTones.vocabulary ++ Courses.chinesePinyin.vocabulary)
+                { unread = Array.keepIf (\w -> Pinyin.reading w == Nothing) ((Courses.chineseTones (Just Test.Books.zh)).vocabulary ++ (Courses.chinesePinyin (Just Test.Books.zh)).vocabulary)
+                , untypeable = Array.keepIf (\w -> isErr (Typing.target UsQwerty.layout w)) ((Courses.chineseTones (Just Test.Books.zh)).vocabulary ++ (Courses.chinesePinyin (Just Test.Books.zh)).vocabulary)
                 }
         , check "every syllable is letters and a tone of 1 to 4, or none" <| \_ ->
             Expect.equal []
-                (Courses.chineseTones.vocabulary
+                ((Courses.chineseTones (Just Test.Books.zh)).vocabulary
                     |> Array.mapAndFlatten (\w -> Pinyin.reading w |> Maybe.map (\r -> Array.flatten r.syllables) |> Maybe.withDefault [ w ])
                     |> Array.keepIf (\s -> not (wellFormed s))
                 )
         , check "HSK 1 to 6: 5,400 words, each with its meaning, none twice" <| \_ ->
             let
                 words =
-                    Courses.chineseTones.vocabulary
+                    (Courses.chineseTones (Just Test.Books.zh)).vocabulary
             in
             Expect.equal { count = 5400, meaningless = [], twice = [] }
                 { count = Array.length words
@@ -101,7 +102,7 @@ suites =
         , check "a lesson practises its own words only; a review, its unit's, without their pinyin" <| \_ ->
             let
                 course =
-                    Courses.chineseTones
+                    (Courses.chineseTones (Just Test.Books.zh))
             in
             Expect.equal []
                 (Array.indexedMap
@@ -142,7 +143,7 @@ suites =
         , check "every lesson has words, the ones with new characters first" <| \_ ->
             let
                 course =
-                    Courses.chineseTones
+                    (Courses.chineseTones (Just Test.Books.zh))
             in
             Expect.equal []
                 (Array.indexedMap

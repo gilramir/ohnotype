@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Write the Chinese courses' vocabulary, Vocabulary.Zh, from the HSK list.
+"""Write the Chinese courses' word book, site/books/zh.json, from the HSK
+list. The game loads it when Chinese is chosen (`Book`).
 
-    tools/zh-vocabulary.py data/zh core/src/Vocabulary/Zh.geng
+    tools/zh-vocabulary.py data/zh site/books/zh.json
 
 The list is data/zh/hsk-1-6-vocabulary-list.csv, HSK 1 to 6 as the HSK 3.0
 syllabus has them (2025), downloaded from
@@ -23,6 +24,7 @@ syllable per character stops the script, naming it.
 """
 
 import csv
+import json
 import pathlib
 import sys
 import unicodedata
@@ -170,10 +172,6 @@ def entry(row):
     return f"{row['hanzi']}|{reading(row['hanzi'], row['pinyin'])}|{english}"
 
 
-def geng_string(text):
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-
 def read_topics(path, level_one):
     """HSK 1's units of topics, each topic's words as entries."""
     by_hanzi = {row["hanzi"]: row for row in level_one}
@@ -235,64 +233,6 @@ def level_units(level, rows):
     return units
 
 
-HEADER = '''module Vocabulary.Zh exposing (Topic, Unit, units)
-
-{-| The words of HSK 1 to 6 (the HSK 3.0 syllabus, 2025), in Simplified
-Chinese, with their pinyin and English, in units of topics, a lesson each.
-
-Written by tools/zh-vocabulary.py from data/zh: edit those, not this. The
-list is the one at <https://www.saymei.app/tools/hsk-vocabulary-list>.
-HSK 1 goes by topic (data/zh/hsk1-topics.txt); HSK 2 to 6 by pinyin, as the
-list orders them, PER words a lesson.
-
-A word is written as `Pinyin` reads it, `学校|xue2 xiao4|school`: a tone
-number after each syllable, `v` for ü, no number for the neutral tone, `/`
-between the readings of a character read more than one way (谁 is shei2 or
-shui2), and `r` for the 儿 that ends a syllable in r (一点儿 is yi4 dian3 r).
-The tones are the list's: 一 and 不 take the tones they change to before
-another syllable (不客气 is bu2 ke4 qi, 一下 is yi2 xia4), while two third
-tones in a row are written as they are (你好 is ni3 hao3).
-
--}
-
-
-{-| A group of words, for a lesson: its identifier, and its words. -}
-type alias Topic =
-    { id : String
-    , words : Array String
-    }
-
-
-{-| Topics that go together, for a unit of lessons and its review. -}
-type alias Unit =
-    { id : String
-    , topics : Array Topic
-    }
-
-
-units : Array Unit
-units =
-'''
-
-
-def geng_units(units):
-    lines = []
-    for u, unit in enumerate(units):
-        lines.append(f"    {'[' if u == 0 else ','} {{ id = {geng_string(unit['id'])}")
-        lines.append("      , topics =")
-        for t, topic in enumerate(unit["topics"]):
-            lines.append(f"            {'[' if t == 0 else ','} {{ id = {geng_string(topic['id'])}")
-            lines.append("              , words =")
-            for w, word in enumerate(topic["words"]):
-                lines.append(f"                    {'[' if w == 0 else ','} {geng_string(word)}")
-            lines.append("                    ]")
-            lines.append("              }")
-        lines.append("            ]")
-        lines.append("      }")
-    lines.append("    ]")
-    return "\n".join(lines) + "\n"
-
-
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -306,10 +246,12 @@ def main():
             units += level_units(level, [r for r in rows if r["hsk_level"] == str(level)])
     except ValueError as problem:
         sys.exit(str(problem))
-    output.write_text(HEADER.replace("PER", str(WORDS_PER_LESSON)) + geng_units(units), encoding="utf-8")
-    for unit in units:
-        if "name" in unit:
-            print(f'    "{unit["id"]}": "{unit["name"]}",')
+    book = {
+        "source": "HSK 3.0 syllabus (CLEC 2025), https://www.saymei.app/tools/hsk-vocabulary-list; English: SayMei",
+        "units": [dict(unit, review=[]) for unit in units],
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(book, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

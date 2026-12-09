@@ -17,7 +17,7 @@ const lessonIndex = Number(process.argv[5] || 0);
 const slow = process.argv[6] === "slow";
 const only = process.argv[7];
 // romaji/letters to type for a word: given as a map from the page (US layout keys)
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
 
 const server = http.createServer((req, res) => {
   const file = path.join(root, req.url === "/" ? "index.html" : decodeURIComponent(req.url.split("?")[0]));
@@ -48,14 +48,31 @@ const split = { "ㅘ":"ㅗㅏ","ㅙ":"ㅗㅐ","ㅚ":"ㅗㅣ","ㅝ":"ㅜㅓ","ㅞ
 // meaning shown under it.
 const zh = {};
 const tones = process.env.CHINESE === "tones";
-for (const m of fs.readFileSync(path.join(__dirname, "../core/src/Vocabulary/Zh.geng"), "utf8").matchAll(/"([^"|]+)\|([^"|]+)(?:\|([^"]*))?"/g)) {
-  const pinyin = m[2].split(" ").map((s) => s.split("/")[0]).join("");
-  (zh[m[1]] ||= []).push({ pinyin: tones ? pinyin : pinyin.replace(/[0-9]/g, ""), sense: (m[3] || "").split(";")[0].trim() });
+const bookWords = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, `../site/books/${name}.json`), "utf8")).units.flatMap((u) => u.topics.flatMap((t) => t.words).concat(u.review || []));
+for (const entry of bookWords("zh")) {
+  const [written, syllables, meaning] = entry.split("|");
+  const pinyin = syllables.split(" ").map((s) => s.split("/")[0]).join("");
+  (zh[written] ||= []).push({ pinyin: tones ? pinyin : pinyin.replace(/[0-9]/g, ""), sense: (meaning || "").split(";")[0].trim() });
+}
+// Japanese with kanji (Irodori): each written form's whole reading, its
+// kana as they are and each run of other characters as its reading
+const isKana = (c) => (c >= "\u3041" && c <= "\u3096") || (c >= "\u30a1" && c <= "\u30fa") || c === "ー";
+const ja = {};
+for (const entry of bookWords("ja")) {
+  const [written, readings] = entry.split("|");
+  const rs = readings.split(" ").filter((r) => r);
+  const runs = written.match(/[\u3041-\u3096\u30a1-\u30faー]+|[^\u3041-\u3096\u30a1-\u30faー]+/gu) || [];
+  let next = 0;
+  ja[written] = runs.map((run) => (isKana(run[0]) ? run : rs[next++])).join("");
 }
 function keysFor(word, meaning) {
-  if (zh[word]) {
+  // a word both lists have (大人) goes by the course's language: 4 is Japanese
+  if (zh[word] && !(courseIndex === 3 && ja[word] !== undefined)) {
     const found = zh[word].find((r) => r.sense === meaning) || zh[word][0];
     return [...found.pinyin].map((c) => us[c]);
+  }
+  if (ja[word] !== undefined || [...word].every(isKana)) {
+    return [...romaji(ja[word] !== undefined ? ja[word] : word)].map((c) => us[c]);
   }
   const keys = [];
   for (const ch of word) {
@@ -71,6 +88,38 @@ function keysFor(word, meaning) {
   return keys;
 }
 const kana = {"あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho","ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"di","づ":"du","で":"de","ど":"do","ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","や":"ya","ゆ":"yu","よ":"yo","わ":"wa","を":"wo","ん":"nn"};
+
+// Kana as romaji, as a learner would type them: katakana as hiragana, a
+// small ゃ ゅ ょ or vowel with the kana before it (きゃ kya, ファ fa), っ as
+// the next consonant twice, ん as nn, or n' before a vowel or y, ー as -.
+const youon = { "ゃ": "ya", "ゅ": "yu", "ょ": "yo" };
+const smallVowel = { "ぁ": "a", "ぃ": "i", "ぅ": "u", "ぇ": "e", "ぉ": "o" };
+Object.assign(kana, { "ゔ": "vu", "ぁ": "xa", "ぃ": "xi", "ぅ": "xu", "ぇ": "xe", "ぉ": "xo", "ゃ": "xya", "ゅ": "xyu", "ょ": "xyo", "ゎ": "xwa", "っ": "xtu", "ー": "-", "ゐ": "wi", "ゑ": "we" });
+const special = { "てぃ": "thi", "でぃ": "dhi", "とぅ": "twu", "どぅ": "dwu", "うぃ": "wi", "うぇ": "we", "うぉ": "who", "ちぇ": "che", "しぇ": "she", "じぇ": "je", "ふぁ": "fa", "ふぃ": "fi", "ふぇ": "fe", "ふぉ": "fo", "ゔぁ": "va", "ゔぃ": "vi", "ゔぇ": "ve", "ゔぉ": "vo", "つぁ": "tsa", "いぇ": "ye", "くぁ": "kwa" };
+function romaji(text) {
+  const h = [...text].map((c) => (c >= "\u30a1" && c <= "\u30f6" ? String.fromCharCode(c.charCodeAt(0) - 0x60) : c));
+  const units = [];
+  for (let i = 0; i < h.length; i++) {
+    const pair = h[i] + (h[i + 1] || "");
+    if (special[pair]) { units.push(special[pair]); i++; continue; }
+    if (youon[h[i + 1]] && kana[h[i]] && h[i] !== "っ") {
+      const base = kana[h[i]];
+      const stem = base.startsWith("sh") || base.startsWith("ch") || base === "ji" ? base.slice(0, -1) : base.slice(0, -1) + "y";
+      units.push(stem + youon[h[i + 1]].slice(1)); i++; continue;
+    }
+    if (smallVowel[h[i + 1]] && kana[h[i]]) { units.push(kana[h[i]].slice(0, -1) + smallVowel[h[i + 1]]); i++; continue; }
+    units.push(h[i] === "っ" || h[i] === "ん" ? h[i] : kana[h[i]]);
+  }
+  let out = "";
+  for (let i = 0; i < units.length; i++) {
+    const u = units[i], next = units[i + 1] || "";
+    if (u === "っ") out += /^[bcdfghjkmpqrstvwxyz]/.test(next) ? next[0] : "xtu";
+    else if (u === "ん") out += /^[aiueoyn]/.test(next) ? "n'" : next === "" ? "nn" : "n";
+    else if (u === undefined) throw new Error("no romaji in " + text);
+    else out += u;
+  }
+  return out;
+}
 
 // KEYBOARD=de: keydowns as a German QWERTZ keyboard makes them, the place
 // (code) and the character (key) apart: Z is where US has Y, - where US has /.
@@ -115,10 +164,20 @@ async function run(browserType, name, port) {
   await page.keyboard.press(`Digit${courseIndex + 1}`);
   // the same number again is the language's next course
   if (tones) await page.keyboard.press(`Digit${courseIndex + 1}`);
+  // NEXT=n: the language's number n times more, for its (n+1)th course
+  for (let i = 0; i < Number(process.env.NEXT || 0); i++) await page.keyboard.press(`Digit${courseIndex + 1}`);
+  // a course made from a word book shows its lessons once the book has come
+  await page.waitForTimeout(200);
+  await page.waitForFunction(() => !document.querySelector(".book-status") && document.querySelector(".lesson.selected"), null, { timeout: 15000 });
   for (let i = 0; i < lessonIndex; i++) await page.keyboard.press("ArrowDown");
   const chosen = await page.locator(".lesson.selected").innerText();
   await page.keyboard.press("Enter");
-  await page.waitForSelector(".arena");
+  try {
+    await page.waitForSelector(".arena", { timeout: 10000 });
+  } catch (e) {
+    await page.screenshot({ path: `${out}/${name}-stuck.png` });
+    throw e;
+  }
   const title = await page.locator(".lesson-title").innerText();
   console.log(`${name}: chose "${chosen}" from the keyboard, playing "${title}"`);
   let typedWords = 0, shots = 0;

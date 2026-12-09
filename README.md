@@ -19,11 +19,11 @@ successor to Gren and Elm.
 | `core/tests/` | its tests: each `Test.*` module's `suites`, run by `geng test` |
 | `web/` | a browser package: keydowns as the game reads them, and sound (JavaScript externs) |
 | `game/` | the browser program: menu, play screen, results |
-| `site/` | the static files around it: page, styles, SVG sprites |
+| `site/` | the static files around it: page, styles, SVG sprites, and the word books (`site/books/*.json`) |
 | `locales/` | the game's text, one i18next JSON file per language, for gren-i18next |
-| `data/` | word lists the vocabularies are made from: `data/zh`, the HSK list (see `data/zh/README.md`) |
+| `data/` | word lists the word books are made from: `data/zh`, the HSK list (see `data/zh/README.md`); `data/ja`, Irodori's (see `data/ja/README.md`) |
 | `docs/` | notes, among them what the game would like from Geng (`geng-wishlist.md`) |
-| `tools/` | `embed-locales.py` builds the translations into the game; `zh-vocabulary.py` writes `Vocabulary.Zh` from the HSK list; `browser-play.js` plays it in real browsers |
+| `tools/` | `embed-locales.py` builds the translations into the game; `zh-vocabulary.py` and `ja-irodori.py` write the word books from the lists in `data/`; `embed-books.py` puts the books in a module for the tests; `browser-play.js` plays it in real browsers |
 
 ## Building
 
@@ -36,6 +36,7 @@ make serve                      # … and serve it to the LAN on port 8000 (PORT
 make browser-test               # play rounds in Chromium and Firefox (Playwright from geng-lang)
 make checks                     # what the compiler proves; fails on a new fallback (geng help checks)
 make test                       # build and run the core's tests (geng test)
+make books                      # write the word books again from data/ (Python 3, standard library)
 make test ARGS="--verbose 'Typing*'"  # one suite, a line per test
 make GENG_LANG=/elsewhere test
 ```
@@ -71,8 +72,10 @@ only from a secure page; saving the log as a file works either way. Each
 player's progress and settings are kept in their browser (local storage),
 by the site's address, so moving the game to another address starts
 everyone afresh. Compressing responses (gzip) helps: `game.js` is about
-1 MB, about 0.27 MB compressed; a quarter of it is the Chinese courses'
-5,400 words, with their pinyin and English.
+0.9 MB. The Chinese and Irodori courses' words are not in it: they are
+word books, `books/zh.json` (0.28 MB) and `books/ja.json` (0.16 MB),
+loaded when a course needs one, so a player of another language does not
+load them.
 
 ## How typing works
 
@@ -127,8 +130,17 @@ player has, and the game converts it as a Japanese IME does in romaji mode
 ん follows the IME too: a single `n` before a consonant other than `y`
 (`kanji`, `onna`, `konnichiha`), `nn` or `n'` anywhere else, but before a
 vowel `nn` is ん plus a な-row kana, so きんえん is `kin'en`. A word-final ん
-needs `nn`, since an IME shows `ほn` until something settles it. Katakana is typed like hiragana, and ー with `-`. Kanji is not
-taught.
+needs `nn`, since an IME shows `ほn` until something settles it. Katakana is typed like hiragana, and ー with `-`. Particles are
+typed as an IME takes them: `ha` for は, `he` for へ, `wo` for を.
+
+**Japanese kanji are typed as their reading**, as with an IME: the player
+sees お弁当 and types `obentou`. Each word carries the readings of its runs
+of kanji (`Furigana`): `お弁当|べんとう|obento (lunch box)`, the kana
+between them being their own; digits and Latin letters count as such runs
+too (`12月|じゅうにがつ`). The reading is typed a kana at a time, and a run
+shows as the kana typed until its whole reading is in, then as its kanji
+(`Typing.Unit`'s groups), as an IME converts it. Where ん joins the な-row
+kana after a run (本の, `honno`), the group takes that kana in with it.
 
 **Chinese is typed in pinyin**, as a pinyin input method does, on the same
 Latin letters: the player sees 学校 and types `xuexiao`, or `xue2xiao4` in the
@@ -153,16 +165,21 @@ source, so the type checker and the tests cover them.
 ## Lessons
 
 The menu lists **languages**, then each language's **courses**: English on US
-QWERTY, Korean on 두벌식, Thai on Kedmanee, Japanese as hiragana, katakana,
-or both, and Simplified Chinese in pinyin, with or without tones. A course (`Courses`) is a list of lessons in **units** (`Lesson.inUnit`:
+QWERTY, Korean on 두벌식, Thai on Kedmanee, Japanese as hiragana or katakana
+and Irodori's course in kana or with kanji, and Simplified Chinese in pinyin, with or without tones. A course (`Courses`) is a list of lessons in **units** (`Lesson.inUnit`:
 the home row, the top row, Shift and punctuation…), which the menu shows one
 at a time, so a course can grow long. Each lesson brings in a few new
 symbols: keys' characters for English and Thai, jamo for Korean, kana for
 Japanese. The keyboard courses go the way touch typing is taught, the home row
 first, with a review of each row and of each hand. The Japanese courses go by
-the rows of the kana table (あ, か, さ…) instead: hiragana, katakana, and a mixed
-course that brings in both forms of each row together and adds short phrases
-such as パンをたべる. The Chinese courses go through the 5,400 words of HSK 1
+the rows of the kana table (あ, か, さ…) instead, for hiragana and katakana.
+The Irodori courses follow the Japan Foundation's *Irodori: Japanese for Life
+in Japan*: a unit for each lesson of its three books (入門 L1 to 初級2 L18,
+54 units), cut into lessons of about 20 words along the book's activities,
+each unit ending in a review of its words and of the words it meets again
+(marked 再 in the list). One course writes every word in kana; the other as
+the book does, with kanji, and each of its lessons brings in the kanji new
+to it. The Chinese courses go through the 5,400 words of HSK 1
 to 6, as the HSK 3.0 syllabus (2025) has them, a group at a time. HSK 1's
 300 words go by topic in four units (numbers and people, little words and
 time, food and places, doing things); HSK 2 to 6 go in the list's order, by
@@ -179,15 +196,32 @@ have known.
 The words, their pinyin and their English come from the HSK 1–6 vocabulary
 list downloaded from <https://www.saymei.app/tools/hsk-vocabulary-list>
 (`data/zh/hsk-1-6-vocabulary-list.csv`, kept as it was downloaded; see
-`data/zh/README.md`). `Vocabulary.Zh` is not written by hand:
+`data/zh/README.md`). The word book, `site/books/zh.json`, is not written by hand:
 `tools/zh-vocabulary.py` makes it from the list and from
-`data/zh/hsk1-topics.txt`, HSK 1's topics, and `make` makes it again when
+`data/zh/hsk1-topics.txt`, HSK 1's topics, and `make books` makes it again when
 either changes. The script rewrites the list's pinyin as the game reads it
 (`bàba` is `ba4 ba`, `yìdiǎnr` is `yi4 dian3 r`), with the list's tones,
 splitting it into a syllable per character by the rules of pinyin spelling
 (an apostrophe before a syllable that starts with a vowel, so `xīnán` is xi
 nan). A word the list has twice, at two levels or with two readings (得
 de, dé, děi), is in the game twice, each with its own meaning.
+
+The Irodori words come from the course's word list,
+<https://www.irodori.jpf.go.jp/assets/data/wordlist_all.xlsx>
+(`data/ja/wordlist_all.xlsx`; see `data/ja/README.md`), and
+`tools/ja-irodori.py` makes `site/books/ja.json` from it, cleaning each entry
+for typing: usage examples, optional endings (`安全（な）`) and punctuation
+go, `～` entries become their example (`～月　（12月）` is 12月) or are left
+out, `来る／来ます` is two words, and each word's reading is matched to its
+runs of kanji. Reference words (参) are left out.
+
+**Word books** (`Book`) are JSON files the game fetches when the chosen
+course needs one (`Fetch`, with the build's version, so a browser does not
+keep an old one). Until it comes the course is a stand-in (`Courses.all`
+takes the books loaded so far) and the menu says the words are loading; if it
+cannot come, the menu says so, and picking the course again asks again. The
+tests have no files to fetch, so `make test` puts the books in a module of
+their own (`tools/embed-books.py`) and checks every word in them.
 
 A lesson's practice (`Lesson`) is **drills**, made up from its new symbols
 (`fff`, `fj`, 마, กิ, かき, きゃ; capitals and punctuation as they are used,
@@ -298,10 +332,11 @@ and ↓ for a lesson, and Enter to start it.
 ## Settings
 
 The settings are behind a gear at the top right of the menu: the on-screen
-keyboard (for a course that teaches one), English meanings (for Chinese),
-sound, music and the game's speed. English meanings (E), on unless turned
-off, shows each Chinese word's meaning in English under it, under its pinyin
-when that shows: on the board the first of its senses (`to drill` of `to
+keyboard (for a course that teaches one), English meanings (for Chinese and
+Irodori), pinyin or furigana (when a word's reading shows: with new words,
+always or never), sound, music and the game's speed. English meanings (E), on unless turned
+off, shows each word's meaning in English under it, under its pinyin or
+furigana when that shows: on the board the first of its senses (`to drill` of `to
 drill; to get into; to delve into`), to keep it clear, and on "Shield
 down!" all of them. It is on the pause screen too.
 The gear has no key; Escape or a click outside closes the panel, and each
@@ -413,5 +448,7 @@ copy, it shows the text to copy by hand. Turned off, the log is forgotten.
 
 The game is under the ISC License (`LICENSE`). What it ships that others
 made keeps its own terms: the fonts in `site/fonts`, under the SIL Open
-Font License (their `*-OFL.txt`), and the HSK word list in `data/zh`, from
-SayMei (`data/zh/README.md`).
+Font License (their `*-OFL.txt`), the HSK word list in `data/zh`, from
+SayMei (`data/zh/README.md`), and Irodori's word list in `data/ja`, the
+Japan Foundation's (`data/ja/README.md`), whose terms allow use for
+education, free of charge and with the source named.

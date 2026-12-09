@@ -25,3 +25,5 @@ type Reason
       Input
     | {-| what the browser kept for the player is missing or cannot be read, as on a first visit -}
       Stored
+    | {-| a file asked of the game's site (a word book) did not come or cannot be read, as when offline -}
+      Fetched

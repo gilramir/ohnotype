@@ -1,0 +1,4760 @@
+{
+ "source": "いろどり 生活の日本語 (Irodori: Japanese for Life in Japan), the Japan Foundation, https://www.irodori.jpf.go.jp/",
+ "units": [
+  {
+   "id": "irodori-starter-01",
+   "name": "入門 L1",
+   "topics": [
+    {
+     "id": "irodori-starter-01-1",
+     "words": [
+      "おはようございます||Good morning.",
+      "こんにちは||Good afternoon.",
+      "こんばんは||Good evening.",
+      "じゃあまた||See you later.",
+      "おやすみなさい||Good night.",
+      "失礼します|しつれい|Goodbye.",
+      "お先に失礼します|さき しつれい|Goodbye. (I'll take my leave before you.)",
+      "お疲れさまでした|つか|Goodbye. (Thank you for your hard work.)"
+     ]
+    },
+    {
+     "id": "irodori-starter-01-2",
+     "words": [
+      "これ||this",
+      "あめ||candy",
+      "プレゼント||present",
+      "ありがとうございます||Thank you.",
+      "すみません||Thank you.",
+      "どうもありがとう||Thank you very much.",
+      "どうも||Thanks.",
+      "落としましたよ|お|You dropped this.",
+      "どうぞ||Here you go.",
+      "いいえ||You're welcome.",
+      "わあ||Oh! (expresses surprise)",
+      "すみません||I'm sorry.",
+      "ごめん||Sorry.",
+      "痛い|いた|Ouch！"
+     ]
+    }
+   ],
+   "review": []
+  },
+  {
+   "id": "irodori-starter-02",
+   "name": "入門 L2",
+   "topics": [
+    {
+     "id": "irodori-starter-02-1",
+     "words": [
+      "よく||(not) really",
+      "もういちど||once more",
+      "もう少し|すこ|a little.",
+      "ゆっくり||slowly",
+      "在留カード|ざいりゅう|residence card",
+      "ここ||here",
+      "名前|なまえ|name",
+      "部屋|へや|room",
+      "わかりません||I do not understand.",
+      "お願いします|ねが|Please.",
+      "言ってください|い|Please say ～.",
+      "見せてください|み|Please show me ～.",
+      "書いてください|か|Please write ～.",
+      "わかりました||I understand.",
+      "0|ゼロ|zero",
+      "1|いち|one",
+      "2|に|two",
+      "3|さん|three",
+      "4|よん|four",
+      "5|ご|five",
+      "6|ろく|six",
+      "7|なな|seven",
+      "8|はち|eight",
+      "9|きゅう|nine",
+      "10|じゅう|ten"
+     ]
+    },
+    {
+     "id": "irodori-starter-02-2",
+     "words": [
+      "日本語|にほんご|Japanese language",
+      "英語|えいご|English language",
+      "中国語|ちゅうごくご|Chinese language",
+      "インドネシア語|ご|Indonesian language",
+      "はい||yes",
+      "少し|すこ|a little / a few",
+      "お客さん|きゃく|customer (used to address a customer if their name isn't known)",
+      "わかりますか||Do you understand?",
+      "できますか||Can you speak it?",
+      "できます||I can speak / understand it.",
+      "わかります||I understand.",
+      "はいどうぞ||Here you go.",
+      "じゃあ||Well then…",
+      "あのう||Um… (used when the speaker wants to start talking to someone)"
+     ]
+    },
+    {
+     "id": "irodori-starter-02-3",
+     "words": [
+      "日本語で|にほんご|in Japanese",
+      "何|なん|what",
+      "消しゴム|け|eraser",
+      "傘|かさ|umbrella",
+      "スマホ||smartphone",
+      "免許証|めんきょしょう|license",
+      "蚊|か|mosquito",
+      "何ですか|なん|What is it?",
+      "何と言いますか|なん い|What do you call it?",
+      "え||Huh? / What? / Pardon?",
+      "そうそう||That's right."
+     ]
+    }
+   ],
+   "review": []
+  },
+  {
+   "id": "irodori-starter-03",
+   "name": "入門 L3",
+   "topics": [
+    {
+     "id": "irodori-starter-03-1",
+     "words": [
+      "ミャンマー||Myanmar",
+      "韓国|かんこく|South Korea",
+      "タイ||Thailand",
+      "ブラジル||Brazil",
+      "来る|く|to come",
+      "来ます|き|to come",
+      "私|わたし|I / myself",
+      "はじめまして||Hello. (said when meeting someone for the first time)",
+      "どうぞよろしくお願いします|ねが|Nice to meet you.",
+      "インドネシア||Indonesia"
+     ]
+    },
+    {
+     "id": "irodori-starter-03-2",
+     "words": [
+      "出身|しゅっしん|hometown / (your) hometown",
+      "ご出身|しゅっしん|hometown / (your) hometown",
+      "ベトナム||Vietnam",
+      "ハノイ||Hanoi",
+      "国|くに|country / (your) country",
+      "お国|くに|country / (your) country",
+      "どちら||where (polite expression)",
+      "フエ||Hue",
+      "カンボジア||Cambodia",
+      "みなさん||all of you",
+      "友だち|とも|friend",
+      "同じ|おな|same",
+      "会社|かいしゃ|company",
+      "えーと||Er… (expresses that the speaker is thinking)",
+      "そうですか||I see. (indicates that the speaker has understood what the other person is saying)",
+      "どちらからですか||Where are you from?",
+      "国籍|こくせき|nationality",
+      "生年月日|せいねんがっぴ|date of birth",
+      "西暦|せいれき|Gregorian calendar",
+      "12月|じゅうにがつ|month of the year (e.g. 12th month = December)",
+      "住所|じゅうしょ|address",
+      "電話番号|でんわばんごう|telephone number",
+      "メール||email"
+     ]
+    }
+   ],
+   "review": [
+    "名前|なまえ|name",
+    "お名前|なまえ|name"
+   ]
+  },
+  {
+   "id": "irodori-starter-04",
+   "name": "入門 L4",
+   "topics": [
+    {
+     "id": "irodori-starter-04-1",
+     "words": [
+      "父|ちち|(my) father",
+      "母|はは|(my) mother",
+      "兄|あに|(my) elder brother",
+      "姉|あね|(my) elder sister",
+      "弟|おとうと|(my) younger brother",
+      "妹|いもうと|(my) younger sister",
+      "夫|おっと|(my) husband",
+      "妻|つま|(my) wife",
+      "子ども|こ|child",
+      "紹介する|しょうかい|to introduce",
+      "こちら||this is (used when introducing someone)",
+      "あれ||Oh? (expresses surprise)",
+      "紹介します|しょうかい|I will introduce you.",
+      "どうぞよろしく||I look forward to getting to know you."
+     ]
+    },
+    {
+     "id": "irodori-starter-04-2",
+     "words": [
+      "うちの||my / our",
+      "家族|かぞく|family / (your) family",
+      "ご家族|かぞく|family / (your) family",
+      "それから||and then",
+      "何歳|なんさい|how old",
+      "いくつ||how old (asking age)",
+      "どこ||where",
+      "住んでいます|す|live",
+      "住む|す|to live",
+      "フィリピン||the Philippines",
+      "そう||I see. (a casual way of saying そうですか)",
+      "11|じゅういち|eleven",
+      "12|じゅうに|twelve",
+      "13|じゅうさん|thirteen",
+      "14|じゅうよん|fourteen"
+     ]
+    },
+    {
+     "id": "irodori-starter-04-3",
+     "words": [
+      "15|じゅうご|fifteen",
+      "16|じゅうろく|sixteen",
+      "17|じゅうなな|seventeen",
+      "18|じゅうはち|eighteen",
+      "19|じゅうきゅう|nineteen",
+      "20|にじゅう|twenty",
+      "30|さんじゅう|thirty",
+      "40|よんじゅう|forty",
+      "50|ごじゅう|fifty",
+      "60|ろくじゅう|sixty",
+      "70|ななじゅう|seventy",
+      "80|はちじゅう|eighty",
+      "90|きゅうじゅう|ninety",
+      "20歳|にじゅっさい|twenty years old"
+     ]
+    },
+    {
+     "id": "irodori-starter-04-4",
+     "words": [
+      "恋人|こいびと|boyfriend / girlfriend",
+      "ペット||pet",
+      "だれ||who",
+      "犬|いぬ|dog",
+      "おじいさん||old male",
+      "日本|にほん|Japan",
+      "東京|とうきょう|Tokyo",
+      "へー||Oh. (expresses slight interest)",
+      "かわいいですね||How cute!",
+      "誕生日|たんじょうび|birthday",
+      "海|うみ|sea / ocean",
+      "天気|てんき|weather",
+      "お天気|てんき|weather"
+     ]
+    }
+   ],
+   "review": []
+  },
+  {
+   "id": "irodori-starter-05",
+   "name": "入門 L5",
+   "topics": [
+    {
+     "id": "irodori-starter-05-1",
+     "words": [
+      "魚|さかな|fish",
+      "肉|にく|meat",
+      "野菜|やさい|vegetable",
+      "好きです|す|I like it.",
+      "刺身|さしみ|sashimi (sliced raw fish)",
+      "すし||sushi",
+      "天ぷら|てん|tempura",
+      "牛丼|ぎゅうどん|beef bowl",
+      "カレー||curry",
+      "ラーメン||ramen noodles",
+      "うどん||udon noodles",
+      "そば||soba noodles",
+      "納豆|なっとう|natto (fermented soybeans)",
+      "梅干し|うめぼ|umeboshi (pickled plum)",
+      "わさび||wasabi (Japanese horseradish)",
+      "食べ物|た もの|food",
+      "何|なに|what",
+      "すごい||Wow!",
+      "だいじょうぶですか||Is it okay?"
+     ]
+    },
+    {
+     "id": "irodori-starter-05-2",
+     "words": [
+      "コーヒー||coffee",
+      "紅茶|こうちゃ|black tea",
+      "お茶|ちゃ|tea / Japanese tea",
+      "水|みず|water",
+      "ジュース||juice",
+      "コーラ||cola",
+      "ビール||beer",
+      "お酒|さけ|alcohol / sake",
+      "飲む|の|to drink",
+      "飲みます|の|to drink",
+      "いえ||no",
+      "いいえ||no",
+      "はいお願いします|ねが|Yes, please.",
+      "いえけっこうです||No, thank you."
+     ]
+    },
+    {
+     "id": "irodori-starter-05-3",
+     "words": [
+      "ご飯|はん|cooked rice",
+      "パン||bread",
+      "卵|たまご|egg",
+      "ヨーグルト||yoghurt",
+      "シリアル||cereal",
+      "果物|くだもの|fruit",
+      "サラダ||salad",
+      "みそ汁|しる|miso soup",
+      "スープ||soup",
+      "牛乳|ぎゅうにゅう|milk",
+      "トマトジュース||tomato juice",
+      "オレンジジュース||orange juice",
+      "りんごジュース||apple juice",
+      "食べる|た|to eat",
+      "食べます|た|to eat",
+      "朝ご飯|あさ はん|breakfast",
+      "いつも||always",
+      "よく||often",
+      "あまり||rarely",
+      "今日|きょう|today",
+      "いただきます||Thank you for the food ! (polite expression said before a meal)"
+     ]
+    }
+   ],
+   "review": []
+  },
+  {
+   "id": "irodori-starter-06",
+   "name": "入門 L6",
+   "topics": [
+    {
+     "id": "irodori-starter-06-1",
+     "words": [
+      "ハンバーガー||hamburger",
+      "ダブルバーガー||～ burger (e.g. double burger)",
+      "ダブル||double",
+      "チーズ||cheese",
+      "てりやき||teriyaki",
+      "チキン||chicken",
+      "フィッシュ||fish",
+      "単品|たんぴん|single item",
+      "セット||set",
+      "フライドポテト||French fries / fried potatoes",
+      "S|エス|small",
+      "M|エム|medium",
+      "L|エル|large",
+      "デザート||dessert",
+      "アイスクリーム||ice cream",
+      "アップルパイ||apple pie",
+      "ドリンク||drink",
+      "ホットコーヒー||hot coffee",
+      "アイスコーヒー||iced coffee",
+      "ウーロン茶|ちゃ|oolong tea",
+      "サイズ||size",
+      "テイクアウトで||To takeout, please.",
+      "ここで||Eat in, please."
+     ]
+    },
+    {
+     "id": "irodori-starter-06-2",
+     "words": [
+      "うーん||Well... (expresses that the speaker is not sure and is thinking)",
+      "ここいいですか||Can I sit here?",
+      "どうですか||How is it?",
+      "おいしいです||It's delicious.",
+      "唐揚げ|からあ|deep-fried",
+      "焼き鳥|や とり|yakitori (grilled chicken)",
+      "焼鳥|やきとり|yakitori (grilled chicken)",
+      "枝豆|えだまめ|edamame (green soybeans in the pod)",
+      "生ビール|なま|draft beer",
+      "あと||and / also",
+      "マヨネーズ||mayonnaise",
+      "ある||to have",
+      "あります||to have",
+      "すみません||Excuse me. (used when the speaker wants to start talking to someone)",
+      "1つ|ひと|one (for thing)",
+      "2つ|ふた|two (for things)",
+      "3つ|みっ|three (for things)",
+      "4つ|よっ|four (for things)",
+      "5つ|いつ|five (for things)",
+      "6つ|むっ|six (for things)",
+      "7つ|なな|seven (for things)",
+      "8つ|やっ|eight (for things)",
+      "9つ|ここの|nine (for things)",
+      "いくつ||how many (asking quantity)",
+      "居酒屋|いざかや|izakaya (Japanese-style pub)"
+     ]
+    }
+   ],
+   "review": [
+    "刺身|さしみ|sashimi (sliced raw fish)"
+   ]
+  },
+  {
+   "id": "irodori-starter-07",
+   "name": "入門 L7",
+   "topics": [
+    {
+     "id": "irodori-starter-07-1",
+     "words": [
+      "玄関|げんかん|entrance",
+      "お風呂|ふろ|bathroom",
+      "トイレ||toilet",
+      "階段|かいだん|stairs",
+      "ベランダ||veranda",
+      "バルコニー||balcony",
+      "台所|だいどころ|kitchen",
+      "キッチン||kitchen",
+      "庭|にわ|garden",
+      "居間|いま|living room",
+      "リビング||living room",
+      "1階|いっかい|first floor",
+      "2階|にかい|second floor",
+      "管理人室|かんりにんしつ|building manager's office",
+      "食堂|しょくどう|cafeteria",
+      "入る|はい|to come in",
+      "入ります|はい|to come in",
+      "くつ||shoes",
+      "脱ぐ|ぬ|to take off",
+      "脱ぎます|ぬ|to take off",
+      "ご飯|はん|food / meal",
+      "入ってください|はい|Please come in.",
+      "脱いでください|ぬ|Please take them off.",
+      "お世話になります|せわ|I'll be in your care. (polite expression used when meeting someone who will look after you)"
+     ]
+    },
+    {
+     "id": "irodori-starter-07-2",
+     "words": [
+      "エアコン||air-conditioner",
+      "冷蔵庫|れいぞうこ|refrigerator",
+      "電子レンジ|でんし|microwave",
+      "炊飯器|すいはんき|rice-cooker",
+      "トースター||toaster",
+      "ベッド||bed",
+      "ふとん||futon (Japanese bedding)",
+      "テーブル||table",
+      "いす||chair",
+      "洗濯機|せんたくき|washing machine",
+      "テレビ||television",
+      "Wi-Fi|ワイファイ|Wi-Fi",
+      "みんなで||with everybody",
+      "使う|つか|to use",
+      "使います|つか|to use",
+      "ない||I don't / no (negative of ある)",
+      "使ってください|つか|Please use it."
+     ]
+    },
+    {
+     "id": "irodori-starter-07-3",
+     "words": [
+      "広い|ひろ|spacious",
+      "せまい||cramped",
+      "大きい|おお|large",
+      "小さい|ちい|small",
+      "新しい|あたら|new",
+      "古い|ふる|old",
+      "静か|しず|quiet",
+      "うるさい||noisy",
+      "きれい||tidy",
+      "きたない||untidy",
+      "家|いえ|house",
+      "どう||how",
+      "ちょっと||a little",
+      "とても||very",
+      "うち||home",
+      "近く|ちか|close",
+      "でも||but",
+      "南区|みなみく|～ Ward (e.g. Minami Ward)",
+      "いいですね||That's nice.",
+      "どう||How is it? (a casual way of saying どうですか？)",
+      "ふーん||Hmm… (casually indicates that the speaker is listening to the other person)"
+     ]
+    },
+    {
+     "id": "irodori-starter-07-4",
+     "words": [
+      "アパート||apartment",
+      "マンション||condominium",
+      "寮|りょう|dormitory",
+      "シェアハウス||shared house",
+      "一戸建て|いっこだ|detached house",
+      "お寺|てら|temple",
+      "学校|がっこう|school",
+      "公園|こうえん|park",
+      "すごい||amazing",
+      "すごいですね||That's amazing."
+     ]
+    },
+    {
+     "id": "irodori-starter-07-5",
+     "words": [
+      "入れる|い|to turn on / ON",
+      "入|いれる|to turn on / ON",
+      "切る|き|to turn off / OFF",
+      "切|きる|to turn off / OFF",
+      "スタート||start",
+      "コース||mode",
+      "冷房|れいぼう|cool",
+      "暖房|だんぼう|heat",
+      "除湿|じょしつ|dehumidify",
+      "自動|じどう|automatic",
+      "温度|おんど|temperature"
+     ]
+    }
+   ],
+   "review": [
+    "部屋|へや|room"
+   ]
+  },
+  {
+   "id": "irodori-starter-08",
+   "name": "入門 L8",
+   "topics": [
+    {
+     "id": "irodori-starter-08-1",
+     "words": [
+      "更衣室|こういしつ|changing room",
+      "給湯室|きゅうとうしつ|kitchenette",
+      "会議室|かいぎしつ|conference room",
+      "喫煙所|きつえんじょ|smoking room / smoking area",
+      "倉庫|そうこ|storeroom",
+      "着替える|きが|to change (clothing)",
+      "着替えます|きが|to change (clothing)",
+      "ご飯を食べる|はん た|to have meal",
+      "食べます|た|to have meal",
+      "お茶をいれる|ちゃ|to make tea",
+      "いれます||to make tea",
+      "打ち合わせをする|う あ|to do meeting",
+      "します||to do meeting",
+      "男性|だんせい|men",
+      "いる||to be present",
+      "います||to be present",
+      "たぶん||probably",
+      "いるよ||(used when telling someone information they did not know)",
+      "いませんね||(used when sharing information with someone)",
+      "探してみます|さが|I'll try to look."
+     ]
+    },
+    {
+     "id": "irodori-starter-08-2",
+     "words": [
+      "上|うえ|above",
+      "下|した|below",
+      "中|なか|inside",
+      "横|よこ|beside",
+      "のり||glue",
+      "引き出し|ひ だ|drawer",
+      "ガムテープ||duct tape",
+      "箱|はこ|box",
+      "FAX|ファックス|fax",
+      "コピー機|き|copy machine",
+      "はさみ||scissors",
+      "机|つくえ|desk",
+      "ごみ箱|ばこ|garbage can",
+      "そこ||there",
+      "あそこ||over there",
+      "ありました||It's here. (used when you have found something you were looking for)",
+      "応接室|おうせつしつ|reception room",
+      "事務室|じむしつ|office"
+     ]
+    }
+   ],
+   "review": [
+    "食堂|しょくどう|cafeteria",
+    "ここ||here"
+   ]
+  },
+  {
+   "id": "irodori-starter-09",
+   "name": "入門 L9",
+   "topics": [
+    {
+     "id": "irodori-starter-09-1",
+     "words": [
+      "今|いま|now",
+      "何時|なんじ|what time",
+      "朝|あさ|morning",
+      "昼|ひる|afternoon",
+      "夜|よる|night",
+      "午前|ごぜん|a.m.",
+      "午後|ごご|p.m.",
+      "1時|いちじ|one o'clock",
+      "2時|にじ|two o'clock",
+      "3時|さんじ|three o'clock",
+      "4時|よじ|four o'clock",
+      "5時|ごじ|five o'clock",
+      "6時|ろくじ|six o'clock",
+      "7時|しちじ|seven o'clock",
+      "8時|はちじ|eight o'clock",
+      "9時|くじ|nine o'clock",
+      "10時|じゅうじ|ten o'clock",
+      "11時|じゅういちじ|eleven o'clock",
+      "12時|じゅうにじ|twelve o'clock",
+      "15分|じゅうごふん|～ :15 / quarter past ～"
+     ]
+    },
+    {
+     "id": "irodori-starter-09-2",
+     "words": [
+      "30分|さんじゅっぷん|～ :30 / half past ～",
+      "45分|よんじゅうごふん|～ :45 / quarter to ～",
+      "半|はん|～ :30 / half past ～",
+      "起きる|お|to wake up",
+      "起きます|お|to wake up",
+      "寝る|ね|to sleep",
+      "寝ます|ね|to sleep",
+      "毎日|まいにち|every day",
+      "早い|はや|early",
+      "ええ||yes",
+      "毎朝|まいあさ|every morning",
+      "ジョギング||jogging",
+      "する||to do",
+      "します||to do",
+      "だいたい||about / around",
+      "遅い|おそ|late",
+      "ゲーム||games",
+      "早いですね|はや|That's early.",
+      "遅いですね|おそ|That's late.",
+      "朝礼|ちょうれい|morning assembly",
+      "仕事|しごと|work",
+      "昼休み|ひるやす|lunch break",
+      "休み時間|やす じかん|break time",
+      "残業|ざんぎょう|overtime",
+      "はじめに||first",
+      "ときどき||sometimes"
+     ]
+    },
+    {
+     "id": "irodori-starter-09-3",
+     "words": [
+      "在|ざい|present",
+      "不在|ふざい|absent",
+      "遅刻|ちこく|late",
+      "休み|やす|off",
+      "外出|がいしゅつ|out",
+      "早退|そうたい|left early"
+     ]
+    },
+    {
+     "id": "irodori-starter-09-4",
+     "words": [
+      "何曜日|なんようび|which day of the week",
+      "月曜日|げつようび|Monday",
+      "月|げつ|Monday",
+      "火曜日|かようび|Tuesday",
+      "火|か|Tuesday",
+      "水曜日|すいようび|Wednesday",
+      "水|すい|Wednesday",
+      "木曜日|もくようび|Thursday",
+      "木|もく|Thursday",
+      "金曜日|きんようび|Friday",
+      "金|きん|Friday",
+      "土曜日|どようび|Saturday",
+      "土|ど|Saturday",
+      "日曜日|にちようび|Sunday",
+      "日|にち|Sunday",
+      "プール||swimming pool",
+      "映画|えいが|movie",
+      "いつ||when",
+      "行く|い|to go",
+      "行きます|い|to go",
+      "いい||good",
+      "だいじょうぶ||fine",
+      "だめ||no good"
+     ]
+    }
+   ],
+   "review": [
+    "ご飯|はん|food / meal"
+   ]
+  },
+  {
+   "id": "irodori-starter-10",
+   "name": "入門 L10",
+   "topics": [
+    {
+     "id": "irodori-starter-10-1",
+     "words": [
+      "段ボール|だん|cardboard",
+      "ドライバー||screwdriver",
+      "ごみ||garbage",
+      "窓|まど|window",
+      "プロジェクタ||projector",
+      "リモコン||remote controller",
+      "置いて|お|(Please) put it down.",
+      "取って|と|(Please) take it.",
+      "並べて|なら|(Please) arrange it.",
+      "片付けて|かたづ|(Please) tidy it up.",
+      "捨てて|す|(Please) throw it away.",
+      "持って来て|も き|(Please) bring it here.",
+      "持って行って|も い|(Please) take it there.",
+      "閉めて|し|(Please) close it.",
+      "手伝って|てつだ|(Please) help."
+     ]
+    },
+    {
+     "id": "irodori-starter-10-2",
+     "words": [
+      "コピー||copy",
+      "隣|となり|next to",
+      "あとで||later",
+      "もしもし||Hello. (on the phone)",
+      "来てください|き|Please come.",
+      "13時|じゅうさんじ|1:00 p.m.",
+      "14時|じゅうよじ|2:00 p.m.",
+      "15時|じゅうごじ|3:00 p.m.",
+      "16時|じゅうろくじ|4:00 p.m.",
+      "17時|じゅうしちじ|5:00 p.m.",
+      "18時|じゅうはちじ|6:00 p.m.",
+      "19時|じゅうくじ|7:00 p.m.",
+      "20時|にじゅうじ|8:00 p.m.",
+      "21時|にじゅういちじ|9:00 p.m.",
+      "22時|にじゅうにじ|10:00 p.m.",
+      "23時|にじゅうさんじ|11:00 p.m.",
+      "0時|れいじ|12:00 midnight",
+      "すぐに||immediately",
+      "第2|だいに|no.～ (e.g. no. 2)",
+      "100部|ひゃくぶ|～ copies (e.g. 100 copies)",
+      "電話する|でんわ|to telephone",
+      "電話します|でんわ|to telephone",
+      "電話してください|でんわ|Please telephone."
+     ]
+    },
+    {
+     "id": "irodori-starter-10-3",
+     "words": [
+      "貸す|か|to lend",
+      "貸します|か|to lend",
+      "借りる|か|to borrow",
+      "借ります|か|to borrow",
+      "カッター||box cutter",
+      "ホチキス||stapler",
+      "えんぴつ||pencil",
+      "ペン||pen",
+      "電卓|でんたく|calculator",
+      "充電器|じゅうでんき|charger",
+      "ふせん||sticky note",
+      "いいよ||Okay. (a casual way of saying いいですよ)",
+      "ありますよ||I have it.",
+      "あるよ||I have it."
+     ]
+    },
+    {
+     "id": "irodori-starter-10-4",
+     "words": [
+      "フォーク||fork",
+      "ナイフ||knife",
+      "スプーン||spoon",
+      "はし||chopsticks",
+      "塩|しお|salt",
+      "こしょう||pepper",
+      "砂糖|さとう|sugar",
+      "ミルク||milk",
+      "石けん|せっ|soap",
+      "シャンプー||shampoo",
+      "コンディショナー||conditioner",
+      "歯ブラシ|は|toothbrush",
+      "かみそり||razor",
+      "タオル||towel",
+      "バスタオル||bath towel",
+      "トイレットペーパー||toilet paper"
+     ]
+    }
+   ],
+   "review": [
+    "はさみ||scissors",
+    "のり||glue"
+   ]
+  },
+  {
+   "id": "irodori-starter-11",
+   "name": "入門 L11",
+   "topics": [
+    {
+     "id": "irodori-starter-11-1",
+     "words": [
+      "趣味|しゅみ|hobby",
+      "スポーツ||sports",
+      "音楽|おんがく|music",
+      "読書|どくしょ|reading",
+      "買い物|か もの|shopping",
+      "料理|りょうり|cooking",
+      "マンガ||manga (comic books)",
+      "アニメ||anime (animation)",
+      "どんな||what kind of",
+      "バスケットボール||basketball",
+      "水泳|すいえい|swimming",
+      "大好き|だいす|love",
+      "そうですねえ||Let's see. (used when the speaker is thinking)"
+     ]
+    },
+    {
+     "id": "irodori-starter-11-2",
+     "words": [
+      "聞く|き|to listen",
+      "聞きます|き|to listen",
+      "本|ほん|book",
+      "読む|よ|to read",
+      "読みます|よ|to read",
+      "見る|み|to watch",
+      "見ます|み|to watch",
+      "掃除|そうじ|cleaning",
+      "洗濯|せんたく|laundry",
+      "散歩|さんぽ|take a walk",
+      "勉強する|べんきょう|to study",
+      "勉強します|べんきょう|to study",
+      "ゆっくりする||to relax",
+      "ゆっくりします||to relax",
+      "休みの日|やす ひ|day off",
+      "たいてい||usually",
+      "ぜんぜん||(not) at all",
+      "テニス||tennis",
+      "パチンコ||pachinko",
+      "外|そと|outside",
+      "1人で|ひとり|on my own",
+      "ごろごろ||(to) laze around",
+      "えらいですね||That's admirable.",
+      "ショッピング||shopping",
+      "ファッション||fashion"
+     ]
+    }
+   ],
+   "review": [
+    "映画|えいが|movie",
+    "ゲーム||games",
+    "テレビ||television",
+    "する||to do",
+    "します||to do",
+    "いつも||always",
+    "よく||often",
+    "ときどき||sometimes",
+    "あまり||rarely"
+   ]
+  },
+  {
+   "id": "irodori-starter-12",
+   "name": "入門 L12",
+   "topics": [
+    {
+     "id": "irodori-starter-12-1",
+     "words": [
+      "夏祭り|なつまつ|summer festival",
+      "会場|かいじょう|venue",
+      "イベント||event",
+      "広場|ひろば|square",
+      "入場料|にゅうじょうりょう|entry fee",
+      "場所|ばしょ|place",
+      "ホール||hall",
+      "交流|こうりゅう|exchange",
+      "バーベキュー||barbecue",
+      "日時|にちじ|date and time",
+      "駐車場|ちゅうしゃじょう|parking lot",
+      "フェスティバル||festival",
+      "入場無料|にゅうじょうむりょう|free entry",
+      "1月|いちがつ|January",
+      "2月|にがつ|February",
+      "3月|さんがつ|March",
+      "4月|しがつ|April",
+      "5月|ごがつ|May",
+      "6月|ろくがつ|June",
+      "7月|しちがつ|July"
+     ]
+    },
+    {
+     "id": "irodori-starter-12-2",
+     "words": [
+      "8月|はちがつ|August",
+      "9月|くがつ|September",
+      "10月|じゅうがつ|October",
+      "11月|じゅういちがつ|November",
+      "12月|じゅうにがつ|December",
+      "何月|なんがつ|which month",
+      "1日|ついたち|1st (day of the month)",
+      "2日|ふつか|2nd (day of the month)",
+      "3日|みっか|3rd (day of the month)",
+      "4日|よっか|4th (day of the month)",
+      "5日|いつか|5th (day of the month)",
+      "6日|むいか|6th (day of the month)",
+      "7日|なのか|7th (day of the month)",
+      "8日|ようか|8th (day of the month)",
+      "9日|ここのか|9th (day of the month)",
+      "10日|とおか|10th (day of the month)",
+      "11日|じゅういちにち|11th (day of the month)",
+      "12日|じゅうににち|12th (day of the month)",
+      "13日|じゅうさんにち|13th (day of the month)",
+      "14日|じゅうよっか|14th (day of the month)"
+     ]
+    },
+    {
+     "id": "irodori-starter-12-3",
+     "words": [
+      "15日|じゅうごにち|15th (day of the month)",
+      "16日|じゅうろくにち|16th (day of the month)",
+      "17日|じゅうしちにち|17th (day of the month)",
+      "18日|じゅうはちにち|18th (day of the month)",
+      "19日|じゅうくにち|19th (day of the month)",
+      "20日|はつか|20th (day of the month)",
+      "21日|にじゅういちにち|21st (day of the month)",
+      "22日|にじゅうににち|22nd (day of the month)",
+      "23日|にじゅうさんにち|23rd (day of the month)",
+      "24日|にじゅうよっか|24th (day of the month)",
+      "25日|にじゅうごにち|25th (day of the month)",
+      "26日|にじゅうろくにち|26th (day of the month)",
+      "27日|にじゅうしちにち|27th (day of the month)",
+      "28日|にじゅうはちにち|28th (day of the month)",
+      "29日|にじゅうくにち|29th (day of the month)",
+      "30日|さんじゅうにち|30th (day of the month)",
+      "31日|さんじゅういちにち|31st (day of the month)",
+      "何日|なんにち|which day of the month"
+     ]
+    },
+    {
+     "id": "irodori-starter-12-4",
+     "words": [
+      "明日|あした|tomorrow",
+      "あさって||day after tomorrow",
+      "今週|こんしゅう|this week",
+      "来週|らいしゅう|next week",
+      "パーティー||party",
+      "空手|からて|karate",
+      "試合|しあい|match / game",
+      "忘年会|ぼうねんかい|year-end party",
+      "もちろん||of course",
+      "楽しみですね|たの|I'm looking forward to it.",
+      "そうですね||Me, too. / I agree. (used when the speaker is agreeing with the other person)",
+      "まだわかりません||I don't know yet.",
+      "残念です|ざんねん|That's a shame.",
+      "焼肉|やきにく|yakiniku (Japanese grilled meat)",
+      "ハイキング||hiking",
+      "飲み会|の かい|drinking party",
+      "いっしょに||together",
+      "今度|こんど|next",
+      "今晩|こんばん|this evening",
+      "また今度|こんど|Maybe another time."
+     ]
+    }
+   ],
+   "review": [
+    "今日|きょう|today"
+   ]
+  },
+  {
+   "id": "irodori-starter-13",
+   "name": "入門 L13",
+   "topics": [
+    {
+     "id": "irodori-starter-13-1",
+     "words": [
+      "電車|でんしゃ|train",
+      "バス||bus",
+      "タクシー||taxi",
+      "地下鉄|ちかてつ|subway",
+      "飛行機|ひこうき|plane",
+      "船|ふね|ship",
+      "空港|くうこう|airport",
+      "市民病院|しみんびょういん|community hospital",
+      "駅|えき|train station",
+      "快速|かいそく|express / rapid",
+      "各駅停車|かくえきていしゃ|local (stopping at every station)",
+      "各停|かくてい|local (stopping at every station)",
+      "この||this ～",
+      "反対側|はんたいがわ|opposite side",
+      "何番線|なんばんせん|which platform",
+      "先|さき|ahead",
+      "止まる|と|to stop",
+      "止まります|と|to stop",
+      "乗る|の|to take / to ride",
+      "乗ります|の|to take / to ride",
+      "次|つぎ|next",
+      "止まりません|と|It does not stop there.",
+      "乗ってください|の|Please take ～."
+     ]
+    },
+    {
+     "id": "irodori-starter-13-2",
+     "words": [
+      "終点|しゅうてん|final stop",
+      "武蔵山線|むさしやません|～ Line (e.g. Musashiyama Line)",
+      "乗り換え|の か|transfer",
+      "お乗換え|のりか|transfer",
+      "出口|でぐち|exit",
+      "お出口|でぐち|exit",
+      "右側|みぎがわ|right side",
+      "はいそうです||Yes, that's right."
+     ]
+    },
+    {
+     "id": "irodori-starter-13-3",
+     "words": [
+      "1時間|いちじかん|one hour",
+      "1時間半|いちじかんはん|1.5 hours",
+      "2時間|にじかん|two hours",
+      "10分|じゅっぷん|10 minutes",
+      "20分|にじゅっぷん|20 minutes",
+      "30分|さんじゅっぷん|30 minutes",
+      "40分|よんじゅっぷん|40 minutes",
+      "50分|ごじゅっぷん|50 minutes",
+      "1分|いっぷん|1 minute",
+      "2分|にふん|2 minutes",
+      "3分|さんぷん|3 minutes",
+      "4分|よんふん|4 minutes",
+      "5分|ごふん|5 minutes",
+      "6分|ろっぷん|6 minutes"
+     ]
+    },
+    {
+     "id": "irodori-starter-13-4",
+     "words": [
+      "7分|ななふん|7 minutes",
+      "8分|はちふん|8 minutes",
+      "9分|きゅうふん|9 minutes",
+      "どうやって||how",
+      "自転車|じてんしゃ|bicycle",
+      "バイク||motorcycle",
+      "車|くるま|car",
+      "歩いて|ある|on foot",
+      "どのぐらい||how long",
+      "かかる||to take",
+      "かかります||to take",
+      "10分ぐらい|じゅっぷん|around ～ (e.g. around 10 minutes)",
+      "雨の日|あめ ひ|rainy days",
+      "大変ですね|たいへん|That's tough."
+     ]
+    },
+    {
+     "id": "irodori-starter-13-5",
+     "words": [
+      "降りる|お|to get off",
+      "降ります|お|to get off",
+      "乗り換える|の か|to transfer",
+      "乗り換えます|の か|to transfer",
+      "市場|いちば|market",
+      "市役所|しやくしょ|city hall",
+      "バスセンター||bus center",
+      "さくらモール||～ mall (e.g. Sakura Mall)"
+     ]
+    },
+    {
+     "id": "irodori-starter-13-6",
+     "words": [
+      "東口|ひがしぐち|East Exit",
+      "西口|にしぐち|West Exit",
+      "南口|みなみぐち|South Exit",
+      "北口|きたぐち|North Exit",
+      "改札|かいさつ|ticket gate",
+      "エスカレーター||escalator",
+      "エレベーター||elevator",
+      "待合室|まちあいしつ|waiting room",
+      "バス乗り場|の ば|bus stop",
+      "タクシー乗り場|の ば|taxi stand"
+     ]
+    }
+   ],
+   "review": []
+  },
+  {
+   "id": "irodori-starter-14",
+   "name": "入門 L14",
+   "topics": [
+    {
+     "id": "irodori-starter-14-1",
+     "words": [
+      "コインロッカー||coin-operated locker",
+      "自動販売機|じどうはんばいき|vending machine",
+      "コンビニ||convenience store",
+      "ATM|エーティーエム|ATM (automated teller machine)",
+      "あちら||over there",
+      "飲み物|の もの|drink",
+      "あっち||over there (a casual way of saying あちら)",
+      "ビル||building",
+      "奥|おく|inside",
+      "すいません||Sorry. (an informal way of saying すみません)",
+      "ちょっとわからないですね||I don't really know.",
+      "前|まえ|in front",
+      "後ろ|うし|behind",
+      "インフォメーション||information counter",
+      "そっち||there",
+      "すぐ||immediately",
+      "わかった||I understand. (a casual way of saying わかりました)",
+      "待っててください|ま|Please wait there."
+     ]
+    },
+    {
+     "id": "irodori-starter-14-2",
+     "words": [
+      "大きな|おお|large",
+      "小さな|ちい|small",
+      "高い|たか|high",
+      "低い|ひく|low",
+      "にぎやか||lively",
+      "きれい||clean",
+      "きたない||dirty",
+      "商店街|しょうてんがい|shopping street",
+      "野球場|やきゅうじょう|baseball ground",
+      "川|かわ|river",
+      "通り|とお|street",
+      "有名|ゆうめい|famous",
+      "あれ||that",
+      "建物|たてもの|building",
+      "札幌ドーム|さっぽろ|～ Dome (e.g. Sapporo Dome)",
+      "たくさん||lots of",
+      "見て|み|Look at that!",
+      "そうだね||Yes. / I agree. (a casual way of saying そうですね)"
+     ]
+    },
+    {
+     "id": "irodori-starter-14-3",
+     "words": [
+      "危険|きけん|danger",
+      "注意|ちゅうい|caution",
+      "通行止|つうこうどめ|road closed",
+      "工事中|こうじちゅう|under construction",
+      "たばこ||tobacco / cigarette",
+      "銀行|ぎんこう|bank",
+      "定休日|ていきゅうび|closed every ～",
+      "準備中|じゅんびちゅう|opening soon",
+      "営業中|えいぎょうちゅう|open",
+      "祭|さい|public holiday",
+      "祝|しゅく|public holiday",
+      "24時間営業|にじゅうよじかんえいぎょう|open 24 hours",
+      "年中無休|ねんじゅうむきゅう|open year round"
+     ]
+    }
+   ],
+   "review": [
+    "トイレ||toilet",
+    "喫煙所|きつえんじょ|smoking room / smoking area",
+    "上|うえ|above",
+    "下|した|below",
+    "中|なか|inside",
+    "横|よこ|beside",
+    "エスカレーター||escalator",
+    "改札|かいさつ|ticket gate",
+    "古い|ふる|old",
+    "新しい|あたら|new",
+    "大きい|おお|large",
+    "小さい|ちい|small",
+    "静か|しず|quiet",
+    "広い|ひろ|spacious",
+    "せまい||cramped",
+    "お寺|てら|temple",
+    "公園|こうえん|park"
+   ]
+  },
+  {
+   "id": "irodori-starter-15",
+   "name": "入門 L15",
+   "topics": [
+    {
+     "id": "irodori-starter-15-1",
+     "words": [
+      "スーパー||supermarket",
+      "100円ショップ|ひゃくえん|100-yen shop",
+      "ドラッグストア||drugstore",
+      "ショッピングセンター||shopping center",
+      "ショッピングモール||shopping mall",
+      "ホームセンター||home improvement store",
+      "デパート||department store",
+      "電池|でんち|battery",
+      "洗濯ばさみ|せんたく|clothes peg",
+      "浴衣|ゆかた|yukata (Japanese summer robe)",
+      "懐中電灯|かいちゅうでんとう|torch",
+      "弁当箱|べんとうばこ|lunchbox",
+      "お弁当箱|べんとうばこ|lunchbox",
+      "ココナッツミルク||coconut milk",
+      "ほしい||want",
+      "駅前|えきまえ|in front of the station",
+      "店|みせ|store",
+      "お店|みせ|store",
+      "どこで買えますか|か|where can I buy this?"
+     ]
+    },
+    {
+     "id": "irodori-starter-15-2",
+     "words": [
+      "しょうゆ||soy sauce",
+      "スカート||skirt",
+      "蛍光灯|けいこうとう|fluorescent light",
+      "ダンベル||dumbbell",
+      "暮らし|く|home",
+      "フロア||floor",
+      "服|ふく|clothing",
+      "メンズ||men's",
+      "紳士|しんし|men",
+      "レディース||women's",
+      "婦人|ふじん|women",
+      "食品|しょくひん|food"
+     ]
+    },
+    {
+     "id": "irodori-starter-15-3",
+     "words": [
+      "ドライヤー||hair-dryer",
+      "カメラ||camera",
+      "スマホケース||smartphone case",
+      "延長コード|えんちょう|extension cord",
+      "何階|なんかい|what floor",
+      "こちら||here, this way",
+      "3階|さんかい|third floor",
+      "4階|よんかい|fourth floor",
+      "5階|ごかい|fifth floor",
+      "6階|ろっかい|sixth floor",
+      "7階|ななかい|seventh floor",
+      "8階|はちかい|eighth floor",
+      "9階|きゅうかい|ninth floor",
+      "10階|じゅっかい|tenth floor"
+     ]
+    },
+    {
+     "id": "irodori-starter-15-4",
+     "words": [
+      "かっこいい||cool",
+      "かわいい||cute",
+      "高い|たか|expensive",
+      "安い|やす|cheap",
+      "おもしろい||interesting",
+      "きれい||pretty / beautiful",
+      "すてき||nice / wonderful",
+      "おしゃれ||stylish",
+      "変|へん|strange",
+      "バッグ||bag",
+      "かばん||bag",
+      "くつ下|した|socks",
+      "シャツ||shirt",
+      "ズボン||trousers",
+      "パンツ||pants",
+      "Tシャツ|ティー|T-shirt",
+      "ワンピース||dress",
+      "ネクタイ||necktie",
+      "帽子|ぼうし|hat / cap",
+      "ジャケット||jacket",
+      "コート||coat",
+      "それに||besides / in addition",
+      "本当|ほんとう|It really is!"
+     ]
+    },
+    {
+     "id": "irodori-starter-15-5",
+     "words": [
+      "入口|いりぐち|entrance",
+      "化粧室|けしょうしつ|restroom",
+      "非常口|ひじょうぐち|emergency exit",
+      "押す|お|to push",
+      "押|おす|to push",
+      "引く|ひ|to pull",
+      "引|ひく|to pull",
+      "開く|ひら|to open",
+      "開|ひらく|to open",
+      "閉じる|と|to close",
+      "閉|とじる|to close",
+      "上り|のぼ|up",
+      "下り|くだ|down"
+     ]
+    }
+   ],
+   "review": [
+    "コンビニ||convenience store",
+    "1階|いっかい|first floor",
+    "2階|にかい|second floor",
+    "くつ||shoes",
+    "傘|かさ|umbrella",
+    "出口|でぐち|exit"
+   ]
+  },
+  {
+   "id": "irodori-starter-16",
+   "name": "入門 L16",
+   "topics": [
+    {
+     "id": "irodori-starter-16-1",
+     "words": [
+      "1円|いちえん|1 yen",
+      "5円|ごえん|5 yen",
+      "10円|じゅうえん|10 yen",
+      "50円|ごじゅうえん|50 yen",
+      "100|ひゃく|one hundred",
+      "200|にひゃく|two hundred",
+      "300|さんびゃく|three hundred",
+      "400|よんひゃく|four hundred",
+      "500|ごひゃく|five hundred",
+      "600|ろっぴゃく|six hundred",
+      "700|ななひゃく|seven hundred",
+      "800|はっぴゃく|eight hundred",
+      "900|きゅうひゃく|nine hundred",
+      "1000|せん|one thousand",
+      "2000|にせん|two thousand"
+     ]
+    },
+    {
+     "id": "irodori-starter-16-2",
+     "words": [
+      "3000|さんぜん|three thousand",
+      "4000|よんせん|four thousand",
+      "5000|ごせん|five thousand",
+      "6000|ろくせん|six thousand",
+      "7000|ななせん|seven thousand",
+      "8000|はっせん|eight thousand",
+      "9000|きゅうせん|nine thousand",
+      "10000|いちまん|ten thousand",
+      "100円|ひゃくえん|100 yen",
+      "200円|にひゃくえん|200 yen",
+      "300円|さんびゃくえん|300 yen",
+      "400円|よんひゃくえん|400 yen",
+      "500円|ごひゃくえん|500 yen",
+      "600円|ろっぴゃくえん|600 yen",
+      "700円|ななひゃくえん|700 yen"
+     ]
+    },
+    {
+     "id": "irodori-starter-16-3",
+     "words": [
+      "800円|はっぴゃくえん|800 yen",
+      "900円|きゅうひゃくえん|900 yen",
+      "1000円|せんえん|1,000 yen",
+      "2000円|にせんえん|2,000 yen",
+      "3000円|さんぜんえん|3,000 yen",
+      "4000円|よんせんえん|4,000 yen",
+      "5000円|ごせんえん|5,000 yen",
+      "6000円|ろくせんえん|6,000 yen",
+      "7000円|ななせんえん|7,000 yen",
+      "8000円|はっせんえん|8,000 yen",
+      "9000円|きゅうせんえん|9,000 yen",
+      "10000円|いちまんえん|10,000 yen",
+      "いくら||how much (asking price)",
+      "カレンダー||calendar",
+      "お菓子|かし|sweets",
+      "招き猫|まね ねこ|maneki-neko (lucky cat figurine)",
+      "その||that ～ (close to the listener)",
+      "それ||that (close to the listener)",
+      "あの||that ～ (away from both speaker and listener)",
+      "いいです||No, thank you. (used to refuse something, the same as けっこうです)"
+     ]
+    },
+    {
+     "id": "irodori-starter-16-4",
+     "words": [
+      "たい焼き|や|taiyaki (confectionery shaped like a grilled sea bream)",
+      "コロッケ||korokke (deep-fried side dish similar to croquettes)",
+      "シュウマイ||shumai (Chinese meat dumpling)",
+      "ひき肉|にく|minced meat",
+      "チョコレートケーキ||chocolate cake",
+      "チーズケーキ||cheesecake",
+      "昆布|こんぶ|kombu (kelp)",
+      "たらこ||tarako (cod roe)",
+      "梅|うめ|ume (pickled plum)",
+      "1個|いっこ|1 item",
+      "2個|にこ|2 items",
+      "3個|さんこ|3 items",
+      "4個|よんこ|4 items",
+      "5個|ごこ|5 items",
+      "6個|ろっこ|6 items",
+      "7個|ななこ|7 items",
+      "8個|はちこ|8 items",
+      "9個|きゅうこ|9 items",
+      "10個|じゅっこ|10 items",
+      "何個|なんこ|how many (items)"
+     ]
+    },
+    {
+     "id": "irodori-starter-16-5",
+     "words": [
+      "温める|あたた|to warm up",
+      "温めます|あたた|to warm up",
+      "袋|ふくろ|bag",
+      "Suica|スイカ|Suica (a pre-paid card used to pay transportation fees, such as train and bus fares, and for shopping)",
+      "タッチする||to tap / touch",
+      "タッチします||to tap / touch",
+      "だいじょうぶです||That's all right. (used when refusing something)",
+      "タッチしてください||Tap your card here please.",
+      "ありがとうございました||Thank you very much. (used to say thank you at the end)",
+      "二割引き|にわりび|～ × 10% off (e.g. 20% off)",
+      "10％引|じゅっパーセントびき|～ % off (e.g. 10% off)",
+      "50円引|ごじゅうえんびき|～ yen off (e.g. 50 yen off)",
+      "値下価格|ねさげかかく|discounted price",
+      "半額|はんがく|half price",
+      "50円均一|ごじゅうえんきんいつ|everything at ～ yen (e.g. everything at 50 yen)"
+     ]
+    }
+   ],
+   "review": [
+    "Tシャツ|ティー|T-shirt",
+    "この||this ～ (close to the speaker)",
+    "これ||this (close to the speaker)",
+    "あれ||that (away from both speaker and listener)"
+   ]
+  },
+  {
+   "id": "irodori-starter-17",
+   "name": "入門 L17",
+   "topics": [
+    {
+     "id": "irodori-starter-17-1",
+     "words": [
+      "休み|やす|day off",
+      "運動する|うんどう|to exercise",
+      "運動します|うんどう|to exercise",
+      "買う|か|to buy",
+      "買います|か|to buy",
+      "飲みに行く|の い|to go drinking",
+      "飲みに行きます|の い|to go drinking",
+      "話す|はな|to talk",
+      "話します|はな|to talk",
+      "コンサート||concert",
+      "掃除する|そうじ|to clean",
+      "掃除します|そうじ|to clean",
+      "ジム||gym",
+      "週末|しゅうまつ|weekend",
+      "オーケストラ||orchestra",
+      "昨日|きのう|yesterday",
+      "土日|どにち|Saturday and Sunday",
+      "何も|なに|nothing",
+      "ネットで||online"
+     ]
+    },
+    {
+     "id": "irodori-starter-17-2",
+     "words": [
+      "勉強|べんきょう|study",
+      "国際フェスティバル|こくさい|international festival",
+      "楽しい|たの|fun",
+      "まあまあ||average",
+      "大変|たいへん|awful / tough",
+      "一日中|いちにちじゅう|all day long",
+      "どこにも||nowhere",
+      "よかった||It was good."
+     ]
+    },
+    {
+     "id": "irodori-starter-17-3",
+     "words": [
+      "家族で|かぞく|with family",
+      "水族館|すいぞくかん|aquarium",
+      "ペンギン||penguin",
+      "そして||then",
+      "クラゲ||jellyfish",
+      "気持ちいい|きも|refreshing",
+      "コスモス||cosmos",
+      "花|はな|flower",
+      "気持ちよかった|きも|It was refreshing.",
+      "多い|おお|many",
+      "まだまだ||still",
+      "元気|げんき|healthy",
+      "お祝い|いわ|celebration",
+      "寿司屋|すしや|sushi restaurant"
+     ]
+    },
+    {
+     "id": "irodori-starter-17-4",
+     "words": [
+      "チケット||ticket",
+      "大人|おとな|adult",
+      "高校生|こうこうせい|high school student",
+      "小中学生|しょうちゅうがくせい|elementary & junior high school student",
+      "料金|りょうきん|fee",
+      "十二歳以上|じゅうにさいいじょう|aged ～ or above (e.g. aged 12 or above)",
+      "食べ放題|た ほうだい|all you can eat",
+      "飲み放題|の ほうだい|all you can drink",
+      "パック||package",
+      "ブース||booth",
+      "個室|こしつ|private room",
+      "着く|つ|to arrive",
+      "着きます|つ|to arrive",
+      "はじめて||for the first time",
+      "また||again",
+      "着きました|つ|I have arrived home."
+     ]
+    }
+   ],
+   "review": [
+    "服|ふく|clothing",
+    "家族|かぞく|family",
+    "ゆっくりする||to relax",
+    "ゆっくりします||to relax",
+    "寝る|ね|to sleep",
+    "寝ます|ね|to sleep",
+    "洗濯|せんたく|laundry",
+    "掃除|そうじ|cleaning",
+    "おもしろい||interesting",
+    "いい||good"
+   ]
+  },
+  {
+   "id": "irodori-starter-18",
+   "name": "入門 L18",
+   "topics": [
+    {
+     "id": "irodori-starter-18-1",
+     "words": [
+      "旅行する|りょこう|to travel",
+      "旅行します|りょこう|to travel",
+      "会う|あ|to meet",
+      "会います|あ|to meet",
+      "もうすぐ||soon / almost",
+      "夏休み|なつやす|summer vacation",
+      "広島|ひろしま|Hiroshima",
+      "連休|れんきゅう|holiday period",
+      "どこか||somewhere",
+      "ゴールデンウィーク||Golden Week",
+      "予定|よてい|plans"
+     ]
+    },
+    {
+     "id": "irodori-starter-18-2",
+     "words": [
+      "ディズニーランド||Disneyland",
+      "富士山|ふじさん|Mt. Fuji",
+      "登る|のぼ|to climb",
+      "登ります|のぼ|to climb",
+      "京都|きょうと|Kyoto",
+      "神社|じんじゃ|shrine",
+      "新幹線|しんかんせん|Shinkansen (bullet train)",
+      "雪|ゆき|snow",
+      "どら焼き|や|dorayaki (cake with sweet bean paste)",
+      "温泉|おんせん|hot spring",
+      "入る|はい|to enter",
+      "入ります|はい|to enter",
+      "お土産|みやげ|souvenir",
+      "ぜひ||definitely",
+      "ほかに||besides that",
+      "どうして||why",
+      "行って|い|You should go.",
+      "露天風呂|ろてんぶろ|open-air bath",
+      "景色|けしき|scenery",
+      "鶏|とり|chicken",
+      "それはよかったですね||That sounds good."
+     ]
+    }
+   ],
+   "review": [
+    "友だち|とも|friend",
+    "行く|い|to go",
+    "行きます|い|to go",
+    "炊飯器|すいはんき|rice-cooker",
+    "買う|か|to buy",
+    "買います|か|to buy",
+    "うち||home",
+    "見る|み|to watch",
+    "見ます|み|to watch",
+    "食べる|た|to eat",
+    "食べます|た|to eat",
+    "あと||and / also",
+    "それに||besides / in addition",
+    "それから||and then",
+    "でも||but"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-01",
+   "name": "初級1 L1",
+   "topics": [
+    {
+     "id": "irodori-elementary1-01-1",
+     "words": [
+      "先輩|せんぱい|senior colleague",
+      "後輩|こうはい|junior colleague",
+      "知り合い|し あ|acquaintance",
+      "久しぶり|ひさ|long time no see",
+      "おかげさまで||Thank you.",
+      "半年|はんとし|half a year",
+      "1年|いちねん|a year",
+      "先月|せんげつ|last month",
+      "去年|きょねん|last year",
+      "生活|せいかつ|life",
+      "もう||already",
+      "慣れる|な|to get used to",
+      "ちょうど||just / exactly",
+      "なんとか||somehow / a little bit",
+      "まだ||not yet",
+      "1年になる|いちねん|it's been ～ years (e.g. it's been a year)",
+      "1か月|いっ げつ|a month",
+      "2か月|に げつ|two months",
+      "3か月|さん げつ|three months",
+      "4か月|よん げつ|four months",
+      "5か月|ご げつ|five months",
+      "6か月|ろっ げつ|six months"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-01-2",
+     "words": [
+      "7か月|なな げつ|seven months",
+      "8か月|はち げつ|eight months",
+      "9か月|きゅう げつ|nine months",
+      "10か月|じゅっ げつ|ten months",
+      "11か月|じゅういっ げつ|eleven months",
+      "12か月|じゅうに げつ|twelve months",
+      "2年|にねん|two years",
+      "3年|さんねん|three years",
+      "4年|よねん|four years",
+      "5年|ごねん|five years",
+      "6年|ろくねん|six years",
+      "7年|ななねん|seven years",
+      "8年|はちねん|eight years",
+      "9年|きゅうねん|nine years",
+      "10年|じゅうねん|ten years",
+      "先週|せんしゅう|last week"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-01-3",
+     "words": [
+      "レストラン||restaurant",
+      "働く|はたら|to work",
+      "ホテル||hotel",
+      "工場|こうじょう|factory",
+      "介護|かいご|caregiving",
+      "仕事をする|しごと|to work",
+      "建設|けんせつ|construction",
+      "作る|つく|to make / to grow",
+      "日本語学校|にほんごがっこう|Japanese language school",
+      "専門学校|せんもんがっこう|vocational school",
+      "通う|かよ|to go to",
+      "主婦|しゅふ|housewife",
+      "主夫|しゅふ|house husband",
+      "忙しい|いそが|busy",
+      "疲れる|つか|to get tired",
+      "みんな||everyone",
+      "親切|しんせつ|kind / helpful",
+      "勉強になる|べんきょう|to learn a lot",
+      "学生|がくせい|student",
+      "プログラミング||programming"
+     ]
+    }
+   ],
+   "review": [
+    "元気|げんき|healthy",
+    "仕事|しごと|work",
+    "野菜|やさい|vegetables",
+    "勉強する|べんきょう|to study",
+    "大変|たいへん|tough",
+    "まあまあ||so-so / average",
+    "楽しい|たの|fun",
+    "毎日|まいにち|every day"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-02",
+   "name": "初級1 L2",
+   "topics": [
+    {
+     "id": "irodori-elementary1-02-1",
+     "words": [
+      "もの||thing / something (e.g. something tasty)",
+      "写真|しゃしん|photograph",
+      "撮る|と|to take (a photo, video)",
+      "ピアノ||piano",
+      "ギター||guitar",
+      "弾く|ひ|to play (an instrument)",
+      "おしゃべり||chatting",
+      "旅行|りょこう|travel",
+      "いろいろ||various",
+      "こと||thing / something (e.g. something you like)",
+      "人|ひと|people",
+      "特にない|とく|nothing in particular"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-02-2",
+     "words": [
+      "野球|やきゅう|baseball",
+      "バドミントン||badminton",
+      "市|し|city",
+      "体育館|たいいくかん|gym",
+      "毎週|まいしゅう|every week",
+      "夕方|ゆうがた|early evening",
+      "そのあと||after that ～",
+      "本当に|ほんとう|really",
+      "ぼく||I (usually used by male person)",
+      "出かける|で|to go out",
+      "特に|とく|especially",
+      "キャッチボール||playing catch",
+      "お子さん|こ|(your) child"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-02-3",
+     "words": [
+      "娘|むすめ|daughter",
+      "3人家族|さんにんかぞく|a family of ～ (e.g. a family of three)",
+      "キャンプ||camp",
+      "つり||fishing",
+      "山|やま|mountain",
+      "中国語|ちゅうごくご|～ language (e.g. Chinese language)",
+      "ことば||language",
+      "フィリピン人|じん|people from ～ (e.g. Filipino)",
+      "習う|なら|to learn",
+      "できる||to be able to do something",
+      "何人|なんにん|how many people / persons",
+      "1人|ひとり|one person",
+      "2人|ふたり|two people",
+      "3人|さんにん|three people",
+      "4人|よにん|four people",
+      "5人|ごにん|five people",
+      "6人|ろくにん|six people",
+      "7人|ななにん|seven people",
+      "8人|はちにん|eight people",
+      "9人|きゅうにん|nine people",
+      "10人|じゅうにん|ten people"
+     ]
+    }
+   ],
+   "review": [
+    "趣味|しゅみ|hobby",
+    "音楽|おんがく|music",
+    "聞く|き|to listen",
+    "本|ほん|book",
+    "読む|よ|to read",
+    "料理|りょうり|cooking",
+    "テニス||tennis",
+    "話す|はな|to talk",
+    "アニメ||anime (animation)",
+    "犬|いぬ|dog",
+    "海|うみ|sea / ocean",
+    "英語|えいご|English language"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-03",
+   "name": "初級1 L3",
+   "topics": [
+    {
+     "id": "irodori-elementary1-03-1",
+     "words": [
+      "季節|きせつ|season",
+      "ことば||word",
+      "暑い|あつ|hot",
+      "すずしい||cool",
+      "寒い|さむ|cold",
+      "暖かい|あたた|warm",
+      "じめじめする||damp",
+      "蒸し暑い|む あつ|hot and humid",
+      "雨|あめ|rain",
+      "降る|ふ|to fall (rain / snow, etc.)",
+      "桜|さくら|cherry blossom / cherry tree",
+      "咲く|さ|to bloom",
+      "もみじ||autumn leaves",
+      "きれい||beautiful",
+      "セミ||cicada",
+      "鳴く|な|to sing / to make a sound",
+      "春|はる|spring",
+      "梅雨|つゆ|tsuyu (rainy season)",
+      "夏|なつ|summer",
+      "秋|あき|autumn / fall",
+      "冬|ふゆ|winter",
+      "たくさん||many / much",
+      "なる||to be (e.g. to be on holiday)"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-03-2",
+     "words": [
+      "一年中|いちねんじゅう|all year round",
+      "長い|なが|long",
+      "ずっと||the whole time",
+      "雨季|うき|rainy season",
+      "乾季|かんき|dry season",
+      "四季|しき|four seasons",
+      "40度|よんじゅうど|～ degree(s) (e.g. 40 degrees)",
+      "マイナス||minus",
+      "短い|みじか|short",
+      "そうなんですか||I see."
+     ]
+    },
+    {
+     "id": "irodori-elementary1-03-3",
+     "words": [
+      "おいしい||delicious",
+      "遊ぶ|あそ|to play",
+      "好き|す|favorite",
+      "苦手|にがて|dislike",
+      "いちばん||the most (superlative)",
+      "どの||which ～ (among more than three)",
+      "ぶどう||grapes",
+      "梨|なし|pear"
+     ]
+    }
+   ],
+   "review": [
+    "雪|ゆき|snow",
+    "花|はな|flower",
+    "学校|がっこう|school",
+    "同じ|おな|same",
+    "果物|くだもの|fruit",
+    "景色|けしき|scenery",
+    "山|やま|mountain",
+    "どうして||why"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-04",
+   "name": "初級1 L4",
+   "topics": [
+    {
+     "id": "irodori-elementary1-04-1",
+     "words": [
+      "晴れ|は|sunny / fine (weather)",
+      "晴れる|は|to clear / to fair",
+      "いい天気|てんき|fine weather",
+      "くもり||cloudy",
+      "くもる||to become cloudy / to overcast",
+      "風|かぜ|wind",
+      "吹く|ふ|to blow",
+      "雷|かみなり|thunder / lightning",
+      "鳴る|な|to clap / to roll",
+      "だいぶ||much",
+      "嫌になる|いや|to be annoying",
+      "ゆうべ||last night",
+      "すごい||heavy / strong",
+      "本当ですね|ほんとう|That's true.",
+      "夜中|よなか|during the night",
+      "1日|いちにち|all day",
+      "やむ||to stop",
+      "ただ||but",
+      "強い|つよ|strong",
+      "服装|ふくそう|clothing",
+      "台風|たいふう|typhoon",
+      "死ぬ|し|to die",
+      "町|まち|town",
+      "触る|さわ|to touch",
+      "冷たい|つめ|cold"
+     ]
+    }
+   ],
+   "review": [
+    "天気|てんき|weather",
+    "雨|あめ|rain",
+    "降る|ふ|to fall (rain / snow, etc.)",
+    "今|いま|now",
+    "昨日|きのう|yesterday",
+    "明日|あした|tomorrow",
+    "外|そと|outside"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-05",
+   "name": "初級1 L5",
+   "topics": [
+    {
+     "id": "irodori-elementary1-05-1",
+     "words": [
+      "便利|べんり|convenient",
+      "不便|ふべん|inconvenient",
+      "緑|みどり|greenery",
+      "少ない|すく|few / a little",
+      "やさしい||kind / friendly",
+      "冷たい|つめ|cold / indifferent",
+      "田舎|いなか|countryside",
+      "都会|とかい|city",
+      "確かに|たし|certainly",
+      "住みやすい|す|comfortable"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-05-2",
+     "words": [
+      "遠い|とお|far",
+      "ところ||place",
+      "スポーツセンター||sports center",
+      "一度|いちど|once",
+      "行ってみる|い|to try to go",
+      "おすすめ||recommended",
+      "知っている|し|know",
+      "知る|し|to know",
+      "休憩所|きゅうけいじょ|rest area",
+      "そうね||Hmm... (used when the speaker is thinking)",
+      "そうだなあ||Let's see... (used when the speaker is thinking)",
+      "美しい|うつく|beautiful",
+      "砂浜|すなはま|sandy beach",
+      "泳ぐ|およ|to swim",
+      "丘|おか|hill",
+      "見渡す|みわた|to overlook",
+      "夕日|ゆうひ|sunset"
+     ]
+    }
+   ],
+   "review": [
+    "どんな||what kind of",
+    "町|まち|town",
+    "にぎやか||lively",
+    "多い|おお|many",
+    "人|ひと|people",
+    "親切|しんせつ|kind / helpful",
+    "きれい||beautiful",
+    "店|みせ|store / restaurant",
+    "安い|やす|cheap",
+    "おもしろい||interesting / entertaining",
+    "どこか||somewhere",
+    "建物|たてもの|building",
+    "ショッピングモール||shopping mall",
+    "場所|ばしょ|place",
+    "ぜひ||definitely",
+    "有名|ゆうめい|famous"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-06",
+   "name": "初級1 L6",
+   "topics": [
+    {
+     "id": "irodori-elementary1-06-1",
+     "words": [
+      "ある||to be present in (e.g. things that are present in town)",
+      "信号|しんごう|traffic lights",
+      "横断歩道|おうだんほどう|pedestrian crossing",
+      "角|かど|corner",
+      "交差点|こうさてん|intersection",
+      "道|みち|road",
+      "橋|はし|bridge",
+      "道案内|みちあんない|directions",
+      "まっすぐ||straight",
+      "左|ひだり|left",
+      "曲がる|ま|to turn",
+      "右|みぎ|right",
+      "渡る|わた|to cross / to go across",
+      "1つ目|ひと め|the first",
+      "2つ目|ふた め|the second",
+      "バス停|てい|bus stop",
+      "郵便局|ゆうびんきょく|post office",
+      "科学|かがく|science",
+      "博物館|はくぶつかん|museum",
+      "ずっと||all the way / without turning",
+      "市立|しりつ|municipal",
+      "すぐ||just",
+      "曲がったところ|ま|after turning"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-06-2",
+     "words": [
+      "交番|こうばん|police substation",
+      "病院|びょういん|hospital",
+      "黒い|くろ|black",
+      "白い|しろ|white",
+      "青い|あお|blue",
+      "アジア食材|しょくざい|Asian ingredients",
+      "そちら||there",
+      "間|あいだ|between ～ and ～",
+      "そうすると||after that",
+      "見える|み|to see",
+      "帰る|かえ|to go home",
+      "小島町|こじまちょう|～ Town (geographical division within a district) (e.g. Kojima-cho)",
+      "高校|こうこう|high school",
+      "送る|おく|to take someone home",
+      "入る|はい|to turn",
+      "どの辺|へん|Where is it?",
+      "ここでいいです||Here is fine."
+     ]
+    }
+   ],
+   "review": [
+    "もの||thing / something",
+    "デパート||department store",
+    "銀行|ぎんこう|bank",
+    "神社|じんじゃ|shrine",
+    "駐車場|ちゅうしゃじょう|parking lot",
+    "ビル||building",
+    "北口|きたぐち|north exit / entrance",
+    "大きな|おお|large"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-07",
+   "name": "初級1 L7",
+   "topics": [
+    {
+     "id": "irodori-elementary1-07-1",
+     "words": [
+      "受付|うけつけ|reception",
+      "門|もん|gate",
+      "集合|しゅうごう|(to) assemble",
+      "では||so",
+      "案内する|あんない|to show / to guide",
+      "待ち合わせ|ま あ|meeting up (at a certain time and place)",
+      "始まる|はじ|to start",
+      "スタッフ||staff",
+      "30分前|さんじゅっぷんまえ|～before (e.g. 30 minutes before)",
+      "待ち合わせする|ま あ|to meet (each other)",
+      "平和|へいわ|peace",
+      "鳥|とり|bird",
+      "像|ぞう|statue",
+      "それ何ですか|なん|What's that? (used to ask again what the other person said if you do not understand what they mean）"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-07-2",
+     "words": [
+      "事故|じこ|accident",
+      "ねぼうする||to oversleep",
+      "今から|いま|from now on",
+      "急ぐ|いそ|to hurry",
+      "先に|さき|before",
+      "始める|はじ|to start",
+      "道に迷う|みち まよ|to get lost",
+      "遅れる|おく|to be late",
+      "時間|じかん|time",
+      "まちがえる||to misunderstand",
+      "待つ|ま|to wait"
+     ]
+    }
+   ],
+   "review": [
+    "駅|えき|train station",
+    "ホール||hall",
+    "会社|かいしゃ|company",
+    "イベント||event",
+    "着く|つ|to arrive"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-08",
+   "name": "初級1 L8",
+   "topics": [
+    {
+     "id": "irodori-elementary1-08-1",
+     "words": [
+      "動物園|どうぶつえん|zoo",
+      "お城|しろ|castle",
+      "アウトレットモール||outlet mall",
+      "プロレス||professional wrestling",
+      "タワー||tower",
+      "アジア||Asia",
+      "すごく||very",
+      "市民体育館|しみんたいいくかん|municipal gymnasium",
+      "やる||to do",
+      "メンバー||member",
+      "足りない|た|not enough",
+      "無理|むり|impossible",
+      "わかる||to understand"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-08-2",
+     "words": [
+      "お金|かね|money",
+      "おろす||to withdraw",
+      "食事|しょくじ|meal / eating",
+      "休む|やす|to rest",
+      "ジョギングシューズ||jogging shoes",
+      "ゲームコーナー||game arcade",
+      "フードコート||food court",
+      "カフェ||café",
+      "映画館|えいがかん|movie theater",
+      "スポーツ店|てん|sports shop",
+      "このあと||after this",
+      "お腹がすく|なか|to get hungry",
+      "何か|なに|something",
+      "その前に|まえ|before that"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-08-3",
+     "words": [
+      "すばらしい||wonderful",
+      "難しい|むずか|difficult",
+      "感動する|かんどう|to be deeply moved",
+      "展覧会|てんらんかい|exhibition",
+      "パンダ||panda",
+      "サル||monkey",
+      "現代|げんだい|modern",
+      "作品|さくひん|art",
+      "ホラー映画|えいが|horror movie"
+     ]
+    }
+   ],
+   "review": [
+    "レストラン||restaurant",
+    "博物館|はくぶつかん|museum",
+    "野球|やきゅう|baseball",
+    "もう||already",
+    "まだ||not yet",
+    "試合|しあい|match",
+    "ちょっと||a little",
+    "ATM|エーティーエム|ATM (automated teller machine)",
+    "かわいい||cute"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-09",
+   "name": "初級1 L9",
+   "topics": [
+    {
+     "id": "irodori-elementary1-09-1",
+     "words": [
+      "どれぐらい||how long",
+      "上手|じょうず|well / good at",
+      "2年間|にねんかん|for ～ (e.g. for two years)",
+      "自分で|じぶん|on my own",
+      "まだまだです||Not even close.",
+      "そんなことないです||Not really.",
+      "簡単|かんたん|easy",
+      "似ている|に|similar",
+      "違う|ちが|different",
+      "得意|とくい|good at",
+      "苦手|にがて|poor at",
+      "文法|ぶんぽう|grammar",
+      "発音|はつおん|pronunciation",
+      "文字|もじ|characters",
+      "ひらがな||hiragana",
+      "カタカナ||katakana",
+      "漢字|かんじ|kanji",
+      "会話|かいわ|conversation",
+      "モンゴル語|ご|Mongolian language",
+      "ベトナム語|ご|Vietnamese language",
+      "覚える|おぼ|to memorize"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-09-2",
+     "words": [
+      "教える|おし|to teach",
+      "辞書|じしょ|dictionary",
+      "見せる|み|to show",
+      "チェックする||to check",
+      "説明する|せつめい|to explain",
+      "紙|かみ|paper",
+      "書く|か|to write",
+      "言う|い|to say / to tell",
+      "読み方|よ かた|how to (e.g. how to read)",
+      "書類|しょるい|document",
+      "教科書|きょうかしょ|textbook",
+      "自信がありません|じしん|I am not confident.",
+      "練習|れんしゅう|practice",
+      "探す|さが|to look for",
+      "何回も|なんかい|several times",
+      "教室|きょうしつ|classroom",
+      "無料|むりょう|free of charge",
+      "先生|せんせい|teacher / instructor"
+     ]
+    }
+   ],
+   "review": [
+    "日本語学校|にほんごがっこう|Japanese language school",
+    "高校|こうこう|high school",
+    "日本語|にほんご|Japanese language",
+    "勉強|べんきょう|study",
+    "難しい|むずか|difficult",
+    "貸す|か|to lend",
+    "ゆっくり||slowly",
+    "メール||email"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-10",
+   "name": "初級1 L10",
+   "topics": [
+    {
+     "id": "irodori-elementary1-10-1",
+     "words": [
+      "曜日|ようび|a day of the week",
+      "費用|ひよう|cost",
+      "毎月|まいつき|every month",
+      "第3木曜日|だいさんもくようび|the first, the second, etc. (e.g. the third Thursday of the month)",
+      "公民館|こうみんかん|local community center",
+      "問い合わせ|と あ|inquiry",
+      "書道|しょどう|Japanese calligraphy",
+      "テキスト代|だい|～ fee (e.g. textbook fee)",
+      "外国人向け|がいこくじんむ|for non-Japanese residents",
+      "体験教室|たいけんきょうしつ|trial lesson",
+      "合気道|あいきどう|aikido"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-10-2",
+     "words": [
+      "道具|どうぐ|equipment",
+      "参加する|さんか|to join",
+      "クラス||class",
+      "必要|ひつよう|necessary",
+      "最初|さいしょ|at first",
+      "あとは||after that",
+      "聞く|き|to ask",
+      "まだ空いていますか|あ|Is there still availability?",
+      "払う|はら|to pay",
+      "もういっぱいです||It is full.",
+      "興味がある|きょうみ|to be interested in",
+      "それとも||or",
+      "コース||course",
+      "全部|ぜんぶ|all",
+      "用意する|ようい|to prepare / to offer"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-10-3",
+     "words": [
+      "もっと||more",
+      "週|しゅう|week",
+      "何回|なんかい|how many times",
+      "１回|いっかい|～ times (e.g. once / one time)",
+      "ただ||free of charge",
+      "チラシ||flyer",
+      "持って来る|も く|to bring",
+      "ちょっといいですか||Can I have a minute?",
+      "母語|ぼご|mother tongue",
+      "どういう||what",
+      "意味|いみ|meaning",
+      "前に|まえ|before",
+      "どんなこと||what kinds of things"
+     ]
+    }
+   ],
+   "review": [
+    "時間|じかん|time",
+    "日時|にちじ|date and time",
+    "使う|つか|to use"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-11",
+   "name": "初級1 L11",
+   "topics": [
+    {
+     "id": "irodori-elementary1-11-1",
+     "words": [
+      "牛肉|ぎゅうにく|beef",
+      "豚肉|ぶたにく|pork",
+      "鶏肉|とりにく|chicken",
+      "ソーセージ||sausage",
+      "シーフード||seafood",
+      "エビ||shrimp",
+      "イカ||squid",
+      "ホタテ||scallop",
+      "りんご||apple",
+      "バナナ||banana",
+      "焼きそば|や|yakisoba (fried noodles)",
+      "おにぎり||onigiri (rice ball)",
+      "たれ||tare (dipping sauce)",
+      "ソース||sauce"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-11-2",
+     "words": [
+      "ソフトドリンク||soft drink",
+      "ワイン||wine",
+      "日本酒|にほんしゅ|sake (Japanese rice wine)",
+      "焼酎|しょうちゅう|shochu (Japanese distilled liquor)",
+      "コップ||drinking cup",
+      "お皿|さら|plate",
+      "わりばし||disposable wooden chopsticks",
+      "ごみ袋|ぶくろ|garbage bag",
+      "準備|じゅんび|preparation",
+      "持って行く|も い|to take (something with you)",
+      "手伝う|てつだ|to help",
+      "バーベキュー場|じょう|barbecue area",
+      "焼く|や|to grill",
+      "からあげ||fried chicken",
+      "どっち||which (out of two, and casual style of speech)",
+      "どれ||which one (of three or more)",
+      "売る|う|to sell",
+      "両方|りょうほう|both"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-11-3",
+     "words": [
+      "アレルギー||allergy",
+      "カニ||crab",
+      "ピーナッツ||peanuts",
+      "落花生|らっかせい|peanuts",
+      "そば粉|こ|buckwheat flour",
+      "小麦|こむぎ|wheat",
+      "小麦粉|こむぎこ|flour",
+      "乳製品|にゅうせいひん|dairy products",
+      "バター||butter",
+      "材料|ざいりょう|ingredient",
+      "ハラル||halal (ingredients and dishes that Muslims are allowed to consume)",
+      "消費期限|しょうひきげん|expiration date",
+      "ピザ||pizza",
+      "入っている|はい|contain",
+      "よかったら||if you'd like",
+      "もつ||to be good for",
+      "今日中に|きょうじゅう|by today",
+      "コーナー||section",
+      "商品|しょうひん|product",
+      "すべて||everything",
+      "レトルト||boil-in-the-bag",
+      "乳成分|にゅうせいぶん|milk constituent",
+      "大豆|だいず|soy",
+      "チョコレート||chocolate"
+     ]
+    }
+   ],
+   "review": [
+    "バーベキュー||barbecue",
+    "肉|にく|meat",
+    "魚|さかな|fish",
+    "焼肉|やきにく|yakiniku (Japanese grilled meat)",
+    "お菓子|かし|sweets",
+    "お茶|ちゃ|tea / Japanese tea",
+    "ジュース||juice",
+    "お酒|さけ|alcohol",
+    "ビール||beer",
+    "飲み物|の もの|drink",
+    "デザート||dessert",
+    "焼き鳥|や とり|yakitori (grilled chicken)",
+    "塩|しお|salt",
+    "紅茶|こうちゃ|black tea",
+    "ウーロン茶|ちゃ|oolong tea",
+    "チョコレートケーキ||chocolate cake",
+    "チーズケーキ||cheesecake",
+    "卵|たまご|egg",
+    "牛乳|ぎゅうにゅう|milk",
+    "チーズ||cheese",
+    "ヨーグルト||yoghurt"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-12",
+   "name": "初級1 L12",
+   "topics": [
+    {
+     "id": "irodori-elementary1-12-1",
+     "words": [
+      "味|あじ|taste / flavor",
+      "甘い|あま|sweet",
+      "辛い|から|spicy / hot",
+      "すっぱい||sour",
+      "しょっぱい||salty",
+      "苦い|にが|bitter",
+      "こい||strong (e.g. strong flavor)",
+      "うすい||weak (e.g. weak flavor)",
+      "まずい||tastes bad",
+      "お弁当|べんとう|obento (lunch box)",
+      "チョコレートバニラクリームラテ||chocolate vanilla cream latte",
+      "みかん||orange",
+      "とれる||to pick",
+      "そんなことない||Actually, it isn’t."
+     ]
+    },
+    {
+     "id": "irodori-elementary1-12-2",
+     "words": [
+      "卵焼き|たまごや|tamago-yaki (rolled omelet)",
+      "お好み焼き|この や|okonomiyaki (Japanese-style pancake)",
+      "すき焼き|や|sukiyaki (Japanese beef hot pot)",
+      "生|なま|raw",
+      "もう1つ|ひと|another one",
+      "バインセオ||banh xeo (Vietnamese stuffed savory pancake)",
+      "お腹がいっぱい|なか|full",
+      "どんどん||more"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-12-3",
+     "words": [
+      "茶碗蒸し|ちゃわんむ|steamed egg custard",
+      "プリン||pudding",
+      "だし||dashi (Japanese soup stock)",
+      "まあ||well…",
+      "きのこ||mushroom",
+      "銀杏|ぎんなん|gingko nuts",
+      "入れる|い|to put in",
+      "いいにおい||smells good"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-12-4",
+     "words": [
+      "調理方法|ちょうりほうほう|cooking instructions",
+      "フタ||lid",
+      "取り出す|と だ|to take out",
+      "めん||noodles",
+      "熱湯|ねっとう|boiling water",
+      "注ぐ|そそ|to pour",
+      "お湯|ゆ|hot water",
+      "捨てる|す|to discard",
+      "かける||to sprinkle",
+      "混ぜる|ま|to mix"
+     ]
+    }
+   ],
+   "review": [
+    "庭|にわ|garden",
+    "梅干し|うめぼ|umeboshi (pickled plum)",
+    "苦手|にがて|dislike",
+    "スープ||soup"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-13",
+   "name": "初級1 L13",
+   "topics": [
+    {
+     "id": "irodori-elementary1-13-1",
+     "words": [
+      "電気|でんき|light",
+      "つく||to be on (e.g. light turns on)",
+      "音|おと|sound",
+      "音がする|おと|to be making a noise",
+      "動く|うご|to work / to move",
+      "なくなる||to be out of",
+      "業者|ぎょうしゃ|supplier / contractor",
+      "再起動する|さいきどう|to restart",
+      "管理室|かんりしつ|control room / management office",
+      "連絡する|れんらく|to contact",
+      "取って来る|と く|to get and come back",
+      "コーヒーマシーン||coffeemaker",
+      "パソコン||personal computer",
+      "とりあえず||tentatively",
+      "やり方|かた|how to do (something)",
+      "終わる|お|to finish",
+      "できる||to finish"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-13-2",
+     "words": [
+      "原稿|げんこう|paperwork",
+      "セットする||to set",
+      "枚数|まいすう|number of copies",
+      "数字|すうじ|number",
+      "入れる|い|to input",
+      "ボタン||button",
+      "押す|お|to press",
+      "両面|りょうめん|both sides",
+      "片面|かためん|one side",
+      "カラー||color",
+      "できるだけ||as much as possible",
+      "白黒|しろくろ|black and white"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-13-3",
+     "words": [
+      "資料|しりょう|material / document",
+      "キャビネット||cabinet",
+      "戻す|もど|to return",
+      "扉|とびら|door",
+      "開ける|あ|to open",
+      "棚|たな|shelf",
+      "並べる|なら|to line up",
+      "丸い|まる|round",
+      "出す|だ|to take out",
+      "3列|さんれつ|～ row(s) (e.g. three rows)",
+      "後ろ|うし|back",
+      "スペース||space",
+      "あける||to make room",
+      "四角い|しかく|square",
+      "置く|お|to place",
+      "会議|かいぎ|meeting",
+      "セッティング||setting",
+      "コの字|じ|u-shaped",
+      "準備する|じゅんび|to prepare / to set up",
+      "人数分|にんずうぶん|for the number of people",
+      "頼む|たの|to request / to ask",
+      "件名|けんめい|subject",
+      "変更|へんこう|change",
+      "お知らせ|し|notification",
+      "都合が悪い|つごう わる|inconvenient",
+      "注意|ちゅうい|(to pay) attention"
+     ]
+    }
+   ],
+   "review": [
+    "変|へん|strange",
+    "トイレットペーパー||toilet paper",
+    "電話する|でんわ|to telephone",
+    "倉庫|そうこ|storeroom",
+    "もうすぐ||soon / almost",
+    "コピー機|き|copy machine",
+    "スタート||start",
+    "入口|いりぐち|entrance",
+    "1部|いちぶ|～ copi(es) (e.g. one copy)",
+    "いいです||No thank you."
+   ]
+  },
+  {
+   "id": "irodori-elementary1-14",
+   "name": "初級1 L14",
+   "topics": [
+    {
+     "id": "irodori-elementary1-14-1",
+     "words": [
+      "混んでいる|こ|crowded",
+      "せき||cough",
+      "ひどい||bad / awful",
+      "熱|ねつ|fever",
+      "熱がある|ねつ|to have a fever",
+      "財布|さいふ|wallet",
+      "忘れる|わす|to forget",
+      "これから||from now",
+      "取る|と|to pick up",
+      "それで||because of that",
+      "遅くなる|おそ|to be late",
+      "みなさん||everyone",
+      "伝える|つた|to tell",
+      "遅刻する|ちこく|to be late",
+      "休む|やす|to take a day off / to get a leave",
+      "申し訳ありません|もう わけ|I am sorry.",
+      "お祈り|いの|prayer",
+      "吸う|す|to smoke (e.g. smoke a cigarette)",
+      "行って来る|い く|to go (and come back after)",
+      "休憩|きゅうけい|(to take) a break",
+      "戻る|もど|to return"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-14-2",
+     "words": [
+      "早退する|そうたい|to leave early",
+      "休みを取る|やす と|to take a day off / to get a leave",
+      "社長|しゃちょう|president",
+      "役所|やくしょ|city hall",
+      "早く|はや|early",
+      "用事|ようじ|errand",
+      "済む|す|to finish",
+      "主任|しゅにん|chief",
+      "来月|らいげつ|next month",
+      "できたら||if possible",
+      "ちょっといいでしょうか||Excuse me, but may I interrupt?",
+      "別にかまいません|べつ|No problem."
+     ]
+    },
+    {
+     "id": "irodori-elementary1-14-3",
+     "words": [
+      "休暇届|きゅうかとどけ|vacation request / leave form",
+      "出す|だ|to submit",
+      "フォーム||form",
+      "所属|しょぞく|affiliation",
+      "チーム||team",
+      "総務|そうむ|general affairs",
+      "氏名|しめい|full name",
+      "ハンコ||stamp",
+      "持っている|も|have",
+      "持つ|も|to have",
+      "で||because of that (a casual way of saying それで)",
+      "期間|きかん|duration",
+      "理由|りゆう|reason",
+      "普通|ふつう|ordinary",
+      "私用|しよう|for private reason",
+      "休み中|やす ちゅう|while ～ (e.g. while on leave)",
+      "連絡先|れんらくさき|contact information",
+      "備考|びこう|remarks",
+      "いる||to require"
+     ]
+    }
+   ],
+   "review": [
+    "病院|びょういん|hospital",
+    "家|いえ|house",
+    "帰る|かえ|to go home",
+    "あとで||later",
+    "たばこ||tobacco / cigarette"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-15",
+   "name": "初級1 L15",
+   "topics": [
+    {
+     "id": "irodori-elementary1-15-1",
+     "words": [
+      "症状|しょうじょう|symptom",
+      "のど||throat",
+      "痛い|いた|hurts",
+      "お腹|なか|stomach",
+      "出る|で|to have (a cough / runny nose)",
+      "鼻水|はなみず|runny nose",
+      "吐き気|は け|nausea",
+      "吐き気がする|は け|to have a nausea",
+      "食欲|しょくよく|appetite",
+      "目|め|eye",
+      "かゆい||itchy",
+      "足|あし|leg / foot",
+      "くじく||to twist",
+      "頭|あたま|head",
+      "ぶつける||to bump",
+      "おととい||the day before yesterday",
+      "転ぶ|ころ|to fall",
+      "こう||this",
+      "レントゲン||X-ray",
+      "1週間|いっしゅうかん|～ week(s) (e.g. one week)",
+      "花粉症|かふんしょう|pollen allergy",
+      "どうしましたか||What's wrong?"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-15-2",
+     "words": [
+      "保険証|ほけんしょう|health insurance card",
+      "問診票|もんしんひょう|questionnaire",
+      "薬|くすり|medicine",
+      "飲む|の|to take (e.g. take medicine)",
+      "やわらかい||soft",
+      "診察券|しんさつけん|hospital / clinic registration card",
+      "処方せん|しょほう|prescription",
+      "記入する|きにゅう|to fill out",
+      "医者|いしゃ|doctor",
+      "38度5分|さんじゅうはちどごぶ|～ degrees (e.g. 38.5 degrees)",
+      "口|くち|mouth",
+      "インフルエンザ||influenzas",
+      "検査する|けんさ|to examine",
+      "A型|エーがた|type A",
+      "下がる|さ|to go down (e.g. fever goes down)",
+      "おかゆ||rice porridge",
+      "薬局|やっきょく|pharmacy",
+      "もらう||to receive",
+      "お大事に|だいじ|Take care.(used to express sympathy for a sick person)",
+      "フリガナ||reading in katakana",
+      "性別|せいべつ|gender",
+      "病気にかかる|びょうき|to get sick",
+      "現在|げんざい|currently",
+      "女性|じょせい|female",
+      "妊娠する|にんしん|to get pregnant"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-15-3",
+     "words": [
+      "下げる|さ|to reduce (e.g. reduce a fever)",
+      "抑える|おさ|to suppress",
+      "痛み止め|いた ど|painkiller",
+      "くしゃみ||sneezing",
+      "つらい||feel awful / discomfort",
+      "がまんする||to bear with / to tolerate",
+      "がまんできない||unbearable",
+      "間をあける|あいだ|to take at a time interval",
+      "38度5分以上|さんじゅうはちどごぶいじょう|～ or more (e.g. 38.5 degrees or more)",
+      "胃|い|stomach",
+      "守る|まも|to protect",
+      "運転する|うんてん|to drive",
+      "食後|しょくご|after meals",
+      "眠い|ねむ|sleepy",
+      "解熱剤|げねつざい|fever reducer",
+      "熱が高い|ねつ たか|high fever",
+      "それと||and",
+      "こっち||this",
+      "寝る前|ね まえ|before sleeping / before sleep",
+      "寝前|ねるまえ|before sleeping / before sleep",
+      "用法|ようほう|for use",
+      "用量|ようりょう|dosage"
+     ]
+    }
+   ],
+   "review": [
+    "熱|ねつ|fever",
+    "せき||cough",
+    "会う|あ|to meet",
+    "辛い|から|spicy / hot",
+    "夕方|ゆうがた|early evening",
+    "夕|ゆうがた|early evening"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-16",
+   "name": "初級1 L16",
+   "topics": [
+    {
+     "id": "irodori-elementary1-16-1",
+     "words": [
+      "顔|かお|face",
+      "体|からだ|body",
+      "鼻|はな|nose",
+      "歯|は|tooth",
+      "首|くび|neck",
+      "耳|みみ|ear",
+      "肩|かた|shoulders",
+      "胸|むね|breast",
+      "背中|せなか|back",
+      "腰|こし|lower back",
+      "腕|うで|arm",
+      "手|て|hand",
+      "指|ゆび|finger / toe",
+      "肩がこる|かた|to have stiff shoulders"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-16-2",
+     "words": [
+      "だるい||feel tired and listless",
+      "調子が悪い|ちょうし わる|feel unwell",
+      "二日酔い|ふつかよ|hangover",
+      "眠れない|ねむ|can't sleep",
+      "お風呂に入る|ふろ はい|to take a bath",
+      "温かい|あたた|warm",
+      "マッサージする||to massage",
+      "最近|さいきん|recently",
+      "ぬるい||warm",
+      "試す|ため|to try",
+      "飲みすぎる|の|to drink too much",
+      "けっこう||quite",
+      "それはいけませんね||That is not good.",
+      "どうしていますか||How do you deal with it?"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-16-3",
+     "words": [
+      "健康|けんこう|health",
+      "運動|うんどう|exercise",
+      "ジョギングする||to go jogging",
+      "走る|はし|to run",
+      "ウォーキングする||to go for a walk",
+      "歩く|ある|to walk",
+      "ヨガ||yoga",
+      "食生活|しょくせいかつ|eating habits",
+      "食べすぎる|た|to eat too much",
+      "睡眠|すいみん|sleep",
+      "チキンサラダ||chicken salad",
+      "ダイエットする||to go on a diet",
+      "気をつける|き|to be mindful",
+      "なるほど||I see."
+     ]
+    },
+    {
+     "id": "irodori-elementary1-16-4",
+     "words": [
+      "ノロウイルス||norovirus",
+      "食中毒|しょくちゅうどく|food poisoning",
+      "原因|げんいん|cause",
+      "予防法|よぼうほう|prevention method",
+      "腹痛|ふくつう|abdominal pain",
+      "おう吐|と|vomiting",
+      "下痢|げり|diarrhea",
+      "手洗い|てあら|hand washing",
+      "加熱|かねつ|(to) heat",
+      "増える|ふ|to spread",
+      "発生する|はっせい|to occur",
+      "貝|かい|shell",
+      "感染する|かんせん|to get infected",
+      "調理|ちょうり|(to) cook",
+      "予防する|よぼう|to prevent",
+      "うつす||to pass on",
+      "マスク||mask",
+      "うがい||gargling",
+      "予防接種|よぼうせっしゅ|vaccination"
+     ]
+    }
+   ],
+   "review": [
+    "頭|あたま|head",
+    "目|め|eye",
+    "口|くち|mouth",
+    "お腹|なか|stomach",
+    "足|あし|legs",
+    "痛い|いた|hurts",
+    "胃|い|stomach",
+    "温める|あたた|to warm up",
+    "飲む|の|to drink",
+    "薬|くすり|medicine",
+    "飲む|の|to take (e.g. take medicine)",
+    "ジム||gym",
+    "プール||swimming pool",
+    "泳ぐ|およ|to swim",
+    "早く|はや|early",
+    "起きる|お|to wake up",
+    "だいたい||about / around",
+    "トマトジュース||tomato juice",
+    "症状|しょうじょう|symptom"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-17",
+   "name": "初級1 L17",
+   "topics": [
+    {
+     "id": "irodori-elementary1-17-1",
+     "words": [
+      "上がる|あ|to come in",
+      "奥さん|おく|wife",
+      "息子|むすこ|son",
+      "お茶|ちゃ|Japanese tea",
+      "足をくずす|あし|to sit at ease",
+      "楽にする|らく|to make yourself at home",
+      "遊びに来る|あそ く|to come see me",
+      "ごめんください||Hello. / May I come in?",
+      "いらっしゃい||Welcome. / Come in.",
+      "ようこそ||Welcome.",
+      "おじゃまします||Excuse me for disturbing you.",
+      "お世話になっています|せわ|Thank you for everything you do.",
+      "こちらこそ||Same here.",
+      "ごちそうさまでした||Thank you for the meal.",
+      "おじゃましました||Sorry for having disturbed you."
+     ]
+    },
+    {
+     "id": "irodori-elementary1-17-2",
+     "words": [
+      "調味料|ちょうみりょう|seasoning",
+      "カップ||cup",
+      "キーホルダー||key holder",
+      "お守り|まも|amulet",
+      "絵葉書|えはがき|picture postcard",
+      "写真集|しゃしんしゅう|photo album / collection",
+      "飾り|かざ|decoration",
+      "人形|にんぎょう|doll",
+      "魔よけ|ま|talisman",
+      "ネパール||Nepal",
+      "ナンプラー||nam pla (Thai seasoning)",
+      "トゥロン||turon (Filipino confectionery)",
+      "スラ―ソー|ー|sra sor (Cambodian alcohol)",
+      "壁|かべ|wall",
+      "かける||to hang on (e.g. hang on a wall)",
+      "入って来る|はい く|to come in",
+      "悪い|わる|bad / evil",
+      "米|こめ|rice",
+      "お米|こめ|rice"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-17-3",
+     "words": [
+      "ピアス||earrings",
+      "マグカップ||mug",
+      "お母さん|かあ|(someone else's) mother",
+      "お兄さん|にい|(someone else's) elder brother",
+      "くれる||to be given",
+      "両親|りょうしん|parents",
+      "いいでしょう||Isn't it nice?",
+      "お父さん|とう|(someone else's) father",
+      "お姉さん|ねえ|(someone else's) elder sister",
+      "弟さん|おとうと|(someone else's) younger brother",
+      "妹さん|いもうと|(someone else's) younger sister",
+      "息子さん|むすこ|(someone else's) son",
+      "娘さん|むすめ|(someone else's) daughter",
+      "お宅|たく|home",
+      "おじゃまする||to visit",
+      "経験|けいけん|experience",
+      "よろしくお伝えください|つた|Please say hello."
+     ]
+    }
+   ],
+   "review": [
+    "うちの||my",
+    "お土産|みやげ|souvenir",
+    "コーヒー||coffee",
+    "ペン||pen",
+    "かばん||bag",
+    "バッグ||bag",
+    "タイ||Thailand",
+    "フィリピン||the Philippines",
+    "カンボジア||Cambodia",
+    "かける||to sprinkle",
+    "プレゼント||present",
+    "強い|つよ|strong",
+    "帽子|ぼうし|hat / cap",
+    "誕生日|たんじょうび|birthday",
+    "もらう||to receive",
+    "おしゃれ||stylish",
+    "すてき||nice",
+    "お子さん|こ|(someone else's) child"
+   ]
+  },
+  {
+   "id": "irodori-elementary1-18",
+   "name": "初級1 L18",
+   "topics": [
+    {
+     "id": "irodori-elementary1-18-1",
+     "words": [
+      "結婚|けっこん|(to) marry",
+      "出産|しゅっさん|childbirth",
+      "生まれる|う|to be born",
+      "合格|ごうかく|(to) pass",
+      "男の子|おとこ こ|boy",
+      "女の子|おんな こ|girl",
+      "決める|き|to decide",
+      "考える|かんが|to think",
+      "ご結婚|けっこん|(your) marriage",
+      "私たち|わたし|we",
+      "うれしい||glad",
+      "相手|あいて|spouse",
+      "お祝い|いわ|gift",
+      "ごちそうする||to treat a meal",
+      "きっと||surely",
+      "あげる||to give",
+      "楽しみですね|たの|That sounds exciting.",
+      "おめでとうございます||Congratulations.",
+      "お幸せに|しあわ|Wish you all the happiness."
+     ]
+    },
+    {
+     "id": "irodori-elementary1-18-2",
+     "words": [
+      "フォトフレーム||photo frame",
+      "時計|とけい|watch",
+      "アクセサリー||accessory",
+      "ハンカチ||handkerchief",
+      "ケーキ||cake",
+      "ギフトカード||gift card",
+      "帰国|きこく|(to) return to one's country",
+      "さびしい||be missed",
+      "送別会|そうべつかい|farewell party",
+      "呼ぶ|よ|to call",
+      "予約する|よやく|to make a reservation",
+      "思い出|おも で|memories",
+      "残る|のこ|to stay",
+      "思う|おも|to think",
+      "予算|よさん|budget",
+      "参加者|さんかしゃ|participants",
+      "それなら||if so",
+      "デジタルフォトフレーム||digital photo frame",
+      "選ぶ|えら|to choose"
+     ]
+    },
+    {
+     "id": "irodori-elementary1-18-3",
+     "words": [
+      "それでは||now",
+      "あいさつ||speech",
+      "はじめ||at first",
+      "友だちができる|とも|to make friends",
+      "大切にする|たいせつ|to take good care",
+      "飾る|かざ|to display",
+      "私のこと|わたし|about ～ (e.g. about me)",
+      "お元気で|げんき|Take care.",
+      "乾杯|かんぱい|Cheers.",
+      "お世話になりました|せわ|Thank you for everything you have done for me.",
+      "元気でいてください|げんき|Please take care of yourself.",
+      "メッセージ||message",
+      "とうとう||finally",
+      "30代|さんじゅうだい|～ s (e.g. 30s)",
+      "歌う|うた|to sing",
+      "踊る|おど|to dance",
+      "サービス||service",
+      "家庭|かてい|home / household",
+      "いつまでも||for many years to come",
+      "いなくなる||to leave",
+      "がんばってください||Good luck."
+     ]
+    }
+   ],
+   "review": [
+    "ネクタイ||necktie",
+    "忘れる|わす|to forget"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-01",
+   "name": "初級2 L1",
+   "topics": [
+    {
+     "id": "irodori-elementary2-01-1",
+     "words": [
+      "パート||part-time worker",
+      "中国出身|ちゅうごくしゅっしん|from ～ (e.g. from China)",
+      "手続き|てつづ|procedure",
+      "何でも|なん|anything",
+      "私でよかったら|わたし|if ～ is okay / acceptable (e.g. if you're okay with me)",
+      "いつでも||anytime",
+      "担当|たんとう|in charge",
+      "申す|もう|to be called",
+      "一生懸命|いっしょうけんめい|as hard as one can",
+      "がんばる||to work hard",
+      "J-POP|ジェーポップ|Japanese pop music",
+      "がんばります||I will do my best."
+     ]
+    },
+    {
+     "id": "irodori-elementary2-01-2",
+     "words": [
+      "方角|ほうがく|direction",
+      "北|きた|north",
+      "東|ひがし|east",
+      "南|みなみ|south",
+      "西|にし|west",
+      "自然|しぜん|nature",
+      "島|しま|island",
+      "森|もり|forest",
+      "ジャングル||jungle",
+      "草原|そうげん|grassland",
+      "砂漠|さばく|desert",
+      "高原|こうげん|plateau",
+      "首都|しゅと|capital",
+      "観光地|かんこうち|tourist destination",
+      "モンゴル||Mongolia",
+      "のんびりしている||easygoing",
+      "畑|はたけ|plantation",
+      "観光客|かんこうきゃく|tourist",
+      "大勢|おおぜい|many",
+      "お客さん|きゃく|visitors",
+      "テント||tent",
+      "違います|ちが|That's not so.",
+      "自己紹介|じこしょうかい|self-introduction",
+      "猫|ねこ|cat"
+     ]
+    }
+   ],
+   "review": [
+    "主任|しゅにん|chief",
+    "いちばん||the most (superlative)",
+    "長い|なが|long",
+    "生活|せいかつ|life",
+    "いろいろ||various",
+    "呼ぶ|よ|to call / to address",
+    "川|かわ|river",
+    "都会|とかい|city"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-02",
+   "name": "初級2 L2",
+   "topics": [
+    {
+     "id": "irodori-elementary2-02-1",
+     "words": [
+      "髪|かみ|hair",
+      "髪が長い|かみ なが|long-haired",
+      "髪が短い|かみ みじか|short-haired",
+      "背|せ|height",
+      "背が高い|せ たか|tall",
+      "座る|すわ|to sit",
+      "立つ|た|to stand",
+      "かぶる||to wear (e.g. wear a hat)",
+      "する||to wear (e.g.wear earrings)",
+      "着る|き|to wear (a dress)",
+      "はく||to wear (e.g. wear shoes)",
+      "めがね||glasses / spectacles",
+      "かける||to wear (e.g. wear glasses)",
+      "ひげ||beard",
+      "はやす||to have (e.g. have a beard)",
+      "赤い|あか|red",
+      "黄色い|きいろ|yellow",
+      "男の人|おとこ ひと|man",
+      "ジャンパー||zip-up jacket",
+      "ほら||Look!"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-02-2",
+     "words": [
+      "きびしい||strict",
+      "こわい||scary",
+      "まじめ||sincere",
+      "元気|げんき|energetic",
+      "孫|まご|grandchild",
+      "この間|あいだ|the other day",
+      "赤ちゃん|あか|baby",
+      "泣く|な|to cry",
+      "今度|こんど|this time",
+      "見た目|み め|appearance",
+      "遅くまで|おそ|until late",
+      "心配|しんぱい|concerning"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-02-3",
+     "words": [
+      "歌|うた|singing",
+      "演技|えんぎ|acting",
+      "ダンス||dance / dancing",
+      "歌手|かしゅ|singer",
+      "だれか||anyone",
+      "引退する|いんたい|to retire",
+      "今でも|いま|even now",
+      "俳優|はいゆう|actor",
+      "そんな||such",
+      "きっかけ||original motivation",
+      "映画祭|えいがさい|film festival",
+      "世界中|せかいじゅう|around the world",
+      "ファン||fan",
+      "まず||first of all",
+      "金色|きんいろ|golden",
+      "驚く|おどろ|to be surprised",
+      "明るい|あか|bright",
+      "びっくりする||to be shocked",
+      "できれば||if possible"
+     ]
+    }
+   ],
+   "review": [
+    "ピアス||earrings",
+    "ワンピース||dress",
+    "シャツ||shirt",
+    "ズボン||trousers",
+    "白い|しろ|white",
+    "青い|あお|blue",
+    "黒い|くろ|black",
+    "やさしい||kind / friendly",
+    "忙しい|いそが|busy",
+    "恋人|こいびと|boyfriend / girlfriend",
+    "かっこいい||cool",
+    "上手|じょうず|well / good at",
+    "ハイキング||hiking"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-03",
+   "name": "初級2 L3",
+   "topics": [
+    {
+     "id": "irodori-elementary2-03-1",
+     "words": [
+      "定食|ていしょく|set meal",
+      "日替わり|ひが|daily special",
+      "大盛り|おおも|large serving",
+      "おかわり自由|じゆう|free refill",
+      "平日|へいじつ|weekday",
+      "平日のみ|へいじつ|～ only (e.g. only on weekdays)",
+      "ホット||hot",
+      "アイス||iced"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-03-2",
+     "words": [
+      "だめ||cannot have / stand",
+      "ナッツ||nuts",
+      "ねぎ||bunching onion",
+      "みりん||mirin (sweet cooking sake)",
+      "宗教|しゅうきょう|religion",
+      "宗教上|しゅうきょうじょう|in terms of ～ (e.g. because of my religion)",
+      "ベジタリアン||vegetarian",
+      "豆腐|とうふ|tofu",
+      "注文する|ちゅうもん|to order",
+      "飲める|の|can drink",
+      "メニュー||menu",
+      "食べられる|た|can eat",
+      "ほかの||other",
+      "わさび抜き|ぬ|no ～ (e.g. no wasabi)",
+      "そっか||I see. (a very casual way of saying そうですか）"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-03-3",
+     "words": [
+      "カウンター||counter",
+      "座敷|ざしき|zashiki (tatami seating)",
+      "会計|かいけい|cash register / payment",
+      "お会計|かいけい|cash register / payment",
+      "レジ||cash register",
+      "禁煙|きんえん|no smoking",
+      "2名|にめい|～ people / ～ person(s) (e.g. 2 people)",
+      "当店|とうてん|our restaurant",
+      "全面|ぜんめん|entirely",
+      "決まる|き|to make a decision",
+      "おすすめ||recommendation / specialty",
+      "人気がある|にんき|popular",
+      "フライ||furai (deep-fried food)",
+      "ミックスフライ||assorted fried food",
+      "量|りょう|amount",
+      "普通|ふつう|regular",
+      "先に|さき|first",
+      "別々|べつべつ|separate (bills)",
+      "クーポン||coupon",
+      "次回|じかい|next time",
+      "それにします||I'll have that.",
+      "お会計お願いします|かいけい ねが|Could we have the check please?",
+      "別々でお願いします|べつべつ ねが|We'd like to pay separately.",
+      "日にち|ひ|date",
+      "お日にち|ひ|date",
+      "まちがい||mistake",
+      "失礼しました|しつれい|Sorry about that.",
+      "有効期限|ゆうこうきげん|expiration date"
+     ]
+    }
+   ],
+   "review": [
+    "材料|ざいりょう|ingredient",
+    "豚肉|ぶたにく|pork",
+    "牛肉|ぎゅうにく|beef",
+    "カニ||crab",
+    "わさび||wasabi (Japanese horseradish)",
+    "理由|りゆう|reason",
+    "アレルギー||allergy",
+    "自転車|じてんしゃ|bicycle",
+    "来る|く|to come",
+    "テーブル||table",
+    "半額|はんがく|half-off / half price"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-04",
+   "name": "初級2 L4",
+   "topics": [
+    {
+     "id": "irodori-elementary2-04-1",
+     "words": [
+      "本物|ほんもの|authentic",
+      "彼女|かのじょ|girlfriend",
+      "ベトナム料理|りょうり|Vietnamese cuisine",
+      "土地|とち|local",
+      "おれ||I (usually used by a male person)",
+      "看板|かんばん|sign",
+      "この辺|へん|around here",
+      "新しく|あたら|newly",
+      "できる||to be newly opened (e.g. the store has been newly opened)",
+      "地図|ちず|map",
+      "送る|おく|to send",
+      "このあたり||near here",
+      "夫婦|ふうふ|married couple",
+      "知りませんでした|し|I did not know."
+     ]
+    },
+    {
+     "id": "irodori-elementary2-04-2",
+     "words": [
+      "食べ方|た かた|how to eat",
+      "つける||to dip (e.g. dip in the sauce)",
+      "巻く|ま|to roll",
+      "のせる||to put on top",
+      "むく||to peel",
+      "混ぜそば|ま|mixed soba",
+      "トマト||tomato",
+      "手巻きずし|てま|temaki-zushi (hand-rolled sushi)",
+      "焼きいも|や|yaki-imo (baked sweet potato)",
+      "味がついている|あじ|seasoned",
+      "つゆ||dipping sauce",
+      "そのまま||as is",
+      "のり||seaweed",
+      "皮|かわ|skin (e.g. tomato skin)"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-04-3",
+     "words": [
+      "一度に|いちど|at once",
+      "そんなに||so much",
+      "しゃぶしゃぶ||shabu shabu (hot pot)",
+      "こうやって||like this",
+      "味がない|あじ|tasteless",
+      "ポン酢|ず|ponzu vinegar",
+      "ごまだれ||sesame sauce",
+      "白菜|はくさい|Chinese cabbage"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-04-4",
+     "words": [
+      "スパイス||spice",
+      "油|あぶら|oil",
+      "切る|き|to cut",
+      "煮る|に|to simmer / to stew",
+      "ゆでる||to boil",
+      "蒸す|む|to steam",
+      "いためる||to fry",
+      "揚げる|あ|to deep-fry",
+      "餃子|ぎょうざ|stuffed dumpling",
+      "家庭料理|かていりょうり|home-cooked dish",
+      "フェイジョアーダ||feijoada (Brazilian dish)",
+      "モモ||momo (Nepalese dish)",
+      "ガドガド||gado gado (Indonesian dish)",
+      "麻花|マーホア|mahua (Chinese confectionery)",
+      "中国|ちゅうごく|China",
+      "豆|まめ|bean",
+      "ピーナッツソース||peanut sauce",
+      "皮|かわ|wrapper (e.g. gyoza wrapper)",
+      "ゆで卵|たまご|boiled egg",
+      "甘辛い|あまから|sweet and spicy",
+      "固い|かた|hard"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-04-5",
+     "words": [
+      "どれも||any",
+      "定食屋|ていしょくや|～ store / restaurant (e.g. restaurant specializing in Japanese-style set meals)",
+      "ボリューム||amount",
+      "満足|まんぞく|satisfactory",
+      "おばちゃん||middle-aged woman",
+      "リーズナブル||reasonable",
+      "値段|ねだん|price",
+      "その他|た|others"
+     ]
+    }
+   ],
+   "review": [
+    "量|りょう|amount",
+    "とり||chicken",
+    "食事|しょくじ|meal / eating",
+    "混ぜる|ま|to mix",
+    "かける||to pour over / to sprinkle (e.g. pour the sauce over)",
+    "入れる|い|to put in / to add",
+    "シュウマイ||shumai (Chinese meat dumpling)",
+    "天ぷら|てん|tempura",
+    "しょうゆ||soy sauce",
+    "調味料|ちょうみりょう|seasoning",
+    "砂糖|さとう|sugar",
+    "こしょう||pepper",
+    "ソース||sauce",
+    "たれ||tare (dipping sauce)",
+    "調理方法|ちょうりほうほう|cooking instructions",
+    "焼く|や|to grill / to cook",
+    "サラダ||salad",
+    "小麦粉|こむぎこ|flour"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-05",
+   "name": "初級2 L5",
+   "topics": [
+    {
+     "id": "irodori-elementary2-05-1",
+     "words": [
+      "豊か|ゆた|abundant",
+      "遊ぶ|あそ|to have fun",
+      "海外|かいがい|overseas",
+      "北海道|ほっかいどう|Hokkaido",
+      "沖縄|おきなわ|Okinawa",
+      "新鮮|しんせん|fresh",
+      "ウニ||sea urchin",
+      "シュノーケリング||snorkeling",
+      "番組|ばんぐみ|program",
+      "いつか||one day",
+      "やっぱり||as expected",
+      "ラッシュ||rush hour"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-05-2",
+     "words": [
+      "ボート||boat",
+      "サイクリング||cycling",
+      "遊園地|ゆうえんち|amusement park",
+      "行き先|い さき|destination",
+      "湖|みずうみ|lake",
+      "レンタサイクル||bicycle rentals",
+      "出発する|しゅっぱつ|to depart",
+      "ごめんなさい||Sorry."
+     ]
+    },
+    {
+     "id": "irodori-elementary2-05-3",
+     "words": [
+      "泊まる|と|to stay",
+      "旅館|りょかん|Japanese inn",
+      "民宿|みんしゅく|private lodging",
+      "交通手段|こうつうしゅだん|means of transportation",
+      "スキー板|いた|skis",
+      "スキーウェア||skiwear",
+      "手袋|てぶくろ|gloves",
+      "サングラス||sunglasses",
+      "水着|みずぎ|swimsuit",
+      "日光|にっこう|Nikko",
+      "紅葉|こうよう|autumn leaves",
+      "かなり||quite",
+      "厚い|あつ|thick / heavy",
+      "上着|うわぎ|jacket",
+      "奈良|なら|Nara"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-05-4",
+     "words": [
+      "宿|やど|inn",
+      "時期|じき|season",
+      "混む|こ|to be crowded",
+      "計画|けいかく|plan",
+      "立てる|た|to make (e.g. put together a plan)",
+      "調べる|しら|to check",
+      "富山|とやま|Toyama",
+      "くわしい||know in details",
+      "回転ずし|かいてん|conveyor belt sushi",
+      "並ぶ|なら|to line up",
+      "長野|ながの|Nagano",
+      "日焼けする|ひや|to get a suntan",
+      "スキー||ski",
+      "スキー場|じょう|ski resort",
+      "こっち||here (a casual way of saying こちら)"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-05-5",
+     "words": [
+      "オルゴール||music box",
+      "美術館|びじゅつかん|art museum",
+      "ロープウェイ||ropeway",
+      "そば||next to ～ (e.g. next to the lake)",
+      "日帰り|ひがえ|day trip",
+      "寄る|よ|to stop by",
+      "意外に|いがい|surprisingly",
+      "楽しむ|たの|to enjoy"
+     ]
+    }
+   ],
+   "review": [
+    "自然|しぜん|nature",
+    "暖かい|あたた|warm",
+    "混んでいる|こ|crowded",
+    "観光客|かんこうきゃく|tourist",
+    "人気がある|にんき|popular",
+    "一日中|いちにちじゅう|all day long",
+    "水族館|すいぞくかん|aquarium",
+    "温泉|おんせん|hot spring",
+    "先輩|せんぱい|senior co-worker / senior colleague",
+    "旅行|りょこう|travel",
+    "ホテル||hotel",
+    "バス||bus",
+    "電車|でんしゃ|train",
+    "船|ふね|ship",
+    "飛行機|ひこうき|plane",
+    "車|くるま|car",
+    "準備する|じゅんび|to prepare",
+    "小さな|ちい|small",
+    "撮る|と|to take (a photo, video)",
+    "露天風呂|ろてんぶろ|open-air bath"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-06",
+   "name": "初級2 L6",
+   "topics": [
+    {
+     "id": "irodori-elementary2-06-1",
+     "words": [
+      "遅れ|おく|delay",
+      "約|やく|about (e.g. about 10 minutes)",
+      "運転見合わせ|うんてんみあ|suspended",
+      "ゆば||yuba (tofu skin)",
+      "外国|がいこく|foreign country",
+      "1泊|いっぱく|～ night(s) stay (e.g. one-night stay)",
+      "名物|めいぶつ|local specialty",
+      "指定席|していせき|reserved seat",
+      "自由席|じゆうせき|non-reserved seat",
+      "発車する|はっしゃ|to depart",
+      "到着する|とうちゃく|to arrive",
+      "特急|とっきゅう|limited express",
+      "9両|きゅうりょう|～ -car train (e.g. nine-car train)",
+      "順|じゅん|in order of",
+      "グリーン車|しゃ|green car (=first class car)",
+      "乗車|じょうしゃ|get on a train",
+      "ご乗車|じょうしゃ|get on a train",
+      "壊れる|こわ|to break",
+      "信号故障|しんごうこしょう|signal failure",
+      "アナウンス||announcement",
+      "困る|こま|to be troubled",
+      "何て言ってましたか|なん い|What was it saying?",
+      "人身事故|じんしんじこ|fatal or serious accident"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-06-2",
+     "words": [
+      "残念|ざんねん|disappointing",
+      "よかった||It was good.",
+      "大阪|おおさか|Osaka",
+      "串カツ|くし|kushi-katsu (skewered cutlet)",
+      "たこ焼き|や|takoyaki (octopus dumpling balls)",
+      "登る|のぼ|to go up",
+      "空|そら|sky",
+      "ウミネコ||black-tailed gull",
+      "あの辺|へん|around there",
+      "ケーブルカー||cable car",
+      "リス||squirrel",
+      "だから||that is why",
+      "あきらめる||to give up",
+      "頂上|ちょうじょう|summit",
+      "町並み|まちな|streetscape",
+      "花畑|はなばたけ|field of flowers",
+      "イルミネーション||illumination",
+      "ショー||show",
+      "滝|たき|waterfalls",
+      "きらきら||sparkling",
+      "光る|ひか|to shine",
+      "インスタントラーメン||instant noodles",
+      "描く|か|to draw (a picture)"
+     ]
+    }
+   ],
+   "review": [
+    "乗り換える|の か|to transfer",
+    "事故|じこ|accident",
+    "信号|しんごう|traffic lights",
+    "感動する|かんどう|to be deeply moved",
+    "気持ちいい|きも|refreshing",
+    "疲れる|つか|to get tired",
+    "びっくりする||to be shocked",
+    "驚く|おどろ|to be surprised",
+    "こわい||scary",
+    "鳥|とり|bird",
+    "あげる||to give",
+    "つり||fishing",
+    "歩く|ある|to walk",
+    "泊まる|と|to stay"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-07",
+   "name": "初級2 L7",
+   "topics": [
+    {
+     "id": "irodori-elementary2-07-1",
+     "words": [
+      "おみこし||portable shrine",
+      "かつぐ||to carry over the shoulder",
+      "海岸|かいがん|beach",
+      "拾う|ひろ|to pick up",
+      "出る|で|to be running (e.g. the water is running)",
+      "地震|じしん|earthquake",
+      "火事|かじ|fire",
+      "訓練|くんれん|drill",
+      "断水|だんすい|water outage (to cut off the water)",
+      "水道工事|すいどうこうじ|water-service work",
+      "濁る|にご|to become cloudy (e.g. the water becomes cloudy)",
+      "使用する|しよう|to use",
+      "防災|ぼうさい|disaster preparedness",
+      "小学校|しょうがっこう|elementary school"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-07-2",
+     "words": [
+      "校庭|こうてい|school field",
+      "雨天|うてん|rain",
+      "場合|ばあい|in case of",
+      "条件|じょうけん|conditions",
+      "運動靴|うんどうぐつ|athletic shoes",
+      "動きやすい|うご|easy-to-move around",
+      "はっぴ||happi coat",
+      "貸し出し|か だ|rental",
+      "希望|きぼう|wish",
+      "申し込む|もう こ|to sign up",
+      "延期する|えんき|to postpone",
+      "持ち物|も もの|what to bring",
+      "汚れる|よご|to get dirty",
+      "軍手|ぐんて|cotton work gloves"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-07-3",
+     "words": [
+      "ガス||gas",
+      "点検|てんけん|inspection",
+      "フリーマーケット||flea market",
+      "祭り|まつ|festival",
+      "お祭り|まつ|festival",
+      "寄付|きふ|donation",
+      "お願い|ねが|request",
+      "花火大会|はなびたいかい|fireworks display",
+      "今月|こんげつ|this month",
+      "ポスト||mailbox",
+      "ガス会社|がいしゃ|gas company",
+      "封筒|ふうとう|envelope",
+      "手紙|てがみ|letter",
+      "中止|ちゅうし|cancel",
+      "2回目|にかいめ|the ～th (e.g. the second)",
+      "食器|しょっき|tableware",
+      "おもちゃ||toy"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-07-4",
+     "words": [
+      "販売会|はんばいかい|marketing event",
+      "カラオケ大会|たいかい|karaoke competition",
+      "ブラスバンド||brass band",
+      "演奏|えんそう|musical performance",
+      "踊り|おど|dance",
+      "道の駅|みち えき|Michi-no-eki (roadside stations)",
+      "市民センター|しみん|civic center",
+      "開催する|かいさい|to hold",
+      "入場券|にゅうじょうけん|entrance ticket",
+      "販売中|はんばいちゅう|on sale",
+      "明日|あす|tomorrow",
+      "行う|おこな|to do",
+      "見学|けんがくする|(to) observe",
+      "本日|ほんじつ|today",
+      "開く|ひら|to hold",
+      "予定する|よてい|to be scheduled",
+      "地元|じもと|local",
+      "農家|のうか|farmer",
+      "生産する|せいさん|to produce",
+      "盆踊り|ぼんおど|Bon Odori dance",
+      "輪になる|わ|to form a circle",
+      "音楽に合わせて|おんがく あ|along to the ～ (e.g. to the music)",
+      "だれでも||anyone",
+      "娘たち|むすめ|plural for people (e.g. my daughters)",
+      "1人で|ひとり|by oneself"
+     ]
+    }
+   ],
+   "review": [
+    "ごみ||garbage",
+    "来月|らいげつ|next month",
+    "間|あいだ|between (e.g. between 2 p.m. and 3 p.m.)",
+    "広場|ひろば|plaza / square",
+    "コンサート||concert",
+    "練習|れんしゅう|practice",
+    "公民館|こうみんかん|local community center"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-08",
+   "name": "初級2 L8",
+   "topics": [
+    {
+     "id": "irodori-elementary2-08-1",
+     "words": [
+      "イベント会場|かいじょう|event venue",
+      "屋台|やたい|food stalls",
+      "ステージ||stage",
+      "パフォーマンス||performance",
+      "観光紹介|かんこうしょうかい|tourist information corner",
+      "スピーチコンテスト||speech contest",
+      "カラオケ||karaoke",
+      "世界|せかい|world",
+      "遊び|あそ|game",
+      "ファッションショー||fashion show",
+      "スタンプラリー||stamp collecting",
+      "国際交流|こくさいこうりゅう|international exchange",
+      "民族衣装|みんぞくいしょう|traditional dress",
+      "やっている||holding",
+      "まだ||still",
+      "つきあたり||at the end of",
+      "無理ですか|むり|Is there no way?",
+      "さあ||Hmmm. (expresses you are not very sure about something)"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-08-2",
+     "words": [
+      "中学生|ちゅうがくせい|junior high school student",
+      "プロ||professional",
+      "遠慮する|えんりょ|to be asked not to",
+      "出る|で|to participate in (e.g. participate in a karaoke competition)",
+      "参加費|さんかひ|entry fee",
+      "優勝する|ゆうしょう|to win first prize",
+      "賞品|しょうひん|award",
+      "出る|で|to be offered (e.g. awards are offered)",
+      "楽器|がっき|musical instrument",
+      "曲|きょく|song",
+      "相談する|そうだん|to consult",
+      "申込書|もうしこみしょ|application form",
+      "必要事項|ひつようじこう|necessary information",
+      "申し込み|もう こ|application / registration",
+      "先着順|せんちゃくじゅん|first-come and first-served basis",
+      "順番に|じゅんばん|in order"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-08-3",
+     "words": [
+      "動画|どうが|video",
+      "撮影|さつえい|photography / filming",
+      "飲食|いんしょく|eating and drinking",
+      "販売|はんばい|selling",
+      "携帯電話|けいたいでんわ|mobile phone",
+      "公園内|こうえんない|inside ～ (e.g. inside the park)",
+      "協力|きょうりょく|(to) cooperate",
+      "電源|でんげん|power",
+      "マナーモード||silent mode",
+      "設定する|せってい|to set",
+      "通話|つうわ|(to) talk on the phone",
+      "持ち込み|も こ|bring in",
+      "禁止|きんし|prohibited",
+      "ロビー||lobby",
+      "ロールケーキ||roll cake",
+      "終了する|しゅうりょう|to end",
+      "個数|こすう|quantity",
+      "限られている|かぎ|limited",
+      "列|れつ|line",
+      "太鼓|たいこ|drums",
+      "たたく||to beat",
+      "来年|らいねん|next year"
+     ]
+    }
+   ],
+   "review": [
+    "合気道|あいきどう|aikido",
+    "入場料|にゅうじょうりょう|admission fee / entry fee",
+    "受け付け|う つ|reception",
+    "あっち||over there",
+    "たぶん||probably",
+    "切る|き|to turn off (e.g. turn the power off)"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-09",
+   "name": "初級2 L9",
+   "topics": [
+    {
+     "id": "irodori-elementary2-09-1",
+     "words": [
+      "行事|ぎょうじ|event",
+      "正月|しょうがつ|New Year's Day",
+      "お正月|しょうがつ|New Year's Day",
+      "成人の日|せいじん ひ|Coming-of-Age Day",
+      "ひな祭り|まつ|Hinamatsuri (Doll Festival)",
+      "こどもの日|ひ|Kodomo-no-hi (Children's Day)",
+      "七夕|たなばた|Tanabata (Star Festival)",
+      "クリスマス||Christmas",
+      "式|しき|ceremony",
+      "市長|しちょう|city mayor",
+      "話|はなし|speech",
+      "笹の葉|ささ は|bamboo leaf",
+      "つける||to attach (e.g. attach decorations)",
+      "着物|きもの|kimono (traditional Japanese clothing)",
+      "ちらしずし||chirashi-zushi (sushi rice decorated with toppings)",
+      "デートする||to go out on a date"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-09-2",
+     "words": [
+      "短冊|たんざく|tanzaku (paper strip used on Tanabata)",
+      "願い事|ねが ごと|wish",
+      "甘酒|あまざけ|amazake (a sweet drink made from rice)",
+      "こうして||like this",
+      "お米|こめ|rice",
+      "アルコール||alcohol",
+      "若い|わか|young",
+      "お祝いする|いわ|to celebrate",
+      "成人式|せいじんしき|Coming-of-Age ceremony",
+      "おしゃれをする||to dress up",
+      "中学校|ちゅうがっこう|junior high school",
+      "盛り上がる|も あ|to have a blast",
+      "フライドチキン||fried chicken",
+      "必ず|かなら|always",
+      "過ごす|す|to spend"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-09-3",
+     "words": [
+      "DVD|ディーブイディー|DVD",
+      "実家|じっか|parents' home",
+      "お年玉|としだま|otoshidama (New Year's gift money)",
+      "乗り物|の もの|ride",
+      "今年|ことし|this year",
+      "親戚|しんせき|relative",
+      "集まる|あつ|to get together",
+      "毎年|まいとし|every year",
+      "甥|おい|nephew",
+      "姪|めい|niece",
+      "あけましておめでとうございます||Happy New Year."
+     ]
+    },
+    {
+     "id": "irodori-elementary2-09-4",
+     "words": [
+      "田舎|いなか|hometown (in the countryside)",
+      "特別|とくべつ|special",
+      "断食|だんじき|fasting",
+      "断食明け|だんじきあ|after ～ (e.g. after fasting)",
+      "旧暦|きゅうれき|old lunar calendar",
+      "キリスト教|きょう|Christianity / Christian",
+      "水かけ祭り|みず まつ|Water Festival (Thai festival)",
+      "年|とし|year",
+      "年によって|とし|depending on ～ (e.g. depending on the year)",
+      "春節|しゅんせつ|Lunar New Year (the new year in the lunar calendar)",
+      "ソンクラーン||Songkran (Thai New Year)",
+      "レバラン||Lebaran (Islamic festival)",
+      "海外旅行|かいがいりょこう|overseas trip",
+      "かけ合う|あ|to throw / to splash on each other",
+      "クトゥパット||ketupat (Indonesian food: rice wrapped in palm leaf)"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-09-5",
+     "words": [
+      "豚|ぶた|pig",
+      "丸焼き|まるや|whole roast",
+      "クッキー||cookie",
+      "大切|たいせつ|important",
+      "どんなふうに||how",
+      "祝う|いわ|to celebrate",
+      "赤|あか|red",
+      "おめでたい||celebratory",
+      "色|いろ|color",
+      "イスラム教|きょう|Islam",
+      "ラマダン||Ramadan",
+      "例えば|たと|for example",
+      "飾りつけ|かざ|decorations",
+      "半分|はんぶん|half",
+      "餅つき|もち|rice cake pounding",
+      "当日|とうじつ|on the day",
+      "味わう|あじ|to taste",
+      "伝統的|でんとうてき|traditional",
+      "文化|ぶんか|culture",
+      "感想|かんそう|impressions",
+      "語る|かた|to talk",
+      "昨年|さくねん|last year",
+      "遊ぼう|あそ|let's hang out"
+     ]
+    }
+   ],
+   "review": [
+    "季節|きせつ|season",
+    "チキン||chicken",
+    "飾り|かざ|decoration",
+    "書く|か|to write",
+    "ごろごろする||to laze around",
+    "祭り|まつ|festival",
+    "飾る|かざ|to display",
+    "パーティー||party",
+    "歌う|うた|to sing",
+    "踊る|おど|to dance",
+    "お金|かね|money",
+    "お祝い|いわ|celebration",
+    "赤い|あか|red",
+    "餃子|ぎょうざ|stuffed dumpling",
+    "大人|おとな|adult"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-10",
+   "name": "初級2 L10",
+   "topics": [
+    {
+     "id": "irodori-elementary2-10-1",
+     "words": [
+      "葬式|そうしき|funeral",
+      "お葬式|そうしき|funeral",
+      "スーツ||suits",
+      "暗い|くら|dark",
+      "地味|じみ|conservative in a dark color",
+      "香典|こうでん|condolence money for a funeral",
+      "お香典|こうでん|condolence money for a funeral",
+      "香典袋|こうでんぶくろ|envelope for condolence money",
+      "お葬式用|そうしきよう|for ～ (e.g. for funerals)",
+      "披露宴|ひろうえん|reception banquet",
+      "招待状|しょうたいじょう|invitation letter",
+      "だったら||if so",
+      "カジュアル||casual",
+      "感じ|かん|appearance",
+      "白|しろ|white",
+      "花嫁|はなよめ|bride",
+      "見舞い|みま|get-well visit"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-10-2",
+     "words": [
+      "お見舞い|みま|get-well visit",
+      "同僚|どうりょう|co-worker",
+      "骨|ほね|bone",
+      "折る|お|to break (e.g. break a bone)",
+      "入院する|にゅういん|to admit to hospital",
+      "鉢植え|はちう|container-grown plant",
+      "イメージ||image",
+      "花束|はなたば|flower bouquet",
+      "本人|ほんにん|the person",
+      "まあ||Wow! (expresses surprise or deep emotion)",
+      "あら||Oh my! (expresses mild surprise)",
+      "どうすればいいですか||What should I do?",
+      "新築祝い|しんちくいわ|housewarming",
+      "習慣|しゅうかん|custom",
+      "全員|ぜんいん|everyone",
+      "くり返す|かえ|to repeat"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-10-3",
+     "words": [
+      "流す|なが|to flush",
+      "捨てる|す|to throw away",
+      "電話|でんわ|phone",
+      "片付ける|かたづ|to clean up",
+      "掃除の人|そうじ ひと|cleaner",
+      "不思議|ふしぎ|strange",
+      "めんどくさい||bothersome",
+      "まじめ||serious",
+      "まねをする||to imitate",
+      "ルール||rules",
+      "守る|まも|to follow (e.g. follow the rules)",
+      "貼り紙|は がみ|sign",
+      "つまる||to clog",
+      "それじゃあ||then",
+      "臭い|くさ|smells bad",
+      "普通に|ふつう|normally",
+      "食べ終わる|た お|to finish ～ (e.g. finish eating)",
+      "席|せき|seat",
+      "確かにねえ|たし|That's very true.",
+      "どうしてかなあ||I wonder why?"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-10-4",
+     "words": [
+      "のどが渇く|かわ|to get thirsty",
+      "かご||basket",
+      "空|から|empty",
+      "ボトル||bottle",
+      "そうしたら||and then",
+      "怒る|おこ|to get angry",
+      "ちゃんと||properly",
+      "店長|てんちょう|store manager",
+      "泥棒|どろぼう|thief",
+      "あとから||afterwards",
+      "どうしたの||What's wrong?",
+      "そうなの||Is that really true…",
+      "そうかなあ||I'm not so sure. (expresses that the speaker is disagreeing with the other person)"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-10-5",
+     "words": [
+      "だんだん||gradually",
+      "気に入る|き い|to come to like",
+      "直接|ちょくせつ|directly",
+      "お金を取る|かね と|to charge money",
+      "ひどい||terrible",
+      "信じられない|しん|unbelievable",
+      "信じる|しん|to believe",
+      "チップ||tip",
+      "どちらでもない||neither"
+     ]
+    }
+   ],
+   "review": [
+    "ジャケット||jacket",
+    "待つ|ま|to wait",
+    "ごみ箱|ばこ|garbage can",
+    "もちろん||of course",
+    "うるさい||loud / noisy",
+    "イメージ||impression / image",
+    "袋|ふくろ|bag"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-11",
+   "name": "初級2 L11",
+   "topics": [
+    {
+     "id": "irodori-elementary2-11-1",
+     "words": [
+      "青|あお|blue",
+      "緑|みどり|green",
+      "黄色|きいろ|yellow",
+      "黒|くろ|black",
+      "ベージュ||beige",
+      "ピンク||pink",
+      "茶色|ちゃいろ|brown",
+      "グレー||gray",
+      "カーキ||khaki",
+      "XL|エックスエル|extra large",
+      "フリー||one size / one size fits all",
+      "245㎝|にじゅうよんてんごセンチ|～ cm (e.g. 24.5 cm)",
+      "ただいま||currently",
+      "全品|ぜんぴん|all items",
+      "10%オフ|じゅっパーセント|～% off (e.g. 10% off)",
+      "セーター||sweater",
+      "試着室|しちゃくしつ|fitting room",
+      "派手|はで|flashy",
+      "試着|しちゃく|(to) try on"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-11-2",
+     "words": [
+      "駐輪場|ちゅうりんじょう|bicycle parking area",
+      "レシート||receipt",
+      "救急車|きゅうきゅうしゃ|ambulance",
+      "盗む|ぬす|to steal",
+      "停める|と|to park",
+      "移動する|いどう|to move to",
+      "急に|きゅう|suddenly",
+      "ソファ||sofa",
+      "さっき||a short while ago",
+      "もしかしたら||maybe",
+      "とる||to steal",
+      "ポイントカード||point card",
+      "スタンプ||stamp",
+      "押す|お|to put (e.g. put a stamp)"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-11-3",
+     "words": [
+      "特徴|とくちょう|feature",
+      "機種|きしゅ|model",
+      "なくす||to lose",
+      "届く|とど|to be handed in",
+      "スマートフォン||smartphone",
+      "スマホ||smartphone",
+      "カバー||cover",
+      "ついている||have ～ / with ～",
+      "買い物する|か もの|to shop",
+      "気づく|き|to notice",
+      "そのような||such a ～",
+      "つながる||to connect",
+      "見つかる|み|to find",
+      "遺失物届|いしつぶつとどけ|lost property report",
+      "連絡をとる|れんらく|to get in touch"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-11-4",
+     "words": [
+      "落とし物|お もの|lost and found item",
+      "案内|あんない|information",
+      "呼び出し|よ だ|call",
+      "営業時間|えいぎょうじかん|opening hours",
+      "セール||sale",
+      "延長する|えんちょう|to extend",
+      "営業する|えいぎょう|to open / to do business",
+      "レストラン街|がい|restaurant area",
+      "先ほど|さき|just a little while ago",
+      "婦人服|ふじんふく|women's clothing",
+      "婦人服売り場|ふじんふくう ば|sales area （e.g. women's clothing sales area）",
+      "男性用|だんせいよう|for men",
+      "かぎ||key",
+      "心当たり|こころあ|any idea",
+      "インフォメーションカウンター||information counter",
+      "北海道フェア|ほっかいどう|～ fair (e.g. Hokkaido fair)",
+      "海の幸|うみ さち|seafood",
+      "スイーツ||sweets",
+      "秋の味覚|あき みかく|autumn food",
+      "1週間限り|いっしゅうかんかぎ|～ only (e.g. for one week only)"
+     ]
+    }
+   ],
+   "review": [
+    "色|いろ|color",
+    "サイズ||size",
+    "赤|あか|red",
+    "白|しろ|white",
+    "S|エス|small",
+    "M|エム|medium",
+    "L|エル|large",
+    "インフォメーション||information counter",
+    "フードコート||food court",
+    "探す|さが|to look for",
+    "値段|ねだん|price"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-12",
+   "name": "初級2 L12",
+   "topics": [
+    {
+     "id": "irodori-elementary2-12-1",
+     "words": [
+      "電気製品|でんきせいひん|electric appliance",
+      "掃除機|そうじき|vacuum cleaner",
+      "ポット||hot water dispenser",
+      "タブレット||tablet",
+      "イヤホン||earphones",
+      "扇風機|せんぷうき|electric fan",
+      "ストーブ||heating stove",
+      "ヒーター||heater",
+      "アイロン||iron",
+      "モデル||model",
+      "デザイン||design",
+      "送料|そうりょう|shipping cost",
+      "お店の人|みせ ひと|store staff",
+      "届く|とど|to be delivered",
+      "店員|てんいん|store staff",
+      "高く|たか|high price",
+      "売れる|う|to be able to sell",
+      "メーカー||manufacturer",
+      "ワイヤレス||wireless",
+      "手元|てもと|me (literally in one's possession / on hand)",
+      "電気屋|でんきや|electric appliance store",
+      "国道沿い|こくどうぞ|along the National Route",
+      "開店|かいてん|opening (e.g. opening sale)",
+      "車を出す|くるま だ|to give a ride",
+      "フリマサイト||flea market website"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-12-2",
+     "words": [
+      "家電|かでん|household appliances",
+      "絞り込み|しぼ こ|narrow down",
+      "価格|かかく|price",
+      "状態|じょうたい|condition",
+      "配送料|はいそうりょう|delivery charges",
+      "購入|こうにゅう|(to) buy",
+      "傷|きず|scratch",
+      "汚れ|よご|dirt",
+      "送料込み|そうりょうこ|including ～ (e.g. including postage)",
+      "重さ|おも|weight",
+      "連続|れんぞく|continuous",
+      "充電|じゅうでん|charge",
+      "しっかり||thoroughly",
+      "税別|ぜいべつ|price before tax"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-12-3",
+     "words": [
+      "軽い|かる|lightweight",
+      "動かす|うご|to move around",
+      "持つ|も|to carry",
+      "比べる|くら|to compare",
+      "パワフル||powerful",
+      "機能|きのう|function",
+      "つく||to include / to attach (e.g. included functions)",
+      "カーペット||carpet",
+      "畳|たたみ|tatami",
+      "エコモード||eco mode",
+      "ですから||and so / therefore",
+      "部屋に合わせて|へや あ|in a way that suits ～ (e.g. in a way that suits the room)",
+      "複雑|ふくざつ|complicated",
+      "重い|おも|heavy",
+      "予算オーバー|よさん|over budget",
+      "シンプル||simple",
+      "消費税|しょうひぜい|consumption tax",
+      "消費税抜き|しょうひぜいぬ|without ～ (e.g. without consumption tax)",
+      "2000円引き|にせんえんび|～ discount (e.g. 2,000 yen discount)",
+      "配送|はいそう|delivery",
+      "合わせて|あ|add up to",
+      "ポイント||point",
+      "貯まる|た|to accumulate",
+      "変わる|か|to change",
+      "安くなりますか|やす|Can you lower the price?"
+     ]
+    }
+   ],
+   "review": [
+    "冷蔵庫|れいぞうこ|refrigerator",
+    "洗濯機|せんたくき|washing machine",
+    "電子レンジ|でんし|microwave",
+    "パソコン||personal computer",
+    "ドライヤー||hair-dryer",
+    "音|おと|sound",
+    "商品|しょうひん|product",
+    "無料|むりょう|free of charge",
+    "相談|そうだん|(to) consult",
+    "便利|べんり|convenient",
+    "すぐ||immediately",
+    "見つかる|み|to find",
+    "手続き|てつづ|procedure",
+    "簡単|かんたん|easy / simple"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-13",
+   "name": "初級2 L13",
+   "topics": [
+    {
+     "id": "irodori-elementary2-13-1",
+     "words": [
+      "公共|こうきょう|public",
+      "施設|しせつ|facility",
+      "図書館|としょかん|library",
+      "民俗資料館|みんぞくしりょうかん|folk museum",
+      "スポーツジム||sports gym",
+      "お風呂|ふろ|bath house",
+      "入浴施設|にゅうよくしせつ|bathing facilities",
+      "インフォメーションコーナー||information corner",
+      "プラネタリウム||planetarium",
+      "物産コーナー|ぶっさん|products corner",
+      "市内|しない|within the city",
+      "パンフレット||pamphlet",
+      "外国語|がいこくご|foreign language",
+      "CD|シーディー|CD",
+      "昔|むかし|in the past",
+      "道具|どうぐ|tools",
+      "文化施設|ぶんかしせつ|cultural center",
+      "建てる|た|to build",
+      "メイン||main",
+      "ＰＣ|ピーシー|personal computer",
+      "自由に|じゆう|freely",
+      "展示する|てんじ|to display",
+      "歴史|れきし|history"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-13-2",
+     "words": [
+      "利用|りよう|(to) use",
+      "室内用|しつないよう|for indoor use",
+      "オリエンテーション||orientation",
+      "延長料金|えんちょうりょうきん|extension fee",
+      "30分につき|さんじゅっぷん|every ～ / for each ～ (e.g. every 30 minutes)",
+      "かかる||to cost (a fee)",
+      "下りる|お|to go down",
+      "シューズ||shoes",
+      "マシン||machine",
+      "トレーナー||trainer",
+      "30分ほど|さんじゅっぷん|about ～ (e.g. about 30 minutes)",
+      "受ける|う|to receive",
+      "声をかける|こえ|to speak to",
+      "絵|え|picture"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-13-3",
+     "words": [
+      "さまざま||all kinds of",
+      "彫刻|ちょうこく|sculpture",
+      "画家|がか|painter",
+      "セット券|けん|set ticket",
+      "フラッシュ||flash",
+      "券売機|けんばいき|ticket machine",
+      "休憩室|きゅうけいしつ|lounge",
+      "ついている||～be provided / come with ～ (e.g. a towel is provided)",
+      "IT|アイティー|IT",
+      "利用者カード|りようしゃ|user card",
+      "プリントアウト||print-out",
+      "インターネット||internet",
+      "プリンター||printer",
+      "空いている|あ|unoccupied"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-13-4",
+     "words": [
+      "確認する|かくにん|to check",
+      "何冊|なんさつ|how many books",
+      "10冊|じゅっさつ|～ book(s) (e.g. 10 books)",
+      "合わせて|あ|in total",
+      "3点|さんてん|～ item(s) (e.g. 3 items)",
+      "飲食禁止|いんしょくきんし|no eating or drinking",
+      "返す|かえ|to return",
+      "閉まる|し|to close",
+      "返却ポスト|へんきゃく|return box",
+      "開く|あ|to open",
+      "返却|へんきゃく|return",
+      "延ばす|の|to extend",
+      "15点のうち|じゅうごてん|within ～ / up to ～ (e.g. up to 15 items)",
+      "撮影禁止|さつえいきんし|no ～ (e.g. no photography)",
+      "立入禁止|たちいりきんし|no entry",
+      "預ける|あず|to leave",
+      "館内|かんない|inside the building",
+      "入館|にゅうかん|entry"
+     ]
+    }
+   ],
+   "review": [
+    "美術館|びじゅつかん|art museum",
+    "体育館|たいいくかん|gym",
+    "在留カード|ざいりゅう|residence card"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-14",
+   "name": "初級2 L14",
+   "topics": [
+    {
+     "id": "irodori-elementary2-14-1",
+     "words": [
+      "不動産屋|ふどうさんや|real estate agent",
+      "理髪店|りはつてん|barbershop",
+      "床屋|とこや|barbershop",
+      "美容院|びよういん|beauty salon",
+      "クリーニング店|てん|dry cleaner",
+      "コインランドリー||laundromat",
+      "中古車店|ちゅうこしゃてん|used car shop",
+      "自転車店|じてんしゃてん|bicycle shop",
+      "携帯ショップ|けいたい|mobile phone shop",
+      "スマホ修理店|しゅうりてん|smartphone repair shop",
+      "リサイクルショップ||recycle shop",
+      "クリーニング||dry cleaning",
+      "シミ||stain",
+      "落ちる|お|to be removed (e.g. dirt is removed)",
+      "シミ抜き|ぬ|stain removal",
+      "別料金|べつりょうきん|extra charge",
+      "空気|くうき|air"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-14-2",
+     "words": [
+      "空気入れ|くうきい|pump",
+      "入る|はい|to go into (e.g. air goes into / inflates)",
+      "タイヤ||tire",
+      "キャップ||cap",
+      "はずす||to remove",
+      "はさむ||to clamp",
+      "かぶせる||to cover",
+      "ついでに||in addition",
+      "油を差す|あぶら さ|to oil",
+      "宅配便|たくはいびん|parcel delivery service",
+      "着払い|ちゃくばら|cash on delivery",
+      "元払い|もとばら|prepayment",
+      "受け取る|う と|to receive",
+      "伝票|でんぴょう|slip",
+      "指定|してい|specify",
+      "午前中|ごぜんちゅう|in the morning",
+      "最も|もっと|most"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-14-3",
+     "words": [
+      "表示する|ひょうじ|to display",
+      "キャッシュカード||cash card",
+      "お引き出し|ひ だ|withdraw (polite expression)",
+      "次に|つぎ|next",
+      "暗証番号|あんしょうばんごう|personal identification number (PIN)",
+      "入力する|にゅうりょく|to enter",
+      "4桁|よんけた|～ digit(s) (e.g. four digits)",
+      "緑色|みどりいろ|green",
+      "金額|きんがく|amount",
+      "1万円札|いちまんえんさつ|～ yen bill (e.g. 10,000 yen bill)",
+      "一部|いちぶ|part of",
+      "両替|りょうがえ|(to) change money",
+      "利用明細|りようめいさい|usage statement",
+      "ご利用明細|りようめいさい|usage statement",
+      "紙幣|しへい|banknote"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-14-4",
+     "words": [
+      "ポストに入れる|い|to post / to mail",
+      "申し込む|もう こ|to request",
+      "郵便物|ゆうびんぶつ|delivery",
+      "不在|ふざい|absence",
+      "ご不在|ふざい|absence",
+      "窓口|まどぐち|window / counter",
+      "再配達|さいはいたつ|redelivery",
+      "勤め先|つと さき|where you work",
+      "お勤め先|つと さき|where you work",
+      "近所|きんじょ|neighbor"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-14-5",
+     "words": [
+      "どのように||how",
+      "全体的に|ぜんたいてき|all over",
+      "まわり||around",
+      "バリカン||clippers",
+      "ひげ剃り|そ|shave",
+      "鏡|かがみ|mirror",
+      "後ろのほう|うし|the back",
+      "こんな感じ|かん|like this",
+      "洗面台|せんめんだい|sink",
+      "洗う|あら|to wash",
+      "カット||haircut",
+      "預かる|あず|to receive",
+      "どのような||how",
+      "長さ|なが|length",
+      "シャンプー台|だい|shampoo station",
+      "前髪|まえがみ|bangs"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-14-6",
+     "words": [
+      "外国人|がいこくじん|foreign resident",
+      "外国語による相談|がいこくご そうだん|by ～ / using ～ (e.g. consultation using a foreign language)",
+      "相談|そうだん|consultation",
+      "翻訳|ほんやく|translation",
+      "通訳|つうやく|interpretation",
+      "健康診断|けんこうしんだん|health checkup",
+      "生活ガイドブック|せいかつ|living guidebook",
+      "日本語教室|にほんごきょうしつ|Japanese language class",
+      "交流イベント|こうりゅう|social event",
+      "質問|しつもん|question",
+      "ビザ||visa",
+      "ほかにも||there are also / in addition",
+      "情報|じょうほう|information",
+      "けが||injury",
+      "有料|ゆうりょう|fee-based",
+      "助かる|たす|to be helpful",
+      "楽に|らく|easily",
+      "暮らす|く|to live a life",
+      "センター||center",
+      "入門|にゅうもん|introductory",
+      "上級|じょうきゅう|advanced",
+      "個人レッスン|こじん|private lesson"
+     ]
+    }
+   ],
+   "review": [
+    "サービス||service",
+    "郵便局|ゆうびんきょく|post office",
+    "インターネット||internet",
+    "自動|じどう|automatic (e.g. 24-hour automatic reception)",
+    "外国語|がいこくご|foreign language"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-15",
+   "name": "初級2 L15",
+   "topics": [
+    {
+     "id": "irodori-elementary2-15-1",
+     "words": [
+      "消す|け|to turn off (e.g. turn off the light)",
+      "節電|せつでん|saving electricity",
+      "マイバッグ||reusable shopping bag",
+      "環境|かんきょう|environment",
+      "エコ||eco-friendly",
+      "節電する|せつでん|to save electricity",
+      "節水する|せっすい|to save water",
+      "節約する|せつやく|to save",
+      "リサイクルする||to recycle",
+      "ごみ||waste",
+      "分別する|ぶんべつ|to sort",
+      "減らす|へ|to reduce",
+      "設定温度|せっていおんど|set temperature",
+      "下げる|さ|to lower",
+      "もったいない||wasteful",
+      "缶|かん|can",
+      "まとめる||to gather",
+      "出す|だ|to run (e.g. use water / turn the tap on)",
+      "洗剤|せんざい|detergent",
+      "止める|と|to stop (e.g. stop the water)",
+      "すすぐ||to rinse",
+      "ストロー||straw",
+      "マイストロー||personal ～ (e.g. a personal straw)",
+      "持ち歩く|も ある|to carry",
+      "マイボトル||personal bottle",
+      "ペットボトル||plastic bottles"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-15-2",
+     "words": [
+      "資源ごみ|しげん|recyclable waste",
+      "4種類|よんしゅるい|～ type(s) (e.g. four types)",
+      "分ける|わ|to separate",
+      "ひも||string",
+      "しばる||to tie",
+      "新聞|しんぶん|newspaper",
+      "雑誌|ざっし|magazine",
+      "中身|なかみ|content",
+      "びん||bottle",
+      "キャップ||(plastic bottle) tops",
+      "ラベル||label",
+      "つぶす||to break down",
+      "可燃ごみ|かねん|burnable waste",
+      "生ごみ|なま|food waste"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-15-3",
+     "words": [
+      "水を切る|みず き|to dry",
+      "布|ぬの|cloths",
+      "しみこませる||to soak up",
+      "固める|かた|to solidify",
+      "プラスチック||plastic",
+      "不燃ごみ|ふねん|non-burnable waste",
+      "割れる|わ|to break",
+      "包む|つつ|to wrap up",
+      "乾電池|かんでんち|dry cell battery",
+      "粗大ごみ|そだい|large waste",
+      "牛乳パック|ぎゅうにゅう|milk carton",
+      "使い切る|つか き|to use up",
+      "燃える|も|burnable (e.g. burnable waste)",
+      "取る|と|to take off / to peel of",
+      "出す|だ|to put out (e.g. put out trash)",
+      "粗大ごみ受付センター|そだい うけつけ|bulky garbage reception center",
+      "大きさ|おお|size",
+      "シール||sticker",
+      "貼る|は|to paste"
+     ]
+    }
+   ],
+   "review": [
+    "紙|かみ|paper",
+    "危険|きけん|danger"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-16",
+   "name": "初級2 L16",
+   "topics": [
+    {
+     "id": "irodori-elementary2-16-1",
+     "words": [
+      "災害|さいがい|disaster",
+      "火災|かさい|fire",
+      "大雪|おおゆき|heavy snow",
+      "津波|つなみ|tsunami",
+      "起こる|お|to occur (e.g. an earthquake occurs)",
+      "揺れる|ゆ|to shake",
+      "火事になる|かじ|to turn into a fire",
+      "火が出る|ひ で|to catch fire / to be on fire",
+      "積もる|つ|to pile up (e.g. snow piles up)",
+      "ニュース||news",
+      "緊急速報|きんきゅうそくほう|emergency report",
+      "避難する|ひなん|to evacuate / to take shelter",
+      "倒れる|たお|to fall down",
+      "離れる|はな|to move away",
+      "近づく|ちか|to approach",
+      "隠れる|かく|to take cover",
+      "あわてる||to panic",
+      "落ち着く|お つ|to be calm",
+      "行動する|こうどう|to act",
+      "出る|で|to leave / to go out (e.g. go outside)"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-16-2",
+     "words": [
+      "最新|さいしん|latest",
+      "海岸|かいがん|coast",
+      "上陸する|じょうりく|to land",
+      "非常に|ひじょう|extremely",
+      "激しい|はげ|strong",
+      "様子|ようす|what is happening",
+      "絶対に|ぜったい|at any cost",
+      "やめる||to stop",
+      "安全|あんぜん|safe",
+      "係員|かかりいん|attendant",
+      "指示|しじ|instructions",
+      "従う|したが|to follow (e.g. follow instructions)",
+      "年寄り|としよ|elderly",
+      "お年寄り|としよ|elderly",
+      "優先|ゆうせん|priority",
+      "揺れ|ゆ|shake",
+      "警戒する|けいかい|to exercise caution",
+      "家具|かぐ|furniture",
+      "震源|しんげん|seismic center",
+      "海底|かいてい|bottom of the ocean"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-16-3",
+     "words": [
+      "防災訓練|ぼうさいくんれん|emergency drill",
+      "避難訓練|ひなんくんれん|evacuation drill",
+      "防災頭巾|ぼうさいずきん|protective hood",
+      "ヘルメット||helmet",
+      "ドア||door",
+      "火|ひ|fire",
+      "消す|け|to extinguish (e.g. extinguish a fire)",
+      "消火する|しょうか|to put out fire",
+      "消防署|しょうぼうしょ|fire station / fire department",
+      "119番|ひゃくじゅうきゅうばん|phone number 119",
+      "点呼する|てんこ|to call the roll",
+      "報告する|ほうこく|to report",
+      "知らせる|し|to inform",
+      "姿勢|しせい|posture / position",
+      "低くする|ひく|to lower",
+      "しゃがむ||to crouch",
+      "口に当てる|くち あ|to put over one's mouth",
+      "火災報知器|かさいほうちき|fire alarm"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-16-4",
+     "words": [
+      "鳴る|な|to ring / to sound",
+      "震度|しんど|earthquake intensity",
+      "おさまる||to stop (e.g. the shaking has stopped)",
+      "避難|ひなん|evacuation",
+      "開始する|かいし|to start",
+      "中庭|なかにわ|courtyard",
+      "チームごと||each ～ (e.g. each team)",
+      "初期消火|しょきしょうか|extinguishing a fire in the early stages",
+      "消火器|しょうかき|fire extinguisher",
+      "逃げ遅れる|に おく|to fail to escape",
+      "一つ一つ|ひと ひと|one by one",
+      "見て回る|み まわ|to look around",
+      "煙体験|けむりたいけん|smoke simulation",
+      "煙|けむり|smoke",
+      "充満する|じゅうまん|to fill",
+      "逃げる|に|to escape",
+      "進む|すす|to move forward",
+      "注意点|ちゅういてん|things to pay attention to"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-16-5",
+     "words": [
+      "吸う|す|to breath (e.g. breath smoke)",
+      "声|こえ|voice / call",
+      "声をかけ合う|こえ あ|to speak to each other",
+      "床|ゆか|floor",
+      "安全ピン|あんぜん|safety pin",
+      "レバー||lever",
+      "ホース||hose",
+      "抜く|ぬ|to pull",
+      "先|さき|tip",
+      "向ける|む|to direct at",
+      "途中|とちゅう|middle",
+      "握る|にぎ|to take hold",
+      "噴射する|ふんしゃ|to spray",
+      "左右|さゆう|right and left",
+      "狙う|ねら|to aim at",
+      "消える|き|to extinguish",
+      "4m|よんメートル|～ meter(s) (e.g. 4 meters)",
+      "20秒|にじゅうびょう|～ second(s) (e.g. 20 seconds)"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-16-6",
+     "words": [
+      "感じる|かん|to feel",
+      "落ちる|お|to fall",
+      "ゆがむ||to get distorted",
+      "無理をする|むり|to force oneself",
+      "ガスコンロ||stove burner",
+      "天井|てんじょう|ceiling",
+      "届く|とど|to reach",
+      "危ない|あぶ|dangerous",
+      "町中|まちなか|on the street",
+      "屋外|おくがい|outdoors",
+      "ガラス||glass"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-16-7",
+     "words": [
+      "影響|えいきょう|impact",
+      "断水する|だんすい|to have a water outage",
+      "止まる|と|to stop (e.g. the water has stopped)",
+      "停電する|ていでん|to have a power outage",
+      "電気|でんき|electricity",
+      "避難所|ひなんじょ|evacuation center",
+      "給水車|きゅうすいしゃ|water tank truck",
+      "炊き出し|た だ|emergency food distribution",
+      "非常食|ひじょうしょく|emergency food",
+      "ろうそく||candle",
+      "ラジオ||radio",
+      "毛布|もうふ|blanket",
+      "寝袋|ねぶくろ|sleeping bag",
+      "ポリタンク||plastic container",
+      "充電|じゅうでん|(to) charge",
+      "総合福祉センター|そうごうふくし|general welfare center",
+      "ショップ||shop",
+      "今回|こんかい|this time",
+      "レベル||level",
+      "一人暮らし|ひとりぐ|living alone",
+      "戻る|もど|to come back",
+      "早め|はや|ahead of time",
+      "続く|つづ|to continue",
+      "容器|ようき|container",
+      "仮設|かせつ|temporary"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-16-8",
+     "words": [
+      "力|ちから|force",
+      "持ち出す|も だ|to take out",
+      "賞味期限|しょうみきげん|best-before date",
+      "使用期限|しようきげん|expiration date",
+      "切れる|き|to expire / to pass (e.g. the expiration date has passed)",
+      "切れる|き|to run out (e.g. the battery has run out)",
+      "貴重品|きちょうひん|valuables",
+      "電灯|でんとう|electrical light",
+      "携帯ラジオ|けいたい|portable radio",
+      "かぜ薬|ぐすり|cold medication",
+      "ばんそうこう||adhesive bandage / band-aid",
+      "消毒液|しょうどくえき|antiseptic solution",
+      "モバイルバッテリー||portable charger",
+      "現金|げんきん|cash",
+      "預金通帳|よきんつうちょう|bank account passbook",
+      "パスポート||passport",
+      "健康保険証|けんこうほけんしょう|health insurance card",
+      "外国人登録証|がいこくじんとうろくしょう|alien registration card",
+      "缶づめ|かん|canned food",
+      "インスタント食品|しょくひん|instant food"
+     ]
+    }
+   ],
+   "review": [
+    "台風|たいふう|typhoon",
+    "地震|じしん|earthquake",
+    "火事|かじ|fire",
+    "確認する|かくにん|to check",
+    "守る|まも|to protect (e.g. protect oneself)",
+    "かぶる||to wear (e.g. wear a helmet)",
+    "開ける|あ|to open",
+    "集まる|あつ|to get together",
+    "並ぶ|なら|to line up",
+    "ハンカチ||handkerchief",
+    "ガス||gas",
+    "通行止め|つうこうど|road closed",
+    "必要|ひつよう|necessary",
+    "水|みず|water",
+    "懐中電灯|かいちゅうでんとう|torch",
+    "小学校|しょうがっこう|elementary school"
+   ]
+  },
+  {
+   "id": "irodori-elementary2-17",
+   "name": "初級2 L17",
+   "topics": [
+    {
+     "id": "irodori-elementary2-17-1",
+     "words": [
+      "和太鼓|わだいこ|Japanese drums",
+      "サークル||club",
+      "入る|はい|to join (e.g. join a circle)",
+      "誘う|さそ|to invite",
+      "おかげで||fortunately / thanks to ～",
+      "増える|ふ|to increase",
+      "ゲストハウス||guest house",
+      "SNS|エスエヌエス|social media (literally social networking service)",
+      "やりとり||communication",
+      "仕事以外|しごといがい|besides ～ / outside of ～ (e.g. outside of work)",
+      "うまい||good at",
+      "ドラマ||drama",
+      "ほとんど||mostly",
+      "セリフ||lines",
+      "アイディア||idea",
+      "笑う|わら|to laugh",
+      "そろそろ||by now",
+      "最初のころ|さいしょ|around ～ (e.g. around the beginning)",
+      "苦労する|くろう|to have hard time",
+      "締め日|し び|accounting deadline",
+      "納期|のうき|delivery deadline",
+      "友だちリクエスト|とも|friend request",
+      "承認する|しょうにん|to approve",
+      "授業|じゅぎょう|class",
+      "問題|もんだい|problem",
+      "感謝する|かんしゃ|to appreciate"
+     ]
+    }
+   ],
+   "review": []
+  },
+  {
+   "id": "irodori-elementary2-18",
+   "name": "初級2 L18",
+   "topics": [
+    {
+     "id": "irodori-elementary2-18-1",
+     "words": [
+      "将来|しょうらい|future",
+      "夢|ゆめ|dream",
+      "作る|つく|to make / to start (e.g. start a company)",
+      "就職する|しゅうしょく|to get a job in a company",
+      "稼ぐ|かせ|to earn (e.g. earn money)",
+      "貯金する|ちょきん|to save money",
+      "進学する|しんがく|to go on to higher education",
+      "留学する|りゅうがく|to go abroad to study",
+      "のんびり||in a relaxed manner",
+      "ずっと||forever",
+      "職人|しょくにん|craftsperson / artisan",
+      "ガイド||guide",
+      "通訳|つうやく|interpreter",
+      "日本語教師|にほんごきょうし|Japanese language teacher"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-18-2",
+     "words": [
+      "なる||to become (e.g. become a professional)",
+      "自動車|じどうしゃ|automobile",
+      "整備|せいび|maintenance",
+      "役に立つ|やく た|useful",
+      "そのために||to accomplish that",
+      "技術|ぎじゅつ|technique",
+      "暮らし|く|life",
+      "うまくいく||to go well",
+      "周りの人|まわ ひと|the people around oneself",
+      "若者|わかもの|young people",
+      "卒業する|そつぎょう|to graduate",
+      "別の|べつ|another ～",
+      "広げる|ひろ|to expand",
+      "もともと||originally",
+      "募集|ぼしゅう|recruiting",
+      "応募する|おうぼ|to apply for",
+      "続ける|つづ|to continue",
+      "とにかく||anyhow",
+      "ストレス||stress",
+      "知り合う|し あ|to become acquainted"
+     ]
+    },
+    {
+     "id": "irodori-elementary2-18-3",
+     "words": [
+      "最後|さいご|last",
+      "ひとこと||a word",
+      "働き始める|はたら はじ|to start ～ (e.g.start working)",
+      "下手|へた|not good at",
+      "失敗する|しっぱい|to make mistakes",
+      "工業|こうぎょう|industry",
+      "親切にする|しんせつ|to be kind to",
+      "助ける|たす|to help"
+     ]
+    }
+   ],
+   "review": [
+    "希望|きぼう|hope / wish",
+    "持つ|も|to have (e.g. have one's own shop)",
+    "結婚する|けっこん|to marry / to get married",
+    "建てる|た|to build (e.g. build a house)",
+    "暮らす|く|to live a life",
+    "住む|す|to live",
+    "働く|はたら|to work",
+    "がんばる||to work hard"
+   ]
+  }
+ ]
+}

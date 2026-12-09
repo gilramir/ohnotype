@@ -6,16 +6,28 @@ GENG      := GENG_BIN=$(COMPILER)/geng GENG_STD=$(GENG_LANG)/std $(NODE) $(COMPI
 
 BUILD := build
 
-.PHONY: test site serve browser-test checks clean dist
+.PHONY: test books site serve browser-test checks clean dist
 
-test:
+test: core/tests/gen/BookFiles.geng
 	cd core/tests && PATH=$(dir $(NODE)):$$PATH $(GENG) test $(ARGS)
 
-# The Chinese courses' words, from the HSK list in data/zh (see
-# tools/zh-vocabulary.py). The module is kept in git, so building needs no
-# Python; this remakes it when the list or the topics change.
-core/src/Vocabulary/Zh.geng: data/zh/hsk-1-6-vocabulary-list.csv data/zh/hsk1-topics.txt tools/zh-vocabulary.py
-	python3 tools/zh-vocabulary.py data/zh $@ >/dev/null
+# The word books, which the game loads when a course needs one: Chinese from
+# the HSK list in data/zh (tools/zh-vocabulary.py), Japanese from Irodori's
+# list in data/ja (tools/ja-irodori.py). They are kept in git, so building
+# needs no Python; `make books` remakes them when a list or script changes.
+BOOKS := site/books/zh.json site/books/ja.json
+
+books: $(BOOKS)
+
+site/books/zh.json: data/zh/hsk-1-6-vocabulary-list.csv data/zh/hsk1-topics.txt tools/zh-vocabulary.py
+	python3 -I tools/zh-vocabulary.py data/zh $@
+
+site/books/ja.json: data/ja/wordlist_all.xlsx $(wildcard data/ja/irodori-fixes.tsv) tools/ja-irodori.py
+	python3 -I tools/ja-irodori.py data/ja $@
+
+# The books for the tests, which have no files to load.
+core/tests/gen/BookFiles.geng: $(BOOKS) tools/embed-books.py
+	python3 -I tools/embed-books.py site/books $@
 
 # The site: a static directory to serve as it is.
 SITE := $(BUILD)/site
@@ -57,7 +69,9 @@ dist: test checks $(BUILD)/gen/Locales.geng
 	@echo "  rsync -av --delete $(DIST)/ user@host:/var/www/ohnotype/"
 
 # Play rounds in real browsers with geng-lang's Playwright: English, Korean
-# with Shift inside syllables, Japanese, and Japanese from a German keyboard. Screenshots go to build/screens.
+# with Shift inside syllables, Japanese, Japanese from a German keyboard,
+# Chinese, and Irodori in kana and with kanji (NEXT: the language's number
+# pressed again, for its later courses). Screenshots go to build/screens.
 PLAYWRIGHT ?= $(GENG_LANG)/harness/browser-runner/node_modules/playwright
 
 browser-test: site
@@ -72,6 +86,9 @@ browser-test: site
 	CHINESE=tones PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/zh-hsk3 4 33 slow
 	mkdir -p $(BUILD)/screens/ja-de
 	KEYBOARD=de PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ja-de 3 10 slow
+	mkdir -p $(BUILD)/screens/ja-irodori-kana $(BUILD)/screens/ja-irodori-kanji
+	NEXT=2 PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ja-irodori-kana 3 40 slow
+	NEXT=3 PLAYWRIGHT=$(PLAYWRIGHT) $(NODE) tools/browser-play.js $(SITE) $(BUILD)/screens/ja-irodori-kanji 3 75 slow
 
 # Serve the site to the LAN, on every address, IPv4 and IPv6 alike.
 PORT ?= 8000

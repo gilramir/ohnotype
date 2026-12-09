@@ -1,10 +1,10 @@
-module Vocabulary.Ja exposing (hiragana, katakana, phrases)
+module Vocabulary.Ja exposing (hiragana, katakana)
 
 {-| Basic Japanese words, as a first textbook has them, written in kana only.
 Words usually written with kanji are written here as a beginner's textbook
 writes them before the kanji are taught: やま, not 山.
 
-@docs hiragana, katakana, phrases
+@docs hiragana, katakana
 
 -}
 
@@ -79,15 +79,3 @@ katakana =
         , "アメリカ イギリス フランス ドイツ カナダ タイ"
         ]
 
-
-{-| Short phrases with both: a katakana noun, a particle and a verb, for
-the course that mixes the two.
--}
-phrases : Array String
-phrases =
-    Lesson.wordList
-        [ "パンをたべる コーヒーをのむ テレビをみる ノートにかく バスにのる ケーキをかう"
-        , "ピアノをひく ギターをひく サッカーをする テニスをする シャワーをあびる ジュースをのむ"
-        , "ラーメンがすき カメラをかう ドアをあける ゲームであそぶ テストがある バナナをたべる"
-        , "アイスがすき ホテルにとまる"
-        ]

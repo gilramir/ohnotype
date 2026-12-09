@@ -1,0 +1,153 @@
+module Test.Furigana exposing (suites)
+
+import Expect
+import Furigana
+import Keyboard.Layout as Layout exposing (Keystroke)
+import Keyboard.Layout.UsQwerty as UsQwerty
+import Lesson
+import Test exposing (Suite)
+import Test.Support exposing (check)
+import Typing exposing (Outcome(..))
+
+
+suites : Array Suite
+suites =
+    Test.Support.suite "Furigana"
+        [ check "a word with kanji is cut into runs, each with its reading" <| \_ ->
+            Expect.equal
+                (Just
+                    { segments =
+                        [ { written = "お", reading = "お" }
+                        , { written = "弁当", reading = "べんとう" }
+                        ]
+                    , meaning = "obento"
+                    }
+                )
+                (Furigana.reading "お弁当|べんとう|obento")
+        , check "a word all in kana has no readings" <| \_ ->
+            Expect.equal (Just { segments = [ { written = "これ", reading = "これ" } ], meaning = "this" })
+                (Furigana.reading "これ||this")
+        , check "Chinese, English and a wrong count of readings are not Japanese" <| \_ ->
+            Expect.equal [ Nothing, Nothing, Nothing, Nothing, Nothing ]
+                [ Furigana.reading "学校|xue2 xiao4"
+                , Furigana.reading "学校||xue2 xiao4|school"
+                , Furigana.reading "cat"
+                , Furigana.reading "日本語を話す|にほんご"
+                , Furigana.reading "本|hon"
+                ]
+        , check "the hint is the whole reading, for a word with kanji only" <| \_ ->
+            Expect.equal [ "おべんとう", "" ]
+                (Array.mapAndKeepJust (Furigana.reading >> Maybe.map Furigana.hint) [ "お弁当|べんとう", "これ||this" ])
+        , check "a word in kana alone, for the kana course" <| \_ ->
+            Expect.equal [ "おべんとう||obento", "これ||this" ]
+                (Array.map Furigana.asKana [ "お弁当|べんとう|obento", "これ||this" ])
+        , check "a target: the word as written, its hint and meaning" <| \_ ->
+            Expect.equal (Ok { word = "甘い", hint = "あまい", meaning = "sweet" })
+                (Typing.target UsQwerty.layout "甘い|あま|sweet" |> Result.map (\t -> { word = t.word, hint = t.hint, meaning = t.meaning }))
+        , check "kanji take their reading's units, in one group; kana their own" <| \_ ->
+            Expect.equal (Ok [ { text = "あ", group = 0, written = "甘" }, { text = "ま", group = 0, written = "甘" }, { text = "い", group = 1, written = "い" } ])
+                (Typing.target UsQwerty.layout "甘い|あま" |> Result.map (\t -> Array.map (\u -> { text = u.text, group = u.group, written = u.written }) t.units))
+        , check "ん before the な row joins it across the kanji's edge: 本の is one group" <| \_ ->
+            Expect.equal (Ok [ { text = "ほ", group = 0, written = "本の" }, { text = "んの", group = 0, written = "本の" } ])
+                (Typing.target UsQwerty.layout "本の|ほん" |> Result.map (\t -> Array.map (\u -> { text = u.text, group = u.group, written = u.written }) t.units))
+        , check "っ before kanji goes with them: 引っ越し" <| \_ ->
+            Expect.equal (Ok [ "引", "っ越", "し" ])
+                (Typing.target UsQwerty.layout "引っ越し|ひ こ" |> Result.map (\t -> Array.map .written t.units))
+        , check "two runs of kanji are two groups" <| \_ ->
+            Expect.equal (Ok [ 0, 0, 0, 1, 2 ])
+                (Typing.target UsQwerty.layout "日本を見る|にほん み" |> Result.map (\t -> Array.map .group t.units) |> Result.map (Array.takeFirst 5))
+        , check "typed through: お弁当 is obentou" <| \_ ->
+            Expect.equal "completed" (run "お弁当|べんとう" "obentou")
+        , check "typed through: 日本語 is nihongo, and n before g is ん" <| \_ ->
+            Expect.equal "completed" (run "日本語|にほんご" "nihongo")
+        , check "typed through: 学校 is gakkou" <| \_ ->
+            Expect.equal "completed" (run "学校|がっこう" "gakkou")
+        , check "typed through: 12月 is juunigatsu" <| \_ ->
+            Expect.equal "completed" (run "12月|じゅうにがつ" "juunigatsu")
+        , check "a wrong reading is a miss" <| \_ ->
+            Expect.equal "missed at 0" (run "甘い|あま" "ka")
+        , check "the view while typing a run: the kana typed, the run as written" <| \_ ->
+            Expect.equal (Just { done = "お", current = "弁当", rest = "", committed = "お", composing = "べんt" })
+                (viewAfter "お弁当|べんとう" "obent")
+        , check "the view once a run is typed: the kanji" <| \_ ->
+            Expect.equal (Just { done = "甘", current = "い", rest = "", committed = "甘", composing = "" })
+                (viewAfter "甘い|あま" "ama")
+        , check "kana words are as before: one kana at a time" <| \_ ->
+            Expect.equal (Just { done = "こ", current = "れ", rest = "", committed = "こ", composing = "" })
+                (viewAfter "これ||this" "ko")
+        , check "the symbols of a word with its reading are its written characters" <| \_ ->
+            Expect.equal [ "お", "弁", "当" ] (Lesson.symbolsOf "お弁当|べんとう|obento")
+        ]
+
+
+keysOf : String -> Array Keystroke
+keysOf romaji =
+    String.toArray romaji
+        |> Array.mapAndFlatten (\c -> Layout.sequenceFor UsQwerty.layout (String.fromChar c) |> Maybe.withDefault [])
+
+
+type State
+    = Going { count : Int, progress : Typing.Progress }
+    | Done String
+
+
+{-| Type romaji at a word on US QWERTY and say how it ended. -}
+run : String -> String -> String
+run word romaji =
+    when Typing.target UsQwerty.layout word is
+        Err _ ->
+            "untypeable"
+
+        Ok t ->
+            Array.foldl
+                (\key state ->
+                    when state is
+                        Going going ->
+                            when Typing.press UsQwerty.layout key going.progress is
+                                Advanced next ->
+                                    Going { count = going.count + 1, progress = next }
+
+                                Completed ->
+                                    Done "completed"
+
+                                Missed ->
+                                    Done ("missed at " ++ String.fromInt going.count)
+
+                        Done _ ->
+                            state
+                )
+                (Going { count = 0, progress = Typing.start t })
+                (keysOf romaji)
+                |> (\state ->
+                        when state is
+                            Done s ->
+                                s
+
+                            Going _ ->
+                                "unfinished"
+                   )
+
+
+viewAfter : String -> String -> Maybe Typing.View
+viewAfter word romaji =
+    when Typing.target UsQwerty.layout word is
+        Err _ ->
+            Nothing
+
+        Ok t ->
+            Array.foldl
+                (\key progress ->
+                    Maybe.andThen
+                        (\p ->
+                            when Typing.press UsQwerty.layout key p is
+                                Advanced next ->
+                                    Just next
+
+                                _ ->
+                                    Nothing
+                        )
+                        progress
+                )
+                (Just (Typing.start t))
+                (keysOf romaji)
+                |> Maybe.map Typing.view

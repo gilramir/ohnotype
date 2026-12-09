@@ -10,6 +10,7 @@
     "speed": "Game s&peed: {{speed}}",
     "textSize": "Te&xt size: {{size}}",
     "pinyin": "P&inyin: {{when}}",
+    "readings": "Fur&igana: {{when}}",
     "openSettings": "&Settings",
     "perMinute": "{{n}} keystrokes a minute",
     "words": "Words",
@@ -26,9 +27,11 @@
     "thaiLoopless": "&Thai font: without loops",
     "goOn": "&Go on",
     "creditsMore": "For more language-learning apps, see {{hangil}}.",
-    "creditsSource": "The source code is on {{github}}, and it is written in {{geng}}. “Oh No!” is a play on words: it sounds like 언어, “language” in Korean.",
+    "creditsSource": "“Oh No!” is a play on words: it sounds like 언어, “language” in Korean.",
+    "creditsContact": "Found a problem, or have an idea for the game? Email {{email}}.",
     "creditsMasterType": "It is inspired by the wonderful 1981 game {{mastertype}} by Bruce Zweig, by which this author learned touch typing on the Apple ]⁠[⁠+.",
     "creditsWords": "Word lists: HSK 3.0 syllabus, 新版HSK考试大纲 (Xīnbǎn HSK Kǎoshì Dàgāng), Center for Language Education and Cooperation, Ministry of Education of the People's Republic of China, 2025; pinyin as printed there. English meanings: {{saymei}}.",
+    "creditsIrodori": "Japanese word lists: いろどり 生活の日本語 (Irodori: Japanese for Life in Japan), the Japan Foundation, {{irodori}}; written for typing (examples and optional endings left out).",
     "creditsTip": "Do you like this game? {{tip}} ☕",
     "tipLink": "Buy me a coffee",
     "menuHelp": "From the keyboard: a language's number chooses it, ← and → a unit, ↑ and ↓ a lesson, and Enter starts it; a button's underlined letter presses it.",
@@ -89,7 +92,9 @@
     "settings": "Settings",
     "demo": "How to play",
     "demoTitle": "How to play",
-    "demoText": "Enemies fly at your ship, each carrying a word. Type a word to shoot its enemy: its first letter picks the enemy, and the rest of the word shoots it down. An enemy that gets through breaks a shield, and once a shield is gone, the next enemy on that side hits your ship. Shoot them all to clear the round."
+    "demoText": "Enemies fly at your ship, each carrying a word. Type a word to shoot its enemy: its first letter picks the enemy, and the rest of the word shoots it down. An enemy that gets through breaks a shield, and once a shield is gone, the next enemy on that side hits your ship. Shoot them all to clear the round.",
+    "bookLoading": "Loading the words…",
+    "bookFailed": "The words could not be loaded. Check your connection, then choose the course again."
   },
   "courses": {
     "en-us": "US QWERTY",
@@ -97,7 +102,8 @@
     "th-kedmanee": "Kedmanee (เกษมณี)",
     "ja-hiragana": "Hiragana",
     "ja-katakana": "Katakana",
-    "ja-mixed": "Hiragana and katakana",
+    "ja-irodori-kana": "Irodori in kana",
+    "ja-irodori-kanji": "Irodori with kanji",
     "zh-pinyin": "Pinyin",
     "zh-tones": "Pinyin with tones"
   },
@@ -153,7 +159,9 @@
     "ja": {
       "romaji": "Type Japanese in romaji, on your own keyboard, as you would with a Japanese input method: ka for か, ki for き, and so on. The common spellings all work: shi or si for し, chi or ti for ち, tsu or tu for つ, fu or hu for ふ. If your computer's keyboard is set to one that does not type Latin letters, switch it to one that does.",
       "nn": "ん takes some care. Before most consonants a single n is enough: kanji for かんじ, onna for おんな. At the end of a word, type nn: nihonn for にほん, honn for ほん. Before a vowel, type n' (ten'in for てんいん), because nn followed by a vowel reads as ん and a kana of the な row; if ' is a dead key on your keyboard, type xn instead. Before y, type nn or n'.",
-      "smallTsu": "A small っ doubles the consonant after it: kitte for きって, matcha or maccha for まっちゃ. On its own it is xtu or ltu."
+      "smallTsu": "A small っ doubles the consonant after it: kitte for きって, matcha or maccha for まっちゃ. On its own it is xtu or ltu.",
+      "irodori": "These lessons follow Irodori: Japanese for Life in Japan, the Japan Foundation's course: a unit for each lesson of its three books (入門 Starter, 初級1 Elementary 1, 初級2 Elementary 2), each ending in a review of its words. Particles are typed as a Japanese input method types them: ha for は, he for へ, wo for を.",
+      "kanji": "Words are written as Irodori writes them, with kanji. Type a word's reading: obentou for お弁当. The kana show as you type, and become the kanji once their reading is typed, as a Japanese input method converts them. With furigana on (in the settings), a word's reading shows under it; with English meanings on, what it means."
     },
     "zh": {
       "pinyin": "Type each word's pinyin on your own keyboard, as you would with a Chinese input method: xuexiao for 学校. Type ü as v: nv for 女. A new word shows its pinyin under it until the review lessons, which leave you to read it. If your computer's keyboard is set to one that does not type Latin letters, switch it to one that does. With English meanings on (in the settings), each word also shows what it means.",

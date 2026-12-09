@@ -30,6 +30,12 @@ Kana are typed in romaji, and Chinese characters in pinyin (a word carries
 its pinyin: `Pinyin`), on the letters of whatever layout the player has, so a
 word with either in it needs a layout with Latin letters.
 
+Japanese kanji are typed as their reading (a word carries it: `Furigana`), a
+kana unit at a time. Units belong to **groups**: a run of kanji is a group of
+the units of its reading, which shows as the kana typed until the whole run is
+typed, and then as the kanji, as a Japanese IME converts it. Every other unit
+is a group of its own.
+
 The player never types into a text field: every keystroke is compared with the
 ones the spellings still in play expect, and a wrong one is a miss and changes
 nothing.
@@ -40,6 +46,7 @@ nothing.
 
 -}
 
+import Furigana
 import Hangul
 import Kana
 import Keyboard.Layout as Layout exposing (Keystroke, Layout)
@@ -57,19 +64,24 @@ type alias Spelling =
 
 
 {-| A piece of the word: its text and its spellings, the usual one first.
-There is always at least one.
+There is always at least one. `group` numbers the unit's group in the word,
+and `written` is how the group looks once typed: for most units their own
+text, for the units of a run of kanji (べ, ん, と, う of 弁当) the run.
 -}
 type alias Unit =
     { text : String
     , spellings : Array Spelling where Array.length spellings > 0
+    , group : Int
+    , written : String
     }
 
 
 {-| A word, ready to type. It always has at least one unit: an empty word is
 not a target. `hint` is how it reads, for a word whose reading is not in its
-letters (Chinese: its pinyin, `xuéxiào`), and empty for others; `meaning` is
-what it means in English, for a word that carries it (a Chinese word from the
-HSK list), and empty for others.
+letters (Chinese: its pinyin, `xuéxiào`; Japanese with kanji: its reading,
+`おべんとう`), and empty for others; `meaning` is what it means in English,
+for a word that carries it (from the HSK list, or Irodori's), and empty for
+others.
 -}
 type alias Target =
     { word : String
@@ -88,22 +100,75 @@ target layout entry =
         chinese =
             Pinyin.reading entry
 
+        japanese =
+            when chinese is
+                Just _ ->
+                    Nothing
+
+                Nothing ->
+                    meant Reason.NotOfKind (Furigana.reading entry)
+
         word =
             when chinese is
                 Just r ->
                     String.join "" r.characters
 
                 Nothing ->
-                    meant Reason.NotOfKind entry
+                    meant Reason.NotOfKind
+                        (when japanese is
+                            Just r ->
+                                Array.map .written r.segments |> String.join ""
+
+                            Nothing ->
+                                meant Reason.NotOfKind entry
+                        )
 
         units =
             when chinese is
                 Just r ->
                     Array.map2 (hanUnit layout r.toned) r.characters r.syllables
                         |> collect
+                        |> Result.map ungrouped
 
                 Nothing ->
-                    meant Reason.NotOfKind (otherUnits layout word)
+                    meant Reason.NotOfKind
+                        (when japanese is
+                            Just r ->
+                                japaneseUnits layout r.segments
+
+                            Nothing ->
+                                meant Reason.NotOfKind (otherUnits layout word |> Result.map ungrouped)
+                        )
+
+        hintOf =
+            when chinese is
+                Just r ->
+                    Pinyin.hint r
+
+                Nothing ->
+                    meant Reason.NotOfKind
+                        (when japanese is
+                            Just r ->
+                                Furigana.hint r
+
+                            Nothing ->
+                                meant Reason.NotOfKind ""
+                        )
+
+        meaningOf =
+            when chinese is
+                Just r ->
+                    r.meaning
+
+                Nothing ->
+                    meant Reason.NotOfKind
+                        (when japanese is
+                            Just r ->
+                                r.meaning
+
+                            Nothing ->
+                                meant Reason.NotOfKind ""
+                        )
     in
     Result.andThen
         (\us ->
@@ -114,23 +179,128 @@ target layout entry =
                 Ok
                     { word = word
                     , units = us
-                    , hint =
-                        when chinese is
-                            Just r ->
-                                Pinyin.hint r
-
-                            Nothing ->
-                                meant Reason.NotOfKind ""
-                    , meaning =
-                        when chinese is
-                            Just r ->
-                                r.meaning
-
-                            Nothing ->
-                                meant Reason.NotOfKind ""
+                    , hint = hintOf
+                    , meaning = meaningOf
                     }
         )
         units
+
+
+{-| Units that are each a group of their own. -}
+ungrouped : Array Unit -> Array Unit
+ungrouped units =
+    Array.indexedMap (\i u -> { u | group = i, written = u.text }) units
+
+
+{-| The units of a Japanese word, typed as its reading: kana units of the
+whole reading, so that ん and っ are spelled by what comes after them across
+a kanji's edge, grouped by the runs of kanji. A group ends where a run ends
+and a unit ends too; where a unit goes over a run's edge (the んの of 本の,
+as ん joins the な row after it), the group takes the kana after the run in
+with it, and 本の shows once んの is typed.
+-}
+japaneseUnits : Layout -> Array Furigana.Segment -> Result (Array String) (Array Unit)
+japaneseUnits layout segments =
+    let
+        whole =
+            Array.map .reading segments |> String.join ""
+
+        lengthOf text =
+            Array.length (String.toArray text)
+
+        -- where each segment ends, in the reading
+        segmentEnds =
+            Array.foldl (\s acc -> Array.pushLast (lengthOf s.reading + (Array.last acc |> Maybe.withDefault (meant Reason.Absent 0))) acc) [] segments
+    in
+    Kana.units whole
+        |> Result.andThen
+            (\pieces ->
+                let
+                    pieceEnds =
+                        Array.foldl (\p acc -> Array.pushLast (lengthOf p + (Array.last acc |> Maybe.withDefault (meant Reason.Absent 0))) acc) [] pieces
+
+                    -- where groups end: where a segment and a unit both do
+                    cuts =
+                        Array.keepIf (\end -> Array.member end pieceEnds) segmentEnds
+
+                    groupAt position =
+                        Array.length (Array.keepIf (\cut -> cut <= position) cuts)
+
+                    -- each group's segments
+                    segmentsOf group =
+                        Array.indexedMap (\i seg -> { segment = seg, end = Array.get i segmentEnds |> Maybe.withDefault (meant Reason.Absent 0) }) segments
+                            |> Array.keepIf (\x -> groupAt (x.end - 1) == group)
+                            |> Array.map .segment
+
+                    starts =
+                        Array.pushFirst 0 pieceEnds
+                in
+                Array.indexedMap
+                    (\i piece ->
+                        kanaUnit layout piece (Array.get (i + 1) pieces)
+                            |> Result.map
+                                (\u ->
+                                    let
+                                        group =
+                                            groupAt (Array.get i starts |> Maybe.withDefault (meant Reason.Absent 0))
+
+                                        inGroup =
+                                            segmentsOf group
+                                    in
+                                    -- kana alone are units of their own
+                                    if Array.all (\seg -> seg.written == seg.reading) inGroup then
+                                        { unit = u, run = Nothing }
+
+                                    else
+                                        { unit = { u | written = Array.map .written inGroup |> String.join "" }, run = Just group }
+                                )
+                    )
+                    pieces
+                    |> collect
+                    |> Result.map numberGroups
+            )
+
+
+{-| Units numbered by group: a unit of a run of kanji is in the group of the
+unit before it if that is of the same run, and every other unit starts a group.
+-}
+numberGroups : Array { unit : Unit, run : Maybe Int } -> Array Unit
+numberGroups units =
+    Array.foldl
+        (\x acc ->
+            let
+                group =
+                    when x.run is
+                        Just run ->
+                            if acc.run == Just run then
+                                acc.group
+
+                            else
+                                acc.group + 1
+
+                        -- kana, a group of its own
+                        Nothing ->
+                            meant Reason.NotOfKind (acc.group + 1)
+
+                unit =
+                    x.unit
+
+                written =
+                    when x.run is
+                        Just _ ->
+                            unit.written
+
+                        Nothing ->
+                            meant Reason.NotOfKind unit.text
+            in
+            { units = Array.pushLast { unit | group = group, written = written } acc.units
+            , group = group
+            , run = x.run
+            }
+        )
+        { units = [], group = -1, run = Nothing }
+        units
+        |> .units
 
 
 {-| A Chinese character, typed as any of its readings: each letter of the
@@ -172,7 +342,7 @@ hanUnit layout toned character readings =
         Err [ character ]
 
     else
-        Ok { text = character, spellings = typeable }
+        Ok { text = character, spellings = typeable, group = 0, written = character }
 
 
 {-| The units of a word that is not Chinese. -}
@@ -249,7 +419,7 @@ kanaUnit layout piece next =
         Err [ piece ]
 
     else
-        Ok { text = piece, spellings = typeable }
+        Ok { text = piece, spellings = typeable, group = 0, written = piece }
 
 
 unitFor : Layout -> String -> Result (Array String) Unit
@@ -268,7 +438,7 @@ unitFor layout piece =
         Just stages ->
             when sequencesFor layout (Array.map (\s -> String.fromChar s.jamo) stages) is
                 Just strokes ->
-                    Ok { text = piece, spellings = [ spelled strokes (Array.map .stage stages) ] }
+                    Ok { text = piece, spellings = [ spelled strokes (Array.map .stage stages) ], group = 0, written = piece }
 
                 Nothing ->
                     meant Reason.Untypeable (Err [ piece ])
@@ -377,6 +547,8 @@ alphabeticUnit layout piece =
                   , stages = fixLastStage piece built.stages
                   }
                 ]
+            , group = 0
+            , written = piece
             }
 
     else
@@ -570,7 +742,8 @@ done, the unit being typed and the units after it, for drawing the word.
 `committed` and `composing` are what the player has typed, as an input method
 would show it: `composing` is the part it could still change. Mostly that is
 the unit being typed as typed so far (`와` for half of 왔, `ky` for half of
-きゃ). In Hangul it is the last syllable, as a Korean IME shows it: after
+きゃ). In a run of kanji it is the run's kana typed so far (`べんt` in 弁当),
+which `done` and `current` show as the run, 弁当, until it is done. In Hangul it is the last syllable, as a Korean IME shows it: after
 ㄱㅏ in 가나 it is 가, and after ㄱㅏㄴ it is 간, as the ㄴ could still be
 가's final until a vowel comes.
 
@@ -596,8 +769,31 @@ view progress =
                 |> Array.map .text
                 |> String.join ""
 
+        here =
+            Array.getProven progress.unit units
+
+        -- where the group being typed starts
+        groupStart =
+            Array.findFirst (\u -> u.group == here.group) units
+                |> Maybe.map .index
+                |> Maybe.withDefault (meant Reason.Absent progress.unit)
+
+        -- units as the word shows them: a group's written form, once
+        writtenOf some =
+            some
+                |> Array.foldl
+                    (\u acc ->
+                        if acc.group == Just u.group then
+                            acc
+
+                        else
+                            { group = Just u.group, text = acc.text ++ u.written }
+                    )
+                    { group = Nothing, text = "" }
+                |> .text
+
         done =
-            textOf 0 progress.unit
+            writtenOf (Array.keepIf (\u -> u.group < here.group) units)
 
         typed =
             if progress.stroke == 0 then
@@ -633,7 +829,7 @@ view progress =
             textOf 0 (progress.unit - 1)
 
         plain =
-            { committed = done, composing = typed }
+            { committed = done, composing = textOf groupStart progress.unit ++ typed }
 
         typing =
             when previous is
@@ -664,8 +860,8 @@ view progress =
                         plain
     in
     { done = done
-    , current = (Array.getProven progress.unit units).text
-    , rest = textOf (progress.unit + 1) (Array.length units)
+    , current = here.written
+    , rest = writtenOf (Array.keepIf (\u -> u.group > here.group) units)
     , committed = typing.committed
     , composing = typing.composing
     }

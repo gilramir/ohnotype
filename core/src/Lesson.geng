@@ -15,6 +15,7 @@ module Lesson exposing
     , unlocked
     , wordList
     , words
+    , written
     )
 
 {-| Courses and lessons: what a lesson teaches, and what to practise in it.
@@ -36,7 +37,7 @@ symbols can type and ranked by how much they use the focus.
 @docs Course, Writing, Reading, Lesson, Focus
 @docs introduce, review, inUnit, wordList
 @docs Unit, units
-@docs unlocked, symbolsOf
+@docs unlocked, symbolsOf, written
 @docs Item, words, drills
 
 -}
@@ -47,7 +48,6 @@ import Kana
 import Keyboard.Key as Key
 import Keyboard.Layout exposing (Layout)
 import Math
-import Pinyin
 import Reason
 import Set exposing (Set)
 import Typing
@@ -68,7 +68,11 @@ translations (`notes.ja.nn`), for the game to show. `layout` is the layout
 the course is for; a Japanese course has none, as romaji is typed on whatever
 layout with Latin letters the player has. `language` is the language taught,
 as a language tag (`en`, `ko`): a menu lists the languages, then each
-language's courses.
+language's courses. `book` is the word book its lessons are made from (`zh`,
+for `books/zh.json`), which the game loads when it is chosen, or empty for a
+course built into the game; until its book is loaded, a course has a single
+lesson, `loading`, to be shown as such. `unitNames` are names its book gives
+its units (`入門 L1`), for units not named in the translations.
 -}
 type alias Course =
     { id : String
@@ -79,6 +83,8 @@ type alias Course =
     , vocabulary : Array String
     , lessons : Array Lesson where Array.length lessons > 0
     , notes : Array String
+    , book : String
+    , unitNames : Array { id : String, name : String }
     }
 
 
@@ -199,13 +205,23 @@ unlocked course index =
         |> Set.fromArray
 
 
+{-| A word as it is written, without the reading and meaning it may carry:
+`学校` of `学校|xue2 xiao4|school`, `お弁当` of `お弁当|べんとう`.
+-}
+written : String -> String
+written entry =
+    String.split "|" entry
+        |> Array.first
+        |> Maybe.withDefault entry
+
+
 {-| The symbols a word is made of: its characters, but a Hangul syllable as
-the jamo typed for it, so 왔 is ㅇ, ㅗ, ㅏ and ㅆ, and a Chinese word with its
-pinyin (`学校|xue2 xiao4`) its characters alone.
+the jamo typed for it, so 왔 is ㅇ, ㅗ, ㅏ and ㅆ, and a word with its
+reading (`学校|xue2 xiao4`) its characters alone.
 -}
 symbolsOf : String -> Array String
 symbolsOf word =
-    String.toArray (Pinyin.characters word)
+    String.toArray (written word)
         |> Array.mapAndFlatten
             (\c ->
                 when Hangul.typingStages c is
@@ -235,6 +251,7 @@ words layout course index =
         have =
             unlocked course index
     in
+    -- a topic's words are its own, chosen for it, and can all be used
     (when (Array.getProven index course.lessons).focus is
         OnTopic topic ->
             topic
@@ -244,8 +261,8 @@ words layout course index =
 
         _ ->
             course.vocabulary
+                |> Array.keepIf (\word -> Array.all (\s -> Set.member s have) (symbolsOf word))
     )
-        |> Array.keepIf (\word -> Array.all (\s -> Set.member s have) (symbolsOf word))
         |> rank layout course.language (Array.getProven index course.lessons)
 
 
@@ -400,8 +417,9 @@ drills layout course index =
                 Thai ->
                     thaiDrills new have
 
+                -- kana only: a kanji's reading depends on its word, as a Chinese character's does
                 Japanese ->
-                    kanaDrills new old
+                    kanaDrills (Array.keepIf (\s -> String.all Kana.isKana s) new) old
 
                 -- a character alone is a syllable with no word to say how it reads
                 Chinese ->

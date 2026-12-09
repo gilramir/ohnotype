@@ -7,6 +7,7 @@ import Keyboard.Layout exposing (Layout)
 import Keyboard.Layout.UsQwerty as UsQwerty
 import Lesson
 import Test exposing (Suite)
+import Test.Books
 import Test.Support exposing (check)
 
 
@@ -22,7 +23,7 @@ suites =
                 [ Clean.isClean "ko" "좆", Clean.isClean "th" "ห่า", Clean.isClean "ja" "くそ", Clean.isClean "zh" "傻逼", Clean.isClean "ko" "자", Clean.isClean "th" "หา" ]
         , check "no course's lesson asks for a blocked word, in its drills or its words" <| \_ ->
             Expect.equal []
-                (Courses.all
+                (Courses.all Test.Books.loaded
                     |> Array.mapAndFlatten
                         (\course ->
                             course.lessons

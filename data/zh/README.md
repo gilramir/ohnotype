@@ -9,11 +9,10 @@ note. It was downloaded on 2026-12-07 from
 
 and is kept as it was downloaded (its last line names the source: "Source:
 HSK 3.0 syllabus (CLEC 2025); English: SayMei"). To bring in a newer list,
-download it again over this file and run `make` (or
-`python3 tools/zh-vocabulary.py data/zh core/src/Vocabulary/Zh.geng`): the
+download it again over this file and run
+`make books` (or `python3 tools/zh-vocabulary.py data/zh site/books/zh.json`): the
 script stops on a word whose pinyin it cannot split into a syllable per
-character, naming it, and prints the names of the units for
-`locales/en.json`.
+character, naming it.
 
 `hsk1-topics.txt` groups HSK 1's words by topic, a lesson a topic. It is
 edited by hand; the script refuses a word that is not in HSK 1, a word in

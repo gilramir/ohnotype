@@ -5,18 +5,21 @@ and the results of a round. The rules are `Game`'s; this draws them, feeds
 them time and keystrokes, and plays their sounds.
 -}
 
+import Book exposing (Book)
 import Browser
 import Browser.Events
 import Command exposing (Command, Listener)
 import Courses
 import DebugLog
-import Dict
+import Dict exposing (Dict)
+import Fetch
 import Game exposing (Cue(..), Effect(..), Game, Status(..))
 import Html exposing (Html)
 import Html.Attributes as Attr
 import Html.Events
 import I18Next exposing (Delims(..), Translations)
 import Json.Decode
+import Kana
 import Keyboard.Key as Key
 import Keyboard.Layout as Layout exposing (KeyDown, Keystroke, Layout, Output(..))
 import Keyboard.Layout.UsQwerty as UsQwerty
@@ -25,7 +28,6 @@ import Lesson exposing (Course, Focus(..), Lesson)
 import Locale
 import Locales
 import Math
-import Pinyin
 import Players exposing (Player, Players)
 import Random
 import Reason
@@ -71,6 +73,20 @@ type alias Model =
     , debug : Debug
     , settingsOpen : Bool
     , demo : Maybe Demo
+    , books : Books
+    , courses : Array Course
+    }
+
+
+{-| The word books (`Book`): those loaded, by name, and those asked for and
+not yet come, or that could not be had (offline), which are asked for again
+when the player picks a course that needs one. `Model.courses` are the
+courses made with the books loaded so far.
+-}
+type alias Books =
+    { loaded : Dict String Book
+    , asked : Array String
+    , failed : Array String
     }
 
 
@@ -406,6 +422,7 @@ type Msg
     | CopyDebug
     | SaveDebug
     | CopiedDebug Bool
+    | BookCame { name : String, text : String }
     | Played
 
 
@@ -439,6 +456,8 @@ init =
         , debug = { on = False, events = [], copied = Nothing }
         , settingsOpen = False
         , demo = Nothing
+        , books = { loaded = Dict.empty, asked = [], failed = [] }
+        , courses = Courses.all Dict.empty
         }
     , command =
         Command.batch
@@ -624,7 +643,7 @@ applyPlayers players model =
             decodeSettings player.settings { model | sound = True, music = True, thaiFont = Looped, keysShown = True, meaningsShown = True, speed = Normal, display = "auto" }
 
         course =
-            Courses.all
+            model.courses
                 |> Array.findFirst (\c -> c.id == player.course)
                 |> Maybe.map .value
                 |> Maybe.withDefault (meant Reason.Absent Courses.english)
@@ -665,12 +684,113 @@ languages =
                 Array.pushLast c.language acc
         )
         []
-        Courses.all
+        (Courses.all Dict.empty)
 
 
-coursesIn : String -> Array Course
-coursesIn language =
-    Array.keepIf (\c -> c.language == language) Courses.all
+coursesIn : Model -> String -> Array Course
+coursesIn model language =
+    Array.keepIf (\c -> c.language == language) model.courses
+
+
+{-| Whether a course is waiting for its word book: a stand-in, with nothing
+to play yet.
+-}
+waitsForBook : Model -> Course -> Bool
+waitsForBook model course =
+    course.book /= "" && not (Dict.member course.book model.books.loaded)
+
+
+{-| Ask for the word book the chosen course needs, if it has not come and is
+not on its way.
+-}
+askForBook : Model -> { model : Model, command : Command Msg }
+askForBook model =
+    let
+        name =
+            model.choice.course.book
+
+        books =
+            model.books
+    in
+    if name == "" || Dict.member name books.loaded || Array.member name books.asked || Array.member name books.failed then
+        { model = model, command = Command.none }
+
+    else
+        { model = { model | books = { books | asked = Array.pushLast name books.asked } }
+        , command = Command.perform (Fetch.text ("books/" ++ name ++ ".json") |> Task.map (\text -> BookCame { name = name, text = text }))
+        }
+
+
+{-| Word books that could not be had, to be asked for again. -}
+retryBooks : Model -> Model
+retryBooks model =
+    let
+        books =
+            model.books
+    in
+    { model | books = { books | failed = [] } }
+
+
+{-| A word book come: the courses made again with it, and the chosen course,
+if it was waiting for it, at the lesson the player last chose in it.
+-}
+bookCame : String -> String -> Model -> Model
+bookCame name text model =
+    let
+        books =
+            model.books
+
+        asked =
+            Array.keepIf (\n -> n /= name) books.asked
+    in
+    when Book.decode text is
+        Just book ->
+            let
+                loaded =
+                    Dict.set name book books.loaded
+
+                courses =
+                    Courses.all loaded
+
+                choice =
+                    if model.choice.course.book == name then
+                        when Array.findFirst (\c -> c.id == model.choice.course.id) courses is
+                            Just found ->
+                                choiceFor model.players.current found.value
+
+                            Nothing ->
+                                meant Reason.Absent model.choice
+
+                    else
+                        model.choice
+            in
+            { model | books = { books | loaded = loaded, asked = asked }, courses = courses, choice = choice }
+
+        -- offline, or not a book: said on the menu, and asked for again when
+        -- the player picks the course again
+        Nothing ->
+            meant Reason.Fetched { model | books = { books | asked = asked, failed = Array.pushLast name books.failed } }
+
+
+{-| A unit's name: its translation, or the name its book gives it (`入門 L1`). -}
+unitName : Model -> String -> String
+unitName model unitId =
+    let
+        key =
+            "units." ++ unitId
+
+        named =
+            t model key
+    in
+    if named /= key then
+        named
+
+    else
+        model.courses
+            |> Array.mapAndFlatten .unitNames
+            |> Array.findFirst (\u -> u.id == unitId)
+            |> Maybe.map (\found -> found.value.name)
+            |> Maybe.withDefault (meant Reason.Absent named)
 
 
 {-| A language's course, when its number is pressed: the next of its courses
@@ -681,7 +801,7 @@ languageChoice : String -> Model -> Choice
 languageChoice language model =
     let
         inLanguage =
-            coursesIn language
+            coursesIn model language
 
         current =
             model.choice.course
@@ -881,8 +1001,11 @@ update msg model =
                 _ ->
                     reacted
 
+        booked =
+            askForBook result.model
+
         after =
-            result.model
+            booked.model
     in
     { model =
         -- the keyboard's picture and the settings belong to the screen they
@@ -892,7 +1015,7 @@ update msg model =
 
         else
             logged msg model after
-    , command = Command.batch [ result.command, musicFor model result.model, threatFor model result.model ]
+    , command = Command.batch [ result.command, musicFor model result.model, threatFor model result.model, booked.command ]
     }
 
 
@@ -1343,22 +1466,29 @@ react msg model =
             { model = model, command = Command.none }
 
         PickLanguage language ->
-            remember (languageChoice language model) { model | screen = Menu }
+            remember (languageChoice language model) (retryBooks { model | screen = Menu })
 
         PickCourse course ->
-            remember (choiceFor model.players.current course) { model | screen = Menu }
+            remember (choiceFor model.players.current course) (retryBooks { model | screen = Menu })
+
+        BookCame came ->
+            { model = bookCame came.name came.text model, command = Command.none }
 
         Select choice ->
             remember choice model
 
         Start which ->
-            { model = model
-            , command =
-                Command.perform
-                    (Random.seedFromEntropy
-                        |> Task.map (\seed -> Started { choice = which, seed = seed })
-                    )
-            }
+            if waitsForBook model which.course then
+                { model = model, command = Command.none }
+
+            else
+                { model = model
+                , command =
+                    Command.perform
+                        (Random.seedFromEntropy
+                            |> Task.map (\seed -> Started { choice = which, seed = seed })
+                        )
+                }
 
         Started { choice, seed } ->
             startRound choice seed model
@@ -2152,7 +2282,7 @@ viewTextSizes model course =
                         [ Html.div [ Attr.class "label" ]
                             ([ Html.div [ Attr.class "word" ] [ Html.text sample.word ] ]
                                 ++ (if sample.hint /= "" && model.pinyinShown /= NeverPinyin then
-                                        [ Html.div [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text sample.hint ] ]
+                                        [ Html.div [ Attr.class "hint", Attr.lang (hintLanguage sample.hint) ] [ Html.text sample.hint ] ]
 
                                     else
                                         []
@@ -2185,7 +2315,14 @@ textSample course =
             { word = "ไทย", hint = "", meaning = "" }
 
         Lesson.Japanese ->
-            { word = "かな", hint = "", meaning = "" }
+            if hasReadings course then
+                { word = "お弁当", hint = "おべんとう", meaning = "obento (lunch box)" }
+
+            else if hasMeanings course then
+                { word = "おべんとう", hint = "", meaning = "obento (lunch box)" }
+
+            else
+                { word = "かな", hint = "", meaning = "" }
 
         Lesson.Chinese ->
             { word = "学校", hint = "xuéxiào", meaning = "school" }
@@ -2250,23 +2387,54 @@ keysAction model course =
         []
 
 
+{-| Whether a course's words carry their meanings in English: Chinese, from
+the HSK list, and Irodori's.
+-}
+hasMeanings : Course -> Bool
+hasMeanings course =
+    course.book /= ""
+
+
+{-| Whether a course's words show how they read: Chinese's pinyin, and the
+kana over Irodori's kanji (the course in kana reads as it is written).
+-}
+hasReadings : Course -> Bool
+hasReadings course =
+    course.writing == Lesson.Chinese || course.id == "ja-irodori-kanji"
+
+
 {-| Showing a word's meaning in English under it, for a course whose words
-carry one (Chinese, from the HSK list).
+carry one.
 -}
 meaningsAction : Model -> Course -> Array Action
 meaningsAction model course =
-    if course.writing == Lesson.Chinese then
+    if hasMeanings course then
         [ { label = t model "ui.meanings", keys = [], msg = ToggleMeanings } ]
 
     else
         []
 
 
-{-| When a Chinese word's pinyin shows, for a course of Chinese. -}
+{-| When a word's reading shows (Chinese's pinyin, the kana of Japanese
+kanji), for a course whose words have one.
+-}
 pinyinAction : Model -> Course -> Array Action
 pinyinAction model course =
-    if course.writing == Lesson.Chinese then
-        [ { label = tr model "ui.pinyin" "when" (t model ("pinyinShown." ++ pinyinShownName model.pinyinShown)), keys = [], msg = CyclePinyin } ]
+    if hasReadings course then
+        [ { label =
+                tr model
+                    (if course.writing == Lesson.Chinese then
+                        "ui.pinyin"
+
+                     else
+                        "ui.readings"
+                    )
+                    "when"
+                    (t model ("pinyinShown." ++ pinyinShownName model.pinyinShown))
+          , keys = []
+          , msg = CyclePinyin
+          }
+        ]
 
     else
         []
@@ -2463,7 +2631,13 @@ remember choice model =
                     | current =
                         { current
                             | course = course.id
-                            , lessons = Dict.set course.id (Array.getProven choice.lesson course.lessons).id current.lessons
+                            , lessons =
+                                -- a course waiting for its book has no lesson to keep yet
+                                if waitsForBook model course then
+                                    current.lessons
+
+                                else
+                                    Dict.set course.id (Array.getProven choice.lesson course.lessons).id current.lessons
                         }
                 }
         }
@@ -2643,11 +2817,11 @@ lessonTitle model lesson =
             -- first word to its last
             OnTopic words ->
                 (Array.takeFirst 1 words ++ Array.takeLast 1 words)
-                    |> Array.map Pinyin.characters
+                    |> Array.map Lesson.written
                     |> String.join " – "
 
             Recalling _ ->
-                tr model "lessons.reviewOf" "unit" (t model ("units." ++ lesson.unit))
+                tr model "lessons.reviewOf" "unit" (unitName model lesson.unit)
 
             _ ->
                 if lesson.new == "" then
@@ -2708,7 +2882,7 @@ viewMenu model =
             model.players.current
 
         inLanguage =
-            coursesIn course.language
+            coursesIn model course.language
 
         here =
             unitOf model.choice
@@ -2779,7 +2953,20 @@ viewMenu model =
         , Html.div [ Attr.class "tools" ] (Array.map actionButton (keyboardAction model course))
         , Html.h2 [] [ Html.text (tr model "ui.lessonsIn" "language" (t model ("languageNames." ++ course.language))) ]
         , Html.div [ Attr.class "units" ]
-            (Array.map
+            (if waitsForBook model course then
+                [ Html.p [ Attr.class "book-status" ]
+                    [ Html.text
+                        (if Array.member course.book model.books.failed then
+                            t model "ui.bookFailed"
+
+                         else
+                            t model "ui.bookLoading"
+                        )
+                    ]
+                ]
+
+             else
+             Array.map
                 (\unit ->
                     let
                         cleared =
@@ -2802,14 +2989,18 @@ viewMenu model =
                                         meant Reason.Absent []
                                )
                         )
-                        [ Html.text (t model ("units." ++ unit.id))
+                        [ Html.text (unitName model unit.id)
                         , Html.span [ Attr.class "count" ] [ Html.text (String.fromInt cleared ++ "/" ++ String.fromInt unit.count) ]
                         ]
                 )
                 (Lesson.units course)
             )
         , Html.section [ Attr.class "unit-lessons" ]
-            [ viewUnitHeading model player course here
+            [ if waitsForBook model course then
+                Html.text ""
+
+              else
+                viewUnitHeading model player course here
             , Html.ol [ Attr.class "lessons", Attr.lang (languageOf course) ]
                 (Array.indexedMap (\i lesson -> { index = i, lesson = lesson }) course.lessons
                     |> Array.keepIf (\x -> Maybe.map (\h -> h.value.id) here == Just x.lesson.unit)
@@ -2826,9 +3017,12 @@ viewMenu model =
             , Html.p []
                 (withLinks model
                     "ui.creditsSource"
-                    [ { placeholder = "{{github}}", text = "GitHub", href = "https://github.com/gilramir/ohnotype" }
-                    , { placeholder = "{{geng}}", text = "Geng", href = "https://geng-lang.org/" }
-                    ]
+                    []
+                )
+            , Html.p []
+                (withLinks model
+                    "ui.creditsContact"
+                    [ { placeholder = "{{email}}", text = "info@hangil.app", href = "mailto:info@hangil.app" } ]
                 )
             , Html.p []
                 (withLinks model
@@ -2839,6 +3033,11 @@ viewMenu model =
                 (withLinks model
                     "ui.creditsWords"
                     [ { placeholder = "{{saymei}}", text = "SayMei", href = "https://www.saymei.app/tools/hsk-vocabulary-list" } ]
+                )
+            , Html.p []
+                (withLinks model
+                    "ui.creditsIrodori"
+                    [ { placeholder = "{{irodori}}", text = "irodori.jpf.go.jp", href = "https://www.irodori.jpf.go.jp/" } ]
                 )
 
             -- the tip jar
@@ -2880,7 +3079,7 @@ viewUnitHeading model player course here =
                         |> Array.length
             in
             Html.h3 []
-                [ Html.span [ Attr.class "name" ] [ Html.text (t model ("units." ++ h.value.id)) ]
+                [ Html.span [ Attr.class "name" ] [ Html.text (unitName model h.value.id) ]
                 , Html.span [ Attr.class "count" ]
                     [ Html.text (trs model "ui.unitCleared" [ { placeholder = "n", replacement = String.fromInt cleared }, { placeholder = "total", replacement = String.fromInt h.value.count } ]) ]
                 ]
@@ -3090,12 +3289,12 @@ viewProgress : Model -> Player -> Html Msg
 viewProgress model player =
     let
         played =
-            Courses.all
+            model.courses
                 |> Array.keepIf (\c -> Array.any (\l -> Players.recordFor c.id l.id player /= Nothing) c.lessons)
 
         courseName c =
             t model ("languages." ++ c.language)
-                ++ (if Array.length (coursesIn c.language) > 1 then
+                ++ (if Array.length (coursesIn model c.language) > 1 then
                         ", " ++ t model ("courses." ++ c.id)
 
                     else
@@ -3358,7 +3557,7 @@ viewRound model round overlay =
             [ Html.div
                 [ Attr.classList
                     [ { name = "arena", on = True }
-                    , { name = "with-meanings", on = model.meaningsShown && course.writing == Lesson.Chinese }
+                    , { name = "with-meanings", on = model.meaningsShown && hasMeanings course }
                     ]
                 , Attr.lang (languageOf course)
                 ]
@@ -3717,10 +3916,22 @@ viewHint shown enemy =
                     False
     in
     if enemy.progress.target.hint /= "" && wanted then
-        [ Html.div [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text enemy.progress.target.hint ] ]
+        [ Html.div [ Attr.class "hint", Attr.lang (hintLanguage enemy.progress.target.hint) ] [ Html.text enemy.progress.target.hint ] ]
 
     else
         []
+
+
+{-| A hint's language, for its fonts: kana are Japanese, and anything else
+is pinyin.
+-}
+hintLanguage : String -> String
+hintLanguage hint =
+    if String.any Kana.isKana hint then
+        "ja"
+
+    else
+        "zh-Latn-pinyin"
 
 
 {-| What a word means, in English, under it (and under its pinyin), for a
@@ -4065,7 +4276,7 @@ viewCrashed model round =
             if target.hint /= "" then
                 [ Html.p [ Attr.class "crashed" ]
                     ([ Html.span [ Attr.class "word", Attr.lang (languageOf round.course) ] [ Html.text target.word ]
-                     , Html.span [ Attr.class "hint", Attr.lang "zh-Latn-pinyin" ] [ Html.text target.hint ]
+                     , Html.span [ Attr.class "hint", Attr.lang (hintLanguage target.hint) ] [ Html.text target.hint ]
                      ]
                         ++ (if model.meaningsShown && target.meaning /= "" then
                                 [ Html.span [ Attr.class "meaning", Attr.lang "en" ] [ Html.text target.meaning ] ]

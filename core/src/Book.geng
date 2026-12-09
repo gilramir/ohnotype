@@ -1,0 +1,104 @@
+module Book exposing
+    ( Book
+    , Topic
+    , Unit
+    , decode
+    , decoder
+    , words
+    )
+
+{-| A word book: the words of a course too big to build into the game, in
+units of topics, which the game loads from a JSON file (`books/zh.json`)
+when the course's language is chosen, so a player of another language does
+not load them.
+
+The files are written by the scripts in tools/ from the lists in data/:
+the HSK list for Chinese (tools/zh-vocabulary.py), Irodori's for Japanese
+(tools/ja-irodori.py).
+
+    { "units":
+        [ { "id": "hsk1-people", "name": "", "review": [],
+            "topics": [ { "id": "numbers", "words": [ "一|yi1|one" ] } ] } ] }
+
+@docs Book, Unit, Topic, decoder, decode, words
+
+-}
+
+import Json.Decode as Decode exposing (Decoder)
+import Reason
+
+
+{-| A group of words, for a lesson: its identifier, and its words, written
+as `Pinyin` or `Furigana` reads them.
+-}
+type alias Topic =
+    { id : String
+    , words : Array String
+    }
+
+
+{-| Topics that go together, for a unit of lessons and its review: its
+identifier, its name as the book gives it (`入門 L1`; empty for a unit named
+in the translations), its topics, and words met again in it, for its review
+only.
+-}
+type alias Unit =
+    { id : String
+    , name : String
+    , topics : Array Topic
+    , review : Array String
+    }
+
+
+{-| A book's units, in order. -}
+type alias Book =
+    { units : Array Unit
+    }
+
+
+{-| A book, from its JSON. -}
+decoder : Decoder Book
+decoder =
+    Decode.map (\units -> { units = units })
+        (Decode.field "units"
+            (Decode.array
+                (Decode.map4 (\id name topics review -> { id = id, name = name, topics = topics, review = review })
+                    (Decode.field "id" Decode.string)
+                    (optional "name" Decode.string "")
+                    (Decode.field "topics"
+                        (Decode.array
+                            (Decode.map2 (\id ws -> { id = id, words = ws })
+                                (Decode.field "id" Decode.string)
+                                (Decode.field "words" (Decode.array Decode.string))
+                            )
+                        )
+                    )
+                    (optional "review" (Decode.array Decode.string) [])
+                )
+            )
+        )
+
+
+{-| A field that may be missing, as a value to put in its place. -}
+optional : String -> Decoder a -> a -> Decoder a
+optional name inner fallback =
+    Decode.maybe (Decode.field name inner)
+        |> Decode.map (Maybe.withDefault fallback)
+
+
+{-| A book from the text of its file, or `Nothing` if it is not one. -}
+decode : String -> Maybe Book
+decode text =
+    when Decode.decodeString decoder text is
+        Ok book ->
+            Just book
+
+        Err _ ->
+            meant Reason.Fetched Nothing
+
+
+{-| All of a book's words, its units' topics' in order. -}
+words : Book -> Array String
+words book =
+    Array.mapAndFlatten .topics book.units
+        |> Array.mapAndFlatten .words

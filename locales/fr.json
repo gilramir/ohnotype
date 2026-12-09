@@ -9,6 +9,7 @@
     "speed": "&Vitesse du jeu : {{speed}}",
     "textSize": "Taille du te&xte : {{size}}",
     "pinyin": "P&inyin : {{when}}",
+    "readings": "Fur&igana : {{when}}",
     "openSettings": "&Réglages",
     "perMinute": "{{n}} frappes par minute",
     "words": "Mots",
@@ -25,9 +26,11 @@
     "thaiLoopless": "Police &thaïe : sans boucles",
     "goOn": "&Continuer",
     "creditsMore": "Pour d’autres applis d’apprentissage des langues, voir {{hangil}}.",
-    "creditsSource": "Le code source est sur {{github}}, et il est écrit en {{geng}}. « Oh No! » est un jeu de mots : cela sonne comme 언어, « langue » en coréen.",
+    "creditsSource": "« Oh No! » est un jeu de mots : cela sonne comme 언어, « langue » en coréen.",
+    "creditsContact": "Un problème, ou une idée pour le jeu ? Écrivez à {{email}}.",
     "creditsMasterType": "Il s’inspire du merveilleux jeu {{mastertype}} de Bruce Zweig, sorti en 1981, avec lequel son auteur a appris la dactylographie sur l’Apple ]⁠[⁠+.",
     "creditsWords": "Listes de mots : programme du HSK 3.0, 新版HSK考试大纲 (Xīnbǎn HSK Kǎoshì Dàgāng), Center for Language Education and Cooperation, ministère de l’Éducation de la République populaire de Chine, 2025 ; pinyin tel qu’il y est imprimé. Sens en anglais : {{saymei}}.",
+    "creditsIrodori": "Listes de mots japonais : いろどり 生活の日本語 (Irodori: Japanese for Life in Japan), Japan Foundation, {{irodori}} ; adaptées pour la frappe (sans les exemples ni les terminaisons facultatives).",
     "creditsTip": "Ce jeu te plaît ? {{tip}} ☕",
     "tipLink": "Offre-moi un café",
     "menuHelp": "Au clavier : le numéro d’une langue la choisit, ← et → une unité, ↑ et ↓ une leçon, et Entrée la lance ; la lettre soulignée d’un bouton l’actionne.",
@@ -86,7 +89,9 @@
     "settings": "Réglages",
     "demo": "Comment jouer",
     "demoTitle": "Comment jouer",
-    "demoText": "Des ennemis foncent sur ton vaisseau, chacun portant un mot. Tape un mot pour abattre son ennemi : la première lettre choisit l’ennemi, et le reste du mot l’abat. Un ennemi qui passe brise un bouclier, et une fois un bouclier perdu, le prochain ennemi de ce côté touche ton vaisseau. Abats-les tous pour réussir la manche."
+    "demoText": "Des ennemis foncent sur ton vaisseau, chacun portant un mot. Tape un mot pour abattre son ennemi : la première lettre choisit l’ennemi, et le reste du mot l’abat. Un ennemi qui passe brise un bouclier, et une fois un bouclier perdu, le prochain ennemi de ce côté touche ton vaisseau. Abats-les tous pour réussir la manche.",
+    "bookLoading": "Chargement des mots…",
+    "bookFailed": "Les mots n'ont pas pu être chargés. Vérifiez votre connexion, puis choisissez à nouveau le cours."
   },
   "courses": {
     "en-us": "QWERTY américain",
@@ -94,7 +99,8 @@
     "th-kedmanee": "Kedmanee (เกษมณี)",
     "ja-hiragana": "Hiragana",
     "ja-katakana": "Katakana",
-    "ja-mixed": "Hiragana et katakana",
+    "ja-irodori-kana": "Irodori en kana",
+    "ja-irodori-kanji": "Irodori avec kanji",
     "zh-pinyin": "Pinyin",
     "zh-tones": "Pinyin avec les tons"
   },
@@ -150,7 +156,9 @@
     "ja": {
       "romaji": "Tape le japonais en rōmaji, sur ton propre clavier, comme avec une méthode de saisie japonaise : ka pour か, ki pour き, et ainsi de suite. Les orthographes courantes marchent toutes : shi ou si pour し, chi ou ti pour ち, tsu ou tu pour つ, fu ou hu pour ふ. Si le clavier de ton ordinateur est réglé sur une disposition qui ne tape pas de lettres latines, passe à une qui en tape.",
       "nn": "ん demande un peu d’attention. Devant la plupart des consonnes, un seul n suffit : kanji pour かんじ, onna pour おんな. En fin de mot, tape nn : nihonn pour にほん, honn pour ほん. Devant une voyelle, tape n' (ten'in pour てんいん), car nn suivi d’une voyelle se lit ん plus un kana de la ligne な ; si ' est une touche morte sur ton clavier, tape plutôt xn. Devant y, tape nn ou n'.",
-      "smallTsu": "Un petit っ double la consonne qui le suit : kitte pour きって, matcha ou maccha pour まっちゃ. Seul, il se tape xtu ou ltu."
+      "smallTsu": "Un petit っ double la consonne qui le suit : kitte pour きって, matcha ou maccha pour まっちゃ. Seul, il se tape xtu ou ltu.",
+      "irodori": "Ces leçons suivent Irodori: Japanese for Life in Japan, le cours de la Japan Foundation : une unité par leçon de ses trois livres (入門 Starter, 初級1 Elementary 1, 初級2 Elementary 2), chacune terminée par une révision de ses mots. Les particules se tapent comme une méthode de saisie japonaise les attend : ha pour は, he pour へ, wo pour を.",
+      "kanji": "Les mots sont écrits comme Irodori les écrit, avec des kanji. Tapez la lecture d'un mot : obentou pour お弁当. Les kana s'affichent pendant la frappe, puis deviennent les kanji une fois leur lecture tapée, comme avec une méthode de saisie japonaise. Avec les furigana (dans les réglages), la lecture s'affiche sous le mot ; avec le sens en anglais, ce qu'il veut dire."
     },
     "zh": {
       "pinyin": "Tape le pinyin de chaque mot sur ton propre clavier, comme avec une méthode de saisie chinoise : xuexiao pour 学校. Tape ü avec v : nv pour 女. Un nouveau mot affiche son pinyin en dessous jusqu’aux leçons de révision, où c’est à toi de le lire. Si le clavier de ton ordinateur est réglé sur une disposition qui ne tape pas de lettres latines, passe à une qui en tape. Avec « Sens en anglais » activé (dans les réglages), chaque mot affiche aussi ce qu’il veut dire en anglais.",

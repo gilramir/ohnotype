@@ -9,6 +9,7 @@
     "speed": "&Prędkość gry: {{speed}}",
     "textSize": "&Rozmiar tekstu: {{size}}",
     "pinyin": "P&inyin: {{when}}",
+    "readings": "Fur&igana: {{when}}",
     "openSettings": "&Ustawienia",
     "perMinute": "Uderzenia na minutę: {{n}}",
     "words": "Słowa",
@@ -25,9 +26,11 @@
     "thaiLoopless": "Czcionka &tajska: bez pętelek",
     "goOn": "&Dalej",
     "creditsMore": "Więcej aplikacji do nauki języków znajdziesz na {{hangil}}.",
-    "creditsSource": "Kod źródłowy jest na {{github}}, a gra jest napisana w {{geng}}. „Oh No!” to gra słów: brzmi jak 언어, czyli „język” po koreańsku.",
+    "creditsSource": "„Oh No!” to gra słów: brzmi jak 언어, czyli „język” po koreańsku.",
+    "creditsContact": "Znalazłeś błąd albo masz pomysł na grę? Napisz na {{email}}.",
     "creditsMasterType": "Gra jest inspirowana wspaniałą grą {{mastertype}} Bruce’a Zweiga z 1981 roku, na której jej autor nauczył się pisać bezwzrokowo na Apple ]⁠[⁠+.",
     "creditsWords": "Listy słów: program HSK 3.0, 新版HSK考试大纲 (Xīnbǎn HSK Kǎoshì Dàgāng), Center for Language Education and Cooperation, Ministerstwo Edukacji Chińskiej Republiki Ludowej, 2025; pinyin tak, jak tam wydrukowano. Znaczenia po angielsku: {{saymei}}.",
+    "creditsIrodori": "Japońskie listy słów: いろどり 生活の日本語 (Irodori: Japanese for Life in Japan), Japan Foundation, {{irodori}}; przygotowane do pisania (bez przykładów i opcjonalnych końcówek).",
     "creditsTip": "Podoba ci się ta gra? {{tip}} ☕",
     "tipLink": "Postaw mi kawę",
     "menuHelp": "Z klawiatury: numer języka go wybiera, ← i → jednostkę, ↑ i ↓ lekcję, a Enter ją zaczyna; podkreślona litera przycisku go naciska.",
@@ -86,7 +89,9 @@
     "settings": "Ustawienia",
     "demo": "Jak grać",
     "demoTitle": "Jak grać",
-    "demoText": "Wrogowie lecą w stronę twojego statku, a każdy niesie słowo. Wpisz słowo, aby zestrzelić jego wroga: pierwsza litera wybiera wroga, a reszta słowa go zestrzeliwuje. Wróg, który się przedostanie, niszczy osłonę, a gdy osłony już nie ma, następny wróg z tej strony trafia w twój statek. Zestrzel wszystkich, aby zaliczyć rundę."
+    "demoText": "Wrogowie lecą w stronę twojego statku, a każdy niesie słowo. Wpisz słowo, aby zestrzelić jego wroga: pierwsza litera wybiera wroga, a reszta słowa go zestrzeliwuje. Wróg, który się przedostanie, niszczy osłonę, a gdy osłony już nie ma, następny wróg z tej strony trafia w twój statek. Zestrzel wszystkich, aby zaliczyć rundę.",
+    "bookLoading": "Wczytywanie słów…",
+    "bookFailed": "Nie udało się wczytać słów. Sprawdź połączenie i wybierz kurs jeszcze raz."
   },
   "courses": {
     "en-us": "Amerykański QWERTY",
@@ -94,7 +99,8 @@
     "th-kedmanee": "Kedmanee (เกษมณี)",
     "ja-hiragana": "Hiragana",
     "ja-katakana": "Katakana",
-    "ja-mixed": "Hiragana i katakana",
+    "ja-irodori-kana": "Irodori w kanie",
+    "ja-irodori-kanji": "Irodori z kanji",
     "zh-pinyin": "Pinyin",
     "zh-tones": "Pinyin z tonami"
   },
@@ -150,7 +156,9 @@
     "ja": {
       "romaji": "Pisz po japońsku w rōmaji, na własnej klawiaturze, jak z japońską metodą wprowadzania: ka dla か, ki dla き i tak dalej. Działają wszystkie popularne zapisy: shi lub si dla し, chi lub ti dla ち, tsu lub tu dla つ, fu lub hu dla ふ. Jeśli klawiatura twojego komputera jest ustawiona na układ, który nie pisze liter łacińskich, przełącz ją na taki, który pisze.",
       "nn": "ん wymaga trochę uwagi. Przed większością spółgłosek wystarczy jedno n: kanji dla かんじ, onna dla おんな. Na końcu słowa wpisz nn: nihonn dla にほん, honn dla ほん. Przed samogłoską wpisz n' (ten'in dla てんいん), bo nn, po którym jest samogłoska, czyta się jako ん i kanę z rzędu な; jeśli ' jest na twojej klawiaturze klawiszem martwym, wpisz xn. Przed y wpisz nn lub n'.",
-      "smallTsu": "Małe っ podwaja spółgłoskę po nim: kitte dla きって, matcha lub maccha dla まっちゃ. Samo wpisuje się jako xtu lub ltu."
+      "smallTsu": "Małe っ podwaja spółgłoskę po nim: kitte dla きって, matcha lub maccha dla まっちゃ. Samo wpisuje się jako xtu lub ltu.",
+      "irodori": "Te lekcje idą za kursem Irodori: Japanese for Life in Japan fundacji Japan Foundation: jedna jednostka na każdą lekcję jego trzech książek (入門 Starter, 初級1 Elementary 1, 初級2 Elementary 2), każda zakończona powtórką jej słów. Partykuły wpisuje się tak, jak oczekuje ich japońska metoda wprowadzania: ha dla は, he dla へ, wo dla を.",
+      "kanji": "Słowa są zapisane tak jak w Irodori, z kanji. Wpisz czytanie słowa: obentou dla お弁当. Podczas pisania widać kanę, a po wpisaniu czytania zamienia się ona w kanji, jak w japońskiej metodzie wprowadzania. Z furiganą (w ustawieniach) czytanie widać pod słowem, a ze znaczeniami po angielsku także jego znaczenie."
     },
     "zh": {
       "pinyin": "Wpisuj pinyin każdego słowa na własnej klawiaturze, jak z chińską metodą wprowadzania: xuexiao dla 学校. Wpisuj ü jako v: nv dla 女. Nowe słowo pokazuje pod sobą swój pinyin aż do lekcji powtórkowych, w których musisz przeczytać je sam. Jeśli klawiatura twojego komputera jest ustawiona na układ, który nie pisze liter łacińskich, przełącz ją na taki, który pisze. Gdy „Znaczenia po angielsku” są włączone (w ustawieniach), każde słowo pokazuje też, co znaczy po angielsku.",

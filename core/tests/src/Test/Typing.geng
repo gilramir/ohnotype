@@ -79,7 +79,7 @@ suites =
             Expect.equal (Ok [ [ "ㅗ", "ㅘ" ] ])
                 (Typing.target KoDubeolsik.layout "ㅘ" |> Result.map (\t -> Array.mapAndFlatten (\u -> Array.map .stages u.spellings) t.units))
         , check "Thai: ที่ is one unit of three keystrokes" <| \_ ->
-            Expect.equal (Ok [ { text = "ที่", spellings = [ { keystrokes = [ base KeyM, base KeyU, base KeyJ ], stages = [ "ท", "ที", "ที่" ] } ] } ])
+            Expect.equal (Ok [ { text = "ที่", spellings = [ { keystrokes = [ base KeyM, base KeyU, base KeyJ ], stages = [ "ท", "ที", "ที่" ] } ], group = 0, written = "ที่" } ])
                 (Typing.target ThKedmanee.layout "ที่" |> Result.map .units)
         , check "Thai: ไทย is typed in stored order" <| \_ ->
             Expect.equal (Ok [ base KeyW, base KeyM, base KeyP ]) (strokes ThKedmanee.layout "ไทย")

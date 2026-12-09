@@ -1,11 +1,13 @@
 module Courses exposing
     ( all
+    , books
     , chinesePinyin
     , chineseTones
     , english
+    , irodoriKana
+    , irodoriKanji
     , japaneseHiragana
     , japaneseKatakana
-    , japaneseMixed
     , korean
     , thai
     )
@@ -17,17 +19,26 @@ typing is taught, with a review of each row once it is done. The Japanese
 courses go by the rows of the kana table instead (あ, か, さ…), as romaji
 keys have little to do with which kana a learner knows, and read the
 characters the player's own keyboard makes, as a Japanese input method does; one course is
-hiragana, one katakana, and one brings in both forms of each row together.
+hiragana and one katakana. Two more go through the Japan Foundation's
+Irodori, a textbook lesson a unit: one in kana alone, and one with kanji,
+typed as their reading.
 The Chinese courses go through HSK 1 to 6, a group of words at a time (by
 topic for HSK 1, by pinyin after it), and are typed in pinyin, with or
 without tone numbers.
 
-@docs all, english, korean, thai
-@docs japaneseHiragana, japaneseKatakana, japaneseMixed
+The Irodori and Chinese courses are made from word books (`Book`), loaded
+when they are chosen: `all` takes the books loaded so far, and a course whose
+book is not among them is a stand-in with a single lesson, `loading`.
+
+@docs all, books, english, korean, thai
+@docs japaneseHiragana, japaneseKatakana, irodoriKana, irodoriKanji
 @docs chinesePinyin, chineseTones
 
 -}
 
+import Book exposing (Book)
+import Dict exposing (Dict)
+import Furigana
 import Keyboard.Key as Key
 import Keyboard.Layout.KoDubeolsik as KoDubeolsik
 import Keyboard.Layout.ThKedmanee as ThKedmanee
@@ -40,13 +51,27 @@ import Vocabulary.En
 import Vocabulary.Ja
 import Vocabulary.Ko
 import Vocabulary.Th
-import Vocabulary.Zh
 
 
-{-| Every course, in the order a menu lists them. -}
-all : Array Course
-all =
-    [ english, korean, thai, japaneseHiragana, japaneseKatakana, japaneseMixed, chinesePinyin, chineseTones ]
+{-| Every course, in the order a menu lists them, made with the books loaded
+so far, by name.
+-}
+all : Dict String Book -> Array Course
+all loaded =
+    let
+        ja =
+            Dict.get "ja" loaded
+
+        zh =
+            Dict.get "zh" loaded
+    in
+    [ english, korean, thai, japaneseHiragana, japaneseKatakana, irodoriKana ja, irodoriKanji ja, chinesePinyin zh, chineseTones zh ]
+
+
+{-| The names of the word books the courses are made from. -}
+books : Array String
+books =
+    [ "ja", "zh" ]
 
 
 handReviews : Array Lesson
@@ -77,6 +102,8 @@ english =
     , layout = Just UsQwerty.layout
     , vocabulary = Vocabulary.En.words
     , notes = []
+    , book = ""
+    , unitNames = []
     , lessons =
         Array.prepend
             (inUnit "home"
@@ -120,6 +147,8 @@ korean =
     , layout = Just KoDubeolsik.layout
     , vocabulary = Vocabulary.Ko.words
     , notes = [ "notes.ko.syllables" ]
+    , book = ""
+    , unitNames = []
     , lessons =
         Array.prepend
             (inUnit "home"
@@ -166,6 +195,8 @@ thai =
     , layout = Just ThKedmanee.layout
     , vocabulary = Vocabulary.Th.words
     , notes = []
+    , book = ""
+    , unitNames = []
     , lessons =
         Array.prepend
             (inUnit "home"
@@ -249,6 +280,8 @@ kanaCourse courseId pick vocabulary =
     , layout = Nothing
     , vocabulary = vocabulary
     , notes = [ "notes.ja.romaji" ]
+    , book = ""
+    , unitNames = []
     , lessons =
         kanaRows
             |> Array.keepIf (\row -> pick row /= "")
@@ -269,28 +302,30 @@ japaneseKatakana =
     kanaCourse "ja-katakana" .katakana Vocabulary.Ja.katakana
 
 
-{-| Hiragana and katakana together: each lesson brings in a row in both, and
-the words are both kinds and short phrases that mix them.
+{-| A course made from a word book, a unit of lessons for each of its units:
+a lesson for each topic, which practises the topic's words alone (with their
+reading under them, for words that have one) and brings in the characters of
+its words that are new (`fresh` gives a word's); and at the end of each unit
+a review of its words and the words it meets again, without their reading. A
+lesson keeps to its own words, as a later unit's word is often written with
+an earlier one's characters (大人 with 大 and 人). `spell` makes a word as
+the course types it (with its tones or not, in kanji or kana).
 -}
-japaneseMixed : Course
-japaneseMixed =
-    kanaCourse "ja-mixed"
-        (\row -> row.hiragana ++ " " ++ row.katakana)
-        (Vocabulary.Ja.phrases ++ Vocabulary.Ja.hiragana ++ Vocabulary.Ja.katakana)
-
-
-{-| A Chinese course: HSK 1 to 6 unit by unit, a lesson for each topic,
-which practises the topic's words alone, with their pinyin under them, and
-brings in the characters of its words that are new; and at the end of each
-unit a review of its words, without their pinyin. A lesson keeps to its own
-words, as a later level's word is often written with an earlier one's
-characters (大人 with 大 and 人). `spell` makes a word as the course types it
-(with its tones or not).
--}
-chineseCourse : String -> (String -> String) -> Array String -> Course
-chineseCourse courseId spell notes =
+bookCourse :
+    { id : String
+    , language : String
+    , writing : Lesson.Writing
+    , book : String
+    , prefix : String
+    , notes : Array String
+    , spell : String -> String
+    , fresh : String -> Array String
+    }
+    -> Maybe Book
+    -> Course
+bookCourse made loaded =
     let
-        lessonsOf =
+        lessonsOf book =
             Array.foldl
                 (\unit outer ->
                     let
@@ -300,7 +335,7 @@ chineseCourse courseId spell notes =
                                     let
                                         fresh =
                                             topic.words
-                                                |> Array.mapAndFlatten (\w -> Pinyin.characters w |> String.toArray |> Array.map String.fromChar)
+                                                |> Array.mapAndFlatten made.fresh
                                                 |> Array.foldl
                                                     (\c found ->
                                                         if Set.member c acc.seen || Array.member c found then
@@ -314,9 +349,9 @@ chineseCourse courseId spell notes =
                                     { seen = Array.foldl Set.set acc.seen fresh
                                     , lessons =
                                         Array.pushLast
-                                            { id = "zh-" ++ topic.id
+                                            { id = made.prefix ++ topic.id
                                             , new = String.join " " fresh
-                                            , focus = OnTopic (Array.map spell topic.words)
+                                            , focus = OnTopic (Array.map made.spell topic.words)
                                             , notes = []
                                             , unit = unit.id
                                             }
@@ -329,9 +364,9 @@ chineseCourse courseId spell notes =
                     { seen = inner.seen
                     , lessons =
                         Array.pushLast
-                            { id = "zh-review-" ++ unit.id
+                            { id = made.prefix ++ "review-" ++ unit.id
                             , new = ""
-                            , focus = Recalling (Array.mapAndFlatten .words unit.topics |> Array.map spell)
+                            , focus = Recalling (Array.mapAndFlatten .words unit.topics ++ unit.review |> Array.map made.spell)
                             , notes = []
                             , unit = unit.id
                             }
@@ -339,29 +374,69 @@ chineseCourse courseId spell notes =
                     }
                 )
                 { seen = Set.empty, lessons = [] }
-                Vocabulary.Zh.units
+                book.units
                 |> .lessons
     in
-    { id = courseId
-    , language = "zh"
-    , writing = Chinese
+    { id = made.id
+    , language = made.language
+    , writing = made.writing
     , reads = Characters
     , layout = Nothing
-    , vocabulary = Array.mapAndFlatten .topics Vocabulary.Zh.units |> Array.mapAndFlatten .words |> Array.map spell
-    , notes = notes
+    , vocabulary =
+        when loaded is
+            Just book ->
+                Book.words book |> Array.map made.spell
+
+            Nothing ->
+                meant Reason.Absent []
+    , notes = made.notes
+    , book = made.book
+    , unitNames =
+        when loaded is
+            Just book ->
+                book.units
+                    |> Array.keepIf (\u -> u.name /= "")
+                    |> Array.map (\u -> { id = u.id, name = u.name })
+
+            Nothing ->
+                meant Reason.Absent []
     , lessons =
-        when Array.popLast lessonsOf is
+        when Maybe.map lessonsOf loaded |> Maybe.andThen Array.popLast is
             Just p ->
                 Array.pushLast p.last p.initial
 
-            -- the HSK list has units, so this is never run
+            -- not loaded yet (or a book with no units)
             Nothing ->
-                meant Reason.Absent [ introduce "zh" "" ]
+                meant Reason.Absent [ { id = "loading", new = "", focus = Recalling [], notes = [], unit = "loading" } ]
     }
 
 
+{-| The Chinese characters of a word. -}
+hanOf : String -> Array String
+hanOf word =
+    Lesson.written word
+        |> String.toArray
+        |> Array.keepIf Pinyin.isHan
+        |> Array.map String.fromChar
+
+
+{-| A Chinese course, from the HSK book. -}
+chineseCourse : String -> (String -> String) -> Array String -> Maybe Book -> Course
+chineseCourse courseId spell notes =
+    bookCourse
+        { id = courseId
+        , language = "zh"
+        , writing = Lesson.Chinese
+        , book = "zh"
+        , prefix = "zh-"
+        , notes = notes
+        , spell = spell
+        , fresh = hanOf
+        }
+
+
 {-| Simplified Chinese, typed in pinyin without tones: 学校 is xuexiao. -}
-chinesePinyin : Course
+chinesePinyin : Maybe Book -> Course
 chinesePinyin =
     chineseCourse "zh-pinyin" Pinyin.toneless [ "notes.zh.pinyin" ]
 
@@ -369,6 +444,41 @@ chinesePinyin =
 {-| Simplified Chinese, typed in pinyin with a tone number after each
 syllable: 学校 is xue2xiao4.
 -}
-chineseTones : Course
+chineseTones : Maybe Book -> Course
 chineseTones =
     chineseCourse "zh-tones" identity [ "notes.zh.pinyin", "notes.zh.tones" ]
+
+
+{-| Irodori in kana alone: each word written as it reads (お弁当 as
+おべんとう), and typed in romaji.
+-}
+irodoriKana : Maybe Book -> Course
+irodoriKana =
+    bookCourse
+        { id = "ja-irodori-kana"
+        , language = "ja"
+        , writing = Lesson.Japanese
+        , book = "ja"
+        , prefix = ""
+        , notes = [ "notes.ja.romaji", "notes.ja.irodori" ]
+        , spell = Furigana.asKana
+        , fresh = \_ -> []
+        }
+
+
+{-| Irodori with kanji: each word as the book writes it (お弁当), typed as
+its reading in romaji, as a Japanese input method converts it. A lesson
+brings in the kanji of its words that are new.
+-}
+irodoriKanji : Maybe Book -> Course
+irodoriKanji =
+    bookCourse
+        { id = "ja-irodori-kanji"
+        , language = "ja"
+        , writing = Lesson.Japanese
+        , book = "ja"
+        , prefix = ""
+        , notes = [ "notes.ja.romaji", "notes.ja.irodori", "notes.ja.kanji" ]
+        , spell = identity
+        , fresh = hanOf
+        }

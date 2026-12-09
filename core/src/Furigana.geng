@@ -1,0 +1,164 @@
+module Furigana exposing
+    ( Reading
+    , Segment
+    , asKana
+    , hint
+    , kanaOf
+    , reading
+    )
+
+{-| Japanese words with kanji, and how they read, for typing them as a
+Japanese input method does: the player sees the kanji and types their reading
+in romaji.
+
+A word carries the readings of its kanji with it, as a kanji is read
+differently in different words: `お弁当|べんとう`, its written form, a bar,
+and a reading for each run of characters in it that are not kana (弁当),
+separated by spaces (`日本語を話す|にほんご はな`). The kana between the
+runs are their own readings. A word may end with its meaning in English,
+after another bar (`お弁当|べんとう|obento`); a word all in kana has no
+readings (`これ||this`).
+
+A run is any characters that are not kana: kanji, and digits (`12月|じゅうにがつ`).
+
+@docs Reading, Segment, reading, kanaOf, hint, asKana
+
+-}
+
+import Kana
+import Reason
+
+
+{-| A piece of a word, as written (`弁当`, `お`) and as read (`べんとう`,
+`お`): for kana, the same.
+-}
+type alias Segment =
+    { written : String
+    , reading : String
+    }
+
+
+{-| A word's pieces, in order, and its meaning in English (empty if it has
+none).
+-}
+type alias Reading =
+    { segments : Array Segment
+    , meaning : String
+    }
+
+
+{-| A Japanese word with its readings, read: `Nothing` for text that is not
+one (no bar, a reading that is not kana, or not a reading for each run).
+-}
+reading : String -> Maybe Reading
+reading entry =
+    let
+        parts =
+            when String.split "|" entry is
+                [ written, readings ] ->
+                    Just { written = written, readings = readings, meaning = "" }
+
+                [ written, readings, meaning ] ->
+                    Just { written = written, readings = readings, meaning = meaning }
+
+                -- Chinese without tones (`学校||xue2 xiao4|school`), English, a drill
+                _ ->
+                    Nothing
+    in
+    when parts is
+        Just p ->
+            let
+                runs =
+                    runsOf p.written
+
+                readings =
+                    String.split " " p.readings
+                        |> Array.keepIf (\r -> r /= "")
+
+                kanjiRuns =
+                    Array.keepIf (\run -> not run.kana) runs
+            in
+            if
+                not (String.isEmpty p.written)
+                    && String.any Kana.isKana (p.written ++ p.readings)
+                    && Array.all (\r -> String.all Kana.isKana r) readings
+                    && Array.length readings == Array.length kanjiRuns
+            then
+                Just
+                    { segments =
+                        Array.foldl
+                            (\run acc ->
+                                if run.kana then
+                                    { acc | segments = Array.pushLast { written = run.text, reading = run.text } acc.segments }
+
+                                else
+                                    { segments = Array.pushLast { written = run.text, reading = Array.get acc.next readings |> Maybe.withDefault (meant Reason.Absent "") } acc.segments
+                                    , next = acc.next + 1
+                                    }
+                            )
+                            { segments = [], next = 0 }
+                            runs
+                            |> .segments
+                    , meaning = p.meaning
+                    }
+
+            else
+                Nothing
+
+        Nothing ->
+            meant Reason.NotOfKind Nothing
+
+
+{-| A word cut where it goes from kana to other characters and back. -}
+runsOf : String -> Array { text : String, kana : Bool }
+runsOf written =
+    String.toArray written
+        |> Array.foldl
+            (\c acc ->
+                let
+                    isKana =
+                        Kana.isKana c
+                in
+                when Array.popLast acc is
+                    Just { last, initial } ->
+                        if last.kana == isKana then
+                            Array.pushLast { last | text = last.text ++ String.fromChar c } initial
+
+                        else
+                            Array.pushLast { text = String.fromChar c, kana = isKana } acc
+
+                    Nothing ->
+                        meant Reason.Absent [ { text = String.fromChar c, kana = isKana } ]
+            )
+            []
+
+
+{-| A word's whole reading, in kana: `おべんとう`. -}
+kanaOf : Reading -> String
+kanaOf r =
+    Array.map .reading r.segments |> String.join ""
+
+
+{-| How a word reads, for a word with kanji in it (`おべんとう`), and empty
+for a word all in kana, which reads as it is written.
+-}
+hint : Reading -> String
+hint r =
+    if Array.all (\s -> s.written == s.reading) r.segments then
+        ""
+
+    else
+        kanaOf r
+
+
+{-| A word as a course in kana alone writes it: its reading, with its
+meaning (`おべんとう||obento`). Other text is left as it is.
+-}
+asKana : String -> String
+asKana entry =
+    when reading entry is
+        Just r ->
+            kanaOf r ++ "||" ++ r.meaning
+
+        Nothing ->
+            meant Reason.NotOfKind entry

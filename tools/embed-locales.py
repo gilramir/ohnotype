@@ -35,7 +35,7 @@ SCREENS = {
     "players": ["ui.newPlayer", "ui.rename", "ui.delete", "ui.close"],
     "players, with no name": ["ui.nameThis", "ui.close"],
     "delete player": ["ui.delete", "ui.keep"],
-    "menu": [["ui.thaiLooped", "ui.thaiLoopless"], "ui.keys", "ui.meanings", "ui.pinyin", "ui.sound", "ui.music", "ui.speed", "ui.textSize", "ui.seeKeyboard"],
+    "menu": [["ui.thaiLooped", "ui.thaiLoopless"], "ui.keys", "ui.meanings", ["ui.pinyin", "ui.readings"], "ui.sound", "ui.music", "ui.speed", "ui.textSize", "ui.seeKeyboard"],
 }
 
 

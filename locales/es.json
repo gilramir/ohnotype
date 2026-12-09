@@ -9,6 +9,7 @@
     "speed": "&Velocidad del juego: {{speed}}",
     "textSize": "Tamaño del te&xto: {{size}}",
     "pinyin": "Pi&nyin: {{when}}",
+    "readings": "Furiga&na: {{when}}",
     "openSettings": "&Ajustes",
     "perMinute": "{{n}} pulsaciones por minuto",
     "words": "Palabras",
@@ -25,9 +26,11 @@
     "thaiLoopless": "Letra &tailandesa: sin bucles",
     "goOn": "&Seguir",
     "creditsMore": "Para más aplicaciones para aprender idiomas, visita {{hangil}}.",
-    "creditsSource": "El código fuente está en {{github}} y está escrito en {{geng}}. «Oh No!» es un juego de palabras: suena como 언어, «idioma» en coreano.",
+    "creditsSource": "«Oh No!» es un juego de palabras: suena como 언어, «idioma» en coreano.",
+    "creditsContact": "¿Encontraste un problema o tienes una idea para el juego? Escribe a {{email}}.",
     "creditsMasterType": "Está inspirado en el maravilloso juego {{mastertype}} de Bruce Zweig, de 1981, con el que su autor aprendió mecanografía en el Apple ]⁠[⁠+.",
     "creditsWords": "Listas de palabras: programa del HSK 3.0, 新版HSK考试大纲 (Xīnbǎn HSK Kǎoshì Dàgāng), Center for Language Education and Cooperation, Ministerio de Educación de la República Popular China, 2025; pinyin tal como aparece impreso allí. Significados en inglés: {{saymei}}.",
+    "creditsIrodori": "Listas de palabras en japonés: いろどり 生活の日本語 (Irodori: Japanese for Life in Japan), Japan Foundation, {{irodori}}; adaptadas para teclear (sin ejemplos ni terminaciones opcionales).",
     "creditsTip": "¿Te gusta este juego? {{tip}} ☕",
     "tipLink": "Invítame a un café",
     "menuHelp": "Con el teclado: el número de un idioma lo elige, ← y → una unidad, ↑ y ↓ una lección, e Intro la empieza; la letra subrayada de un botón lo pulsa.",
@@ -86,7 +89,9 @@
     "settings": "Ajustes",
     "demo": "Cómo se juega",
     "demoTitle": "Cómo se juega",
-    "demoText": "Los enemigos vuelan hacia tu nave, cada uno con una palabra. Escribe una palabra para derribar a su enemigo: la primera letra elige al enemigo y el resto de la palabra lo derriba. Un enemigo que pasa rompe un escudo, y cuando un escudo ya no está, el siguiente enemigo por ese lado alcanza tu nave. Derríbalos a todos para superar la ronda."
+    "demoText": "Los enemigos vuelan hacia tu nave, cada uno con una palabra. Escribe una palabra para derribar a su enemigo: la primera letra elige al enemigo y el resto de la palabra lo derriba. Un enemigo que pasa rompe un escudo, y cuando un escudo ya no está, el siguiente enemigo por ese lado alcanza tu nave. Derríbalos a todos para superar la ronda.",
+    "bookLoading": "Cargando las palabras…",
+    "bookFailed": "No se pudieron cargar las palabras. Revisa tu conexión y vuelve a elegir el curso."
   },
   "courses": {
     "en-us": "QWERTY de EE. UU.",
@@ -94,7 +99,8 @@
     "th-kedmanee": "Kedmanee (เกษมณี)",
     "ja-hiragana": "Hiragana",
     "ja-katakana": "Katakana",
-    "ja-mixed": "Hiragana y katakana",
+    "ja-irodori-kana": "Irodori en kana",
+    "ja-irodori-kanji": "Irodori con kanji",
     "zh-pinyin": "Pinyin",
     "zh-tones": "Pinyin con tonos"
   },
@@ -150,7 +156,9 @@
     "ja": {
       "romaji": "Escribe japonés en rōmaji, en tu propio teclado, como con un método de entrada japonés: ka para か, ki para き, y así. Todas las grafías habituales valen: shi o si para し, chi o ti para ち, tsu o tu para つ, fu o hu para ふ. Si el teclado de tu ordenador está configurado con una distribución que no escribe letras latinas, cámbialo a una que sí.",
       "nn": "ん requiere algo de cuidado. Delante de la mayoría de las consonantes basta una sola n: kanji para かんじ, onna para おんな. Al final de una palabra, escribe nn: nihonn para にほん, honn para ほん. Delante de una vocal, escribe n' (ten'in para てんいん), porque nn seguida de una vocal se lee como ん más un kana de la fila な; si ' es una tecla muerta en tu teclado, escribe xn. Delante de y, escribe nn o n'.",
-      "smallTsu": "Una っ pequeña dobla la consonante que la sigue: kitte para きって, matcha o maccha para まっちゃ. Sola, se escribe xtu o ltu."
+      "smallTsu": "Una っ pequeña dobla la consonante que la sigue: kitte para きって, matcha o maccha para まっちゃ. Sola, se escribe xtu o ltu.",
+      "irodori": "Estas lecciones siguen Irodori: Japanese for Life in Japan, el curso de la Japan Foundation: una unidad por cada lección de sus tres libros (入門 Starter, 初級1 Elementary 1, 初級2 Elementary 2), cada una con un repaso de sus palabras al final. Las partículas se escriben como las espera un método de entrada japonés: ha para は, he para へ, wo para を.",
+      "kanji": "Las palabras aparecen como las escribe Irodori, con kanji. Escribe la lectura de cada palabra: obentou para お弁当. Los kana aparecen mientras escribes y se convierten en los kanji cuando terminas su lectura, como en un método de entrada japonés. Con furigana (en los ajustes), la lectura aparece debajo de la palabra; con los significados en inglés, lo que significa."
     },
     "zh": {
       "pinyin": "Escribe el pinyin de cada palabra en tu propio teclado, como con un método de entrada chino: xuexiao para 学校. Escribe ü como v: nv para 女. Una palabra nueva muestra su pinyin debajo hasta las lecciones de repaso, en las que tienes que leerla tú. Si el teclado de tu ordenador está configurado con una distribución que no escribe letras latinas, cámbialo a una que sí. Con «Significados en inglés» activado (en los ajustes), cada palabra muestra también lo que significa en inglés.",
