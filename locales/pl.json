@@ -91,7 +91,9 @@
     "demoTitle": "Jak grać",
     "demoText": "Wrogowie lecą w stronę twojego statku, a każdy niesie słowo. Wpisz słowo, aby zestrzelić jego wroga: pierwsza litera wybiera wroga, a reszta słowa go zestrzeliwuje. Wróg, który się przedostanie, niszczy osłonę, a gdy osłony już nie ma, następny wróg z tej strony trafia w twój statek. Zestrzel wszystkich, aby zaliczyć rundę.",
     "bookLoading": "Wczytywanie słów…",
-    "bookFailed": "Nie udało się wczytać słów. Sprawdź połączenie i wybierz kurs jeszcze raz."
+    "bookFailed": "Nie udało się wczytać słów. Sprawdź połączenie i wybierz kurs jeszcze raz.",
+    "notSaved": "Ta przeglądarka nic nie przechowuje dla tej strony, więc twoje postępy i ustawienia nie zostaną zapisane.",
+    "storageFull": "Miejsce w tej przeglądarce dla tej strony jest pełne, więc twoje ostatnie postępy nie zostały zapisane."
   },
   "courses": {
     "en-us": "Amerykański QWERTY",

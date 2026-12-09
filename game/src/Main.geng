@@ -54,6 +54,7 @@ main =
 type alias Model =
     { translations : Array Translations
     , display : String
+    , notSaved : Maybe Storage.Error
     , browserLanguages : Array String
     , speed : Speed
     , textSize : TextSize
@@ -411,7 +412,9 @@ type Msg
     | SetDisplay String
     | Preferred (Array String)
     | Slower Choice
-    | Loaded { players : String, settings : String }
+    | Loaded { players : String, settings : String, problem : Maybe Storage.Error }
+    | Saved
+    | NotSaved Storage.Error
     | SetPanel Panel
     | TypedName String
     | SubmitName
@@ -438,6 +441,7 @@ init =
     { model =
         { translations = [ translationsFor "en" ]
         , display = "auto"
+        , notSaved = Nothing
         , browserLanguages = []
         , speed = Normal
         , textSize = NormalText
@@ -468,7 +472,8 @@ init =
             , Command.perform (Browser.languages |> Task.map Preferred)
             , Command.perform
                 (readStored Players.storageKey
-                    |> Task.andThen (\players -> readStored settingsKey |> Task.map (\settings -> Loaded { players = players, settings = settings }))
+                    |> Task.andThen (\players -> readStored settingsKey |> Task.map (\settings -> Loaded { players = players, settings = settings, problem = Nothing }))
+                    |> Task.onError (\problem -> Task.succeed (Loaded { players = "", settings = "", problem = Just problem }))
                 )
             ]
     }
@@ -630,21 +635,20 @@ savePlayers model =
     , command =
         Command.perform
             (Storage.set Storage.Local Players.storageKey (Players.encode model.players)
-                |> Task.onError (\_ -> Task.succeed {})
-                |> Task.map (\_ -> Played)
+                |> Task.map (\_ -> Saved)
+                |> Task.onError (\problem -> Task.succeed (NotSaved problem))
             )
     }
 
 
 {-| What is kept under a key, or `""` when nothing is. A page that cannot
-store plays on with nothing kept, as a page whose storage is empty, and
-`savePlayers` keeps nothing on one without saying so.
+store plays on as one whose storage is empty, and the menu says that its
+progress will not be kept (`viewNotSaved`).
 -}
-readStored : String -> Task.Task Never String
+readStored : String -> Task.Task Storage.Error String
 readStored key =
     Storage.get Storage.Local key
         |> Task.map (Maybe.withDefault "")
-        |> Task.onError (\_ -> Task.succeed "")
 
 
 {-| Play as the players' current one: their settings, and the course and
@@ -1150,8 +1154,18 @@ debugEvents msg before after =
                 Preferred tags ->
                     [ "browser languages: " ++ String.join ", " tags ]
 
-                Loaded _ ->
+                Loaded stored ->
                     [ "loaded: " ++ String.fromInt (Array.length (Players.all after.players)) ++ " players" ]
+                        ++ (when stored.problem is
+                                Just problem ->
+                                    [ "storage: " ++ storageProblem problem ]
+
+                                Nothing ->
+                                    meant Reason.Absent []
+                           )
+
+                NotSaved problem ->
+                    [ "not saved: " ++ storageProblem problem ]
 
                 SetPanel _ ->
                     [ "players' panel" ]
@@ -1683,7 +1697,7 @@ react msg model =
                     Players.decode stored.players
                         |> Maybe.withDefault (meant Reason.Absent { current = { blank | settings = stored.settings }, others = [] })
             in
-            { model = applyPlayers players model, command = Command.none }
+            { model = applyPlayers players { model | notSaved = stored.problem }, command = Command.none }
 
         SetPanel panel ->
             { model = { model | panel = panel }
@@ -1720,6 +1734,12 @@ react msg model =
 
         Played ->
             { model = model, command = Command.none }
+
+        Saved ->
+            { model = { model | notSaved = Nothing }, command = Command.none }
+
+        NotSaved problem ->
+            { model = { model | notSaved = Just problem }, command = Command.none }
 
 
 {-| A name typed for a player, when there is one and no other player has it. -}
@@ -2900,6 +2920,34 @@ viewFlag language =
         []
 
 
+{-| A line under the menu's header when the browser keeps nothing for the
+page, or the last save did not fit: the player should know before they play
+that their progress will be lost. Its reason is in the debug log.
+-}
+viewNotSaved : Model -> Html Msg
+viewNotSaved model =
+    when model.notSaved is
+        Just (Storage.Unavailable _) ->
+            Html.p [ Attr.class "not-saved", Attr.attribute "role" "status" ] [ Html.text (t model "ui.notSaved") ]
+
+        Just Storage.Full ->
+            Html.p [ Attr.class "not-saved", Attr.attribute "role" "status" ] [ Html.text (t model "ui.storageFull") ]
+
+        Nothing ->
+            meant Reason.Absent (Html.text "")
+
+
+{-| A storage error, for the debug log. -}
+storageProblem : Storage.Error -> String
+storageProblem problem =
+    when problem is
+        Storage.Unavailable reason ->
+            "unavailable (" ++ reason ++ ")"
+
+        Storage.Full ->
+            "full"
+
+
 viewMenu : Model -> Html Msg
 viewMenu model =
     let
@@ -2927,6 +2975,7 @@ viewMenu model =
             , Html.h1 []
                 [ Html.img [ Attr.src "img/logo.jpg", Attr.alt (t model "ui.title"), Attr.class "logo" ] [] ]
             ]
+        , viewNotSaved model
         , Html.p [ Attr.class "tagline" ]
             [ Html.text (t model "ui.tagline")
             , Html.button [ Attr.class "see-demo", Html.Events.onClick (ShowDemo True) ] [ Html.text ("▶ " ++ t model "ui.demo") ]

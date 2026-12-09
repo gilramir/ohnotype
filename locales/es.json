@@ -91,7 +91,9 @@
     "demoTitle": "Cómo se juega",
     "demoText": "Los enemigos vuelan hacia tu nave, cada uno con una palabra. Escribe una palabra para derribar a su enemigo: la primera letra elige al enemigo y el resto de la palabra lo derriba. Un enemigo que pasa rompe un escudo, y cuando un escudo ya no está, el siguiente enemigo por ese lado alcanza tu nave. Derríbalos a todos para superar la ronda.",
     "bookLoading": "Cargando las palabras…",
-    "bookFailed": "No se pudieron cargar las palabras. Revisa tu conexión y vuelve a elegir el curso."
+    "bookFailed": "No se pudieron cargar las palabras. Revisa tu conexión y vuelve a elegir el curso.",
+    "notSaved": "Este navegador no guarda nada para esta página, así que tu progreso y tus ajustes no se guardarán.",
+    "storageFull": "El almacenamiento de este navegador para esta página está lleno, así que tu último progreso no se ha guardado."
   },
   "courses": {
     "en-us": "QWERTY de EE. UU.",

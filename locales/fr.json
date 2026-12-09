@@ -91,7 +91,9 @@
     "demoTitle": "Comment jouer",
     "demoText": "Des ennemis foncent sur ton vaisseau, chacun portant un mot. Tape un mot pour abattre son ennemi : la première lettre choisit l’ennemi, et le reste du mot l’abat. Un ennemi qui passe brise un bouclier, et une fois un bouclier perdu, le prochain ennemi de ce côté touche ton vaisseau. Abats-les tous pour réussir la manche.",
     "bookLoading": "Chargement des mots…",
-    "bookFailed": "Les mots n'ont pas pu être chargés. Vérifiez votre connexion, puis choisissez à nouveau le cours."
+    "bookFailed": "Les mots n'ont pas pu être chargés. Vérifiez votre connexion, puis choisissez à nouveau le cours.",
+    "notSaved": "Ce navigateur ne conserve rien pour cette page : ta progression et tes réglages ne seront pas enregistrés.",
+    "storageFull": "L’espace de stockage de ce navigateur pour cette page est plein : ta dernière progression n’a pas été enregistrée."
   },
   "courses": {
     "en-us": "QWERTY américain",

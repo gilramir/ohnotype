@@ -91,7 +91,9 @@
     "demoTitle": "So wird gespielt",
     "demoText": "Feinde fliegen auf dein Schiff zu, jeder mit einem Wort. Tippe ein Wort, um seinen Feind abzuschießen: Der erste Buchstabe wählt den Feind, der Rest des Wortes schießt ihn ab. Ein Feind, der durchkommt, zerstört einen Schild, und ist ein Schild weg, trifft der nächste Feind auf dieser Seite dein Schiff. Schieß alle ab, um die Runde zu schaffen.",
     "bookLoading": "Die Wörter werden geladen …",
-    "bookFailed": "Die Wörter konnten nicht geladen werden. Prüfe deine Verbindung und wähle den Kurs dann noch einmal."
+    "bookFailed": "Die Wörter konnten nicht geladen werden. Prüfe deine Verbindung und wähle den Kurs dann noch einmal.",
+    "notSaved": "Dieser Browser speichert für diese Seite nichts, daher werden dein Fortschritt und deine Einstellungen nicht gespeichert.",
+    "storageFull": "Der Speicher dieses Browsers für diese Seite ist voll, daher wurde dein letzter Fortschritt nicht gespeichert."
   },
   "courses": {
     "en-us": "US-QWERTY",

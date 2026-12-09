@@ -276,7 +276,9 @@ Thai is drawn with looped letters (Sarabun) by default, as learners read them
 most easily; the player can switch to loopless ones (Noto Sans Thai). Both
 fonts are served from `site/fonts` under the SIL Open Font License. Settings
 (sound, Thai letters) are kept in `localStorage` through the browser
-package's `Browser.Storage`.
+package's `Browser.Storage`. When the browser keeps nothing for the page (storage
+turned off, a sandboxed frame) or a save does not fit, the menu says that
+progress will not be kept, and the debug log has the browser's reason.
 
 The translations are built into `game.js` (`tools/embed-locales.py`), as the
 browser package has no HTTP yet.

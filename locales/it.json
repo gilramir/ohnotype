@@ -91,7 +91,9 @@
     "demoTitle": "Come si gioca",
     "demoText": "I nemici volano verso la tua nave, ognuno con una parola. Digita una parola per abbattere il suo nemico: la prima lettera sceglie il nemico, e il resto della parola lo abbatte. Un nemico che passa rompe uno scudo, e quando uno scudo non c’è più, il nemico successivo da quel lato colpisce la tua nave. Abbattili tutti per superare il round.",
     "bookLoading": "Caricamento delle parole…",
-    "bookFailed": "Non è stato possibile caricare le parole. Controlla la connessione, poi scegli di nuovo il corso."
+    "bookFailed": "Non è stato possibile caricare le parole. Controlla la connessione, poi scegli di nuovo il corso.",
+    "notSaved": "Questo browser non conserva nulla per questa pagina, quindi i tuoi progressi e le tue impostazioni non verranno salvati.",
+    "storageFull": "Lo spazio di questo browser per questa pagina è pieno, quindi i tuoi ultimi progressi non sono stati salvati."
   },
   "courses": {
     "en-us": "QWERTY americana",

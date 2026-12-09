@@ -872,6 +872,18 @@ button:focus-visible {
   text-align: center;
 }
 
+/* The browser keeps nothing for the page, or the last save did not fit
+   (viewNotSaved): said above the tagline, in the accent color. */
+.menu .not-saved {
+  text-align: center;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  margin: 0.6rem auto 0;
+  max-width: 40rem;
+}
+
 /* The on-screen keyboard under the board (viewOnScreen). A key is --key
    wide, from the window's height and width; the board gives up the height
    the keyboard takes. Inside, sizes are in em of --key. */

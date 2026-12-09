@@ -94,7 +94,9 @@
     "demoTitle": "How to play",
     "demoText": "Enemies fly at your ship, each carrying a word. Type a word to shoot its enemy: its first letter picks the enemy, and the rest of the word shoots it down. An enemy that gets through breaks a shield, and once a shield is gone, the next enemy on that side hits your ship. Shoot them all to clear the round.",
     "bookLoading": "Loading the words…",
-    "bookFailed": "The words could not be loaded. Check your connection, then choose the course again."
+    "bookFailed": "The words could not be loaded. Check your connection, then choose the course again.",
+    "notSaved": "This browser isn't keeping anything for this page, so your progress and settings won't be saved.",
+    "storageFull": "This browser's storage for this page is full, so your latest progress wasn't saved."
   },
   "courses": {
     "en-us": "US QWERTY",
