@@ -361,7 +361,7 @@ game shows the first language the browser asks for that it has, and the
 Display language list at the top of the menu chooses another (a list, as there
 will be many; with no key, as it is chosen seldom; after a globe, so a player
 who cannot read the language shown can find it). It is in English, French,
-German, Japanese, Korean, Polish, Spanish, Thai and Simplified Chinese
+German, Italian, Japanese, Korean, Polish, Spanish, Thai and Simplified Chinese
 (all but English machine-written, and worth a native speaker's look); a browser asking for Traditional Chinese
 (`zh-TW`, `zh-HK`, `zh-Hant`) is not given the Simplified. The page's `lang`
 is the display language's, for its fonts, and Korean breaks lines only
