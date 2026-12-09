@@ -8,8 +8,9 @@ BUILD := build
 
 .PHONY: test books site serve browser-test checks clean dist
 
-test: core/tests/gen/BookFiles.geng
-	cd core/tests && PATH=$(dir $(NODE)):$$PATH $(GENG) test $(ARGS)
+# Every member's tests, from the workspace's root: core's are in core/tests/.
+test: core/tests/BookFiles.geng
+	PATH=$(dir $(NODE)):$$PATH $(GENG) test $(ARGS)
 
 # The word books, which the game loads when a course needs one: Chinese from
 # the HSK list in data/zh (tools/zh-vocabulary.py), Japanese from Irodori's
@@ -26,7 +27,7 @@ site/books/ja.json: data/ja/wordlist_all.xlsx $(wildcard data/ja/irodori-fixes.t
 	python3 -I tools/ja-irodori.py data/ja $@
 
 # The books for the tests, which have no files to load.
-core/tests/gen/BookFiles.geng: $(BOOKS) tools/embed-books.py
+core/tests/BookFiles.geng: $(BOOKS) tools/embed-books.py
 	python3 -I tools/embed-books.py site/books $@
 
 # The site: a static directory to serve as it is.
@@ -37,7 +38,7 @@ site: $(SITE)/game.js $(SITE)/index.html
 $(BUILD)/gen/Locales.geng: $(wildcard locales/*.json) tools/embed-locales.py
 	python3 tools/embed-locales.py locales $@
 
-$(SITE)/game.js: $(shell find core/src web/src game/src -name '*.geng' -o -name '*.js') $(BUILD)/gen/Locales.geng core/geng.toml web/geng.toml game/geng.toml
+$(SITE)/game.js: $(shell find core/src web/src game/src -name '*.geng' -o -name '*.js') $(BUILD)/gen/Locales.geng geng.toml core/geng.toml web/geng.toml game/geng.toml
 	mkdir -p $(SITE)
 	cd game && $(GENG) make Main --output=$(abspath $@)
 

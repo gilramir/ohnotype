@@ -1,4 +1,4 @@
 build/
 .gren/
 .geng/
-core/tests/gen/
+core/tests/BookFiles.geng

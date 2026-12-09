@@ -1,14 +1,8 @@
 [application]
-geng = "0.6.0 <= v < 0.7.0"
 runtime = "browser"
 source-directories = ["src", "../build/gen"]
 
 [dependencies]
-"github.com/gilramir/ohnotype-core" = "0.1.0 <= v < 0.2.0"
-"github.com/gilramir/ohnotype-web" = "0.1.0 <= v < 0.2.0"
+"github.com/gilramir/ohnotype-core" = "workspace"
+"github.com/gilramir/ohnotype-web" = "workspace"
 "github.com/gilramir/gren-i18next" = "1.0.0 <= v < 2.0.0"
-
-[sources]
-"github.com/gilramir/ohnotype-core" = { path = "../core" }
-"github.com/gilramir/ohnotype-web" = { path = "../web" }
-"github.com/gilramir/gren-i18next" = { path = "../../geng-lang/vendor/gilramir/gren-i18next" }

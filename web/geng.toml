@@ -1,9 +1,7 @@
 [package]
 name = "github.com/gilramir/ohnotype-web"
-version = "0.1.0"
 summary = "Oh No! Type! in the browser: keystrokes as the game reads them, and sound"
 license = "ISC"
-geng = "0.6.0 <= v < 0.7.0"
 
 [platform]
 runtime = "browser"
@@ -12,7 +10,4 @@ runtime = "browser"
 exposed = ["DebugLog", "Keys", "Page", "Sound"]
 
 [dependencies]
-"github.com/gilramir/ohnotype-core" = "0.1.0 <= v < 0.2.0"
-
-[sources]
-"github.com/gilramir/ohnotype-core" = { path = "../core" }
+"github.com/gilramir/ohnotype-core" = "workspace"

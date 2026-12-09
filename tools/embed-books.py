@@ -5,7 +5,7 @@ The game loads its word books (site/books/*.json) when a course needs one;
 the tests have no files to load, so this writes `BookFiles`, each book's
 JSON as a string, and the tests check every word in them.
 
-    tools/embed-books.py site/books core/tests/gen/BookFiles.geng
+    tools/embed-books.py site/books core/tests/BookFiles.geng
 """
 
 import pathlib

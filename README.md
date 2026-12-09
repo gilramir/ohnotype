@@ -11,10 +11,14 @@ successor to Gren and Elm.
 
 ## Layout of the repository
 
+It is one Geng workspace: `geng.toml` at the root lists the members `core`,
+`web` and `game`, which name each other as `"workspace"`, and the one
+`geng.lock` is beside it.
+
 | directory | what |
 |---|---|
 | `core/` | the language core, a Geng package with no effects: keys, layouts, scripts, typing targets |
-| `core/tests/` | its tests: each `Test.*` module's `suites`, run by `geng test` |
+| `core/tests/` | its tests: each `Test.*` module's `suites`, run by `geng test` in `core/` or at the root |
 | `web/` | a browser package: keydowns as the game reads them, and sound (JavaScript externs) |
 | `game/` | the browser program: menu, play screen, results |
 | `site/` | the static files around it: page, styles, SVG sprites, and the word books (`site/books/*.json`) |
@@ -33,7 +37,7 @@ make site                       # build the game into build/site, a static direc
 make serve                      # … and serve it to the LAN on port 8000 (PORT=…), IPv4 and IPv6
 make browser-test               # play rounds in Chromium and Firefox (Playwright from geng-lang)
 make checks                     # what the compiler proves; fails on a new fallback (geng help checks)
-make test                       # build and run the core's tests (geng test)
+make test                       # build and run every member's tests: core's (geng test at the root)
 make books                      # write the word books again from data/ (Python 3, standard library)
 make test ARGS="--verbose 'Typing*'"  # one suite, a line per test
 make GENG_LANG=/elsewhere test
