@@ -3949,12 +3949,14 @@ hintLanguage hint =
 
 {-| What a word means, in English, under it (and under its pinyin), for a
 word that carries its meaning, while the setting is on: the first of its
-senses, to keep the board clear ("to drill" of "to drill; to get into").
+senses, without an example, to keep the board clear ("to drill" of "to
+drill; to get into", "thing / something" of "thing / something (e.g.
+something tasty)"). "Shield down!" shows all of it.
 -}
 viewMeaning : Bool -> Game.Enemy -> Array (Html Msg)
 viewMeaning meanings enemy =
     if meanings && enemy.progress.target.meaning /= "" then
-        [ Html.div [ Attr.class "meaning", Attr.lang "en" ] [ Html.text (firstSense enemy.progress.target.meaning) ] ]
+        [ Html.div [ Attr.class "meaning", Attr.lang "en" ] [ Html.text (withoutExample (firstSense enemy.progress.target.meaning)) ] ]
 
     else
         []
@@ -3969,6 +3971,25 @@ firstSense meaning =
         |> Array.first
         |> Maybe.withDefault meaning
         |> String.trim
+
+
+{-| A meaning without the example Irodori gives in brackets: "thing /
+something" of "thing / something (e.g. something tasty)". A meaning that is
+all example is left as it is.
+-}
+withoutExample : String -> String
+withoutExample meaning =
+    when String.split " (e.g." meaning is
+        [ before, _ ] ->
+            if String.isEmpty before then
+                meaning
+
+            else
+                before
+
+        -- no example: most meanings
+        _ ->
+            meaning
 
 
 viewEffect : Game -> Game.Shown -> Maybe (Html Msg)

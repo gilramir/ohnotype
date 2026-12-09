@@ -22,8 +22,10 @@ lesson, and 参, a word for reference only.
 Entries are cleaned for typing:
 
   - An example after a space (`かける　（壁にかける）`) is dropped, but a
-    word written `～…` is replaced by its example (`～月　（12月）` is 12月);
-    one with no example, or an example with ～ in it, is left out.
+    word written `～…` is replaced by its example (`～月　（12月）` is 12月),
+    and its English by the English of the example (`month of the year (e.g.
+    12th month = December)` is `12th month = December`); one with no
+    example, or an example with ～ in it, is left out.
   - An optional ending (`安全（な）`, `加熱（する）`, `置いて（ください）`)
     is dropped; a greeting keeps it (`おはよう（ございます）` is
     おはようございます).
@@ -109,9 +111,11 @@ def normalize(text):
 
 
 def clean(written, reading, pos):
-    """The words an entry makes, as (written, reading) pairs, or none."""
+    """The words an entry makes, as (written, reading) pairs, or none, and
+    whether they are a ～ word's example."""
     written = normalize(written)
     reading = normalize(reading) or written
+    example = False
 
     # an example after a space: the word, or the example for a ～ word
     example_w = re.match(r"^(.*?)[　 ]+（(.*)）$", written)
@@ -121,13 +125,14 @@ def clean(written, reading, pos):
         head_r, ex_r = (example_r.group(1), example_r.group(2)) if example_r else (reading, "")
         if "～" in head_w:
             if not ex_w or "～" in ex_w:
-                return []
+                return [], False
             written, reading = ex_w, ex_r or ex_w
+            example = True
         else:
             written, reading = head_w, head_r
 
     if "～" in written:
-        return []
+        return [], False
 
     # 来る／来ます: two words
     ws = written.split("／")
@@ -142,7 +147,14 @@ def clean(written, reading, pos):
         r = "".join(c for c in r if c not in PUNCTUATION)
         if w:
             pairs.append((w, r or w))
-    return pairs
+    return pairs, example
+
+
+def example_meaning(meaning):
+    """The English of a ～ word's example: `around 10 minutes` of `around ～
+    (e.g. around 10 minutes)`; the meaning as it is if it gives none."""
+    m = re.search(r"\(e\.g\.\s*(.+?)\)\s*$", meaning or "")
+    return m.group(1) if m else meaning
 
 
 def optional(text, pos):
@@ -259,8 +271,10 @@ def main():
         activity = int(get(row, "活動") or 0)
         again = get(row, "再出") == "再"
         pos = (get(row, "品詞") or "").strip()
-        for w, r in clean(written, reading, pos):
-            e = entry(w, r, get(row, "英訳"))
+        pairs, example = clean(written, reading, pos)
+        meaning = example_meaning(get(row, "英訳")) if example else get(row, "英訳")
+        for w, r in pairs:
+            e = entry(w, r, meaning)
             if e is None:
                 left_out.append(f"{w} ({r})")
                 continue
