@@ -1,4 +1,4 @@
-// Page's externs: scrolling an element into view.
+// Page's externs: scrolling an element into view, and the build's version.
 
 function reveal(id, succeed, fail) {
   // after the next frame, when the element the view asked for is drawn
@@ -16,4 +16,9 @@ function reveal(id, succeed, fail) {
     window.scrollBy({ top: by, behavior: calm ? "auto" : "smooth" });
   });
   succeed({});
+}
+
+function version(succeed, fail) {
+  var meta = document.querySelector('meta[name="version"]');
+  succeed(meta ? meta.content : "");
 }

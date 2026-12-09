@@ -13,11 +13,11 @@ import Command exposing (Command, Listener)
 import Courses
 import DebugLog
 import Dict exposing (Dict)
-import Fetch
 import Game exposing (Cue(..), Effect(..), Game, Status(..))
 import Html exposing (Html)
 import Html.Attributes as Attr
 import Html.Events
+import HttpClient
 import I18Next exposing (Delims(..), Translations)
 import Json.Decode
 import Kana
@@ -36,16 +36,21 @@ import Sound
 import Task
 import Typing
 import UInt32
+import Url
 
 
 main : Task.Task Never {}
 main =
-    Browser.element
-        { node = "app"
-        , init = init
-        , update = update
-        , view = view
-        }
+    HttpClient.initialize
+        |> Task.andThen
+            (\http ->
+                Browser.element
+                    { node = "app"
+                    , init = init http
+                    , update = update
+                    , view = view
+                    }
+            )
 
 
 -- MODEL
@@ -76,6 +81,7 @@ type alias Model =
     , demo : Maybe Demo
     , books : Books
     , courses : Array Course
+    , http : HttpClient.Permission
     }
 
 
@@ -426,7 +432,7 @@ type Msg
     | CopyDebug
     | SaveDebug
     | CopiedDebug Bool
-    | BookCame { name : String, text : String }
+    | BookCame { name : String, text : Result HttpClient.Error String }
     | Played
 
 
@@ -436,8 +442,8 @@ roundLength =
     20
 
 
-init : { model : Model, command : Command Msg }
-init =
+init : HttpClient.Permission -> { model : Model, command : Command Msg }
+init http =
     { model =
         { translations = [ translationsFor "en" ]
         , display = "auto"
@@ -463,6 +469,7 @@ init =
         , demo = Nothing
         , books = { loaded = Dict.empty, asked = [], failed = [] }
         , courses = Courses.all Dict.empty
+        , http = http
         }
     , command =
         Command.batch
@@ -739,8 +746,35 @@ askForBook model =
 
     else
         { model = { model | books = { books | asked = Array.pushLast name books.asked } }
-        , command = Command.perform (Fetch.text ("books/" ++ name ++ ".json") |> Task.map (\text -> BookCame { name = name, text = text }))
+        , command = Command.perform (fetchBook model.http name)
         }
+
+
+{-| A word book's file, `books/zh.json`, asked for with the page's version
+(`?v=` and the `version` meta tag's content, which `make dist` writes), so a
+browser does not keep a file of an older build.
+-}
+fetchBook : HttpClient.Permission -> String -> Task.Task Never Msg
+fetchBook http name =
+    Page.version
+        |> Task.andThen
+            (\version ->
+                HttpClient.get
+                    ("books/"
+                        ++ name
+                        ++ ".json"
+                        ++ (if version == "" then
+                                ""
+
+                            else
+                                "?v=" ++ Url.percentEncode version
+                           )
+                    )
+                    |> HttpClient.expectString
+                    |> HttpClient.send http
+            )
+        |> Task.map (\response -> BookCame { name = name, text = Ok response.data })
+        |> Task.onError (\problem -> Task.succeed (BookCame { name = name, text = Err problem }))
 
 
 {-| Word books that could not be had, to be asked for again. -}
@@ -756,8 +790,8 @@ retryBooks model =
 {-| A word book come: the courses made again with it, and the chosen course,
 if it was waiting for it, at the lesson the player last chose in it.
 -}
-bookCame : String -> String -> Model -> Model
-bookCame name text model =
+bookCame : String -> Result HttpClient.Error String -> Model -> Model
+bookCame name came model =
     let
         books =
             model.books
@@ -765,7 +799,7 @@ bookCame name text model =
         asked =
             Array.keepIf (\n -> n /= name) books.asked
     in
-    when Book.decode text is
+    when Result.toMaybe came |> Maybe.andThen Book.decode is
         Just book ->
             let
                 loaded =
@@ -788,8 +822,9 @@ bookCame name text model =
             in
             { model | books = { books | loaded = loaded, asked = asked }, courses = courses, choice = choice }
 
-        -- offline, or not a book: said on the menu, and asked for again when
-        -- the player picks the course again
+        -- not had (offline, missing: the debug log says why), or not a book:
+        -- said on the menu, and asked for again when the player picks the
+        -- course again
         Nothing ->
             meant Reason.Fetched { model | books = { books | asked = asked, failed = Array.pushLast name books.failed } }
 
@@ -1189,6 +1224,14 @@ debugEvents msg before after =
 
                 Played ->
                     []
+
+                BookCame came ->
+                    when came.text is
+                        Ok _ ->
+                            [ "book: " ++ came.name ]
+
+                        Err problem ->
+                            meant Reason.Fetched [ "book " ++ came.name ++ " not had: " ++ HttpClient.errorToString problem ]
 
                 _ ->
                     []

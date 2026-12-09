@@ -214,7 +214,7 @@ out, `来る／来ます` is two words, and each word's reading is matched to it
 runs of kanji. Reference words (参) are left out.
 
 **Word books** (`Book`) are JSON files the game fetches when the chosen
-course needs one (`Fetch`, with the build's version, so a browser does not
+course needs one (`HttpClient`, with the build's version, so a browser does not
 keep an old one). Until it comes the course is a stand-in (`Courses.all`
 takes the books loaded so far) and the menu says the words are loading; if it
 cannot come, the menu says so, and picking the course again asks again. The

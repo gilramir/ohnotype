@@ -1,8 +1,8 @@
-module Page exposing (reveal)
+module Page exposing (reveal, version)
 
 {-| The page around the game's screens.
 
-@docs reveal
+@docs reveal, version
 
 -}
 
@@ -19,8 +19,20 @@ reveal elementId =
     revealExtern elementId
 
 
+{-| The build's version: the content of the page's `version` meta tag, which
+`make dist` writes, or `""` if the page has none.
+-}
+version : Task x String
+version =
+    versionExtern
+
+
 -- EXTERNS
 
 
 @extern(js, "Page", "reveal")
 revealExtern : String -> Task x {}
+
+
+@extern(js, "Page", "version")
+versionExtern : Task x String
