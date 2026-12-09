@@ -275,7 +275,8 @@ a Japanese IME does: a German player types `z` with the key labelled Z.
 Thai is drawn with looped letters (Sarabun) by default, as learners read them
 most easily; the player can switch to loopless ones (Noto Sans Thai). Both
 fonts are served from `site/fonts` under the SIL Open Font License. Settings
-(sound, Thai letters) are kept in `localStorage` through `web/`'s `Storage`.
+(sound, Thai letters) are kept in `localStorage` through the browser
+package's `Browser.Storage`.
 
 The translations are built into `game.js` (`tools/embed-locales.py`), as the
 browser package has no HTTP yet.

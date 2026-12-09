@@ -8,6 +8,7 @@ them time and keystrokes, and plays their sounds.
 import Book exposing (Book)
 import Browser
 import Browser.Events
+import Browser.Storage as Storage
 import Command exposing (Command, Listener)
 import Courses
 import DebugLog
@@ -25,7 +26,6 @@ import Keyboard.Layout as Layout exposing (KeyDown, Keystroke, Layout, Output(..
 import Keyboard.Layout.UsQwerty as UsQwerty
 import Keys
 import Lesson exposing (Course, Focus(..), Lesson)
-import Locale
 import Locales
 import Page
 import Math
@@ -33,7 +33,6 @@ import Players exposing (Player, Players)
 import Random
 import Reason
 import Sound
-import Storage
 import Task
 import Typing
 import UInt32
@@ -466,10 +465,10 @@ init =
             [ Command.listen (Keys.onKeyDown KeyPressed) Listening
             , Command.listen (Keys.onBlur Blurred) Listening
             , Command.listen (Browser.Events.onAnimationFrame Frame) Listening
-            , Command.perform (Locale.preferred |> Task.map Preferred)
+            , Command.perform (Browser.languages |> Task.map Preferred)
             , Command.perform
-                (Storage.get Players.storageKey
-                    |> Task.andThen (\stored -> Storage.get settingsKey |> Task.map (\settings -> Loaded { players = stored, settings = settings }))
+                (readStored Players.storageKey
+                    |> Task.andThen (\players -> readStored settingsKey |> Task.map (\settings -> Loaded { players = players, settings = settings }))
                 )
             ]
     }
@@ -628,8 +627,24 @@ saveSettings model =
 savePlayers : Model -> { model : Model, command : Command Msg }
 savePlayers model =
     { model = model
-    , command = Command.perform (Storage.set Players.storageKey (Players.encode model.players) |> Task.map (\_ -> Played))
+    , command =
+        Command.perform
+            (Storage.set Storage.Local Players.storageKey (Players.encode model.players)
+                |> Task.onError (\_ -> Task.succeed {})
+                |> Task.map (\_ -> Played)
+            )
     }
+
+
+{-| What is kept under a key, or `""` when nothing is. A page that cannot
+store plays on with nothing kept, as a page whose storage is empty, and
+`savePlayers` keeps nothing on one without saying so.
+-}
+readStored : String -> Task.Task Never String
+readStored key =
+    Storage.get Storage.Local key
+        |> Task.map (Maybe.withDefault "")
+        |> Task.onError (\_ -> Task.succeed "")
 
 
 {-| Play as the players' current one: their settings, and the course and
