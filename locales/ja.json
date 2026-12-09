@@ -31,6 +31,8 @@
     "creditsMasterType": "Bruce Zweig による1981年のすばらしいゲーム {{mastertype}} から着想を得ました。作者はこのゲームで、Apple ]⁠[⁠+ でタッチタイピングを覚えました。",
     "creditsWords": "中国語の単語リスト：HSK 3.0 試験大綱『新版HSK考试大纲』（Xīnbǎn HSK Kǎoshì Dàgāng）、中華人民共和国教育部 中外語言交流合作中心（Center for Language Education and Cooperation）、2025年。ピンインは大綱の表記どおりです。英語の意味：{{saymei}}。",
     "creditsIrodori": "日本語のことばリスト：『いろどり 生活の日本語』国際交流基金 {{irodori}}（タイピング用に、例や省略できる部分を除いて使っています）。",
+    "creditsTip": "このゲームを気に入ってもらえたら、{{tip}} ☕",
+    "tipLink": "コーヒー1杯で応援してください",
     "menuHelp": "キーボードでは、言語の番号で言語を、← と → でユニットを、↑ と ↓ でレッスンを選び、Enter で始めます。ボタンの下線の文字を押すと、そのボタンを押せます。",
     "shieldDown": "シールドがやられた！",
     "shieldsLeft": "残りのシールド：{{n}}",

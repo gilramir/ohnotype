@@ -31,6 +31,8 @@
     "creditsMasterType": "Il s’inspire du merveilleux jeu {{mastertype}} de Bruce Zweig, sorti en 1981, avec lequel son auteur a appris la dactylographie sur l’Apple ]⁠[⁠+.",
     "creditsWords": "Listes de mots chinois : programme du HSK 3.0, 新版HSK考试大纲 (Xīnbǎn HSK Kǎoshì Dàgāng), Center for Language Education and Cooperation, ministère de l’Éducation de la République populaire de Chine, 2025 ; pinyin tel qu’il y est imprimé. Sens en anglais : {{saymei}}.",
     "creditsIrodori": "Listes de mots japonais : いろどり 生活の日本語 (Irodori: Japanese for Life in Japan), Japan Foundation, {{irodori}} ; adaptées pour la frappe (sans les exemples ni les terminaisons facultatives).",
+    "creditsTip": "Ce jeu te plaît ? {{tip}} ☕",
+    "tipLink": "Offre-moi un café",
     "menuHelp": "Au clavier : le numéro d’une langue la choisit, ← et → une unité, ↑ et ↓ une leçon, et Entrée la lance ; la lettre soulignée d’un bouton l’actionne.",
     "shieldDown": "Bouclier perdu !",
     "shieldsLeft": "Boucliers restants : {{n}}",
