@@ -27,8 +27,8 @@ import Keyboard.Layout.UsQwerty as UsQwerty
 import Keys
 import Lesson exposing (Course, Focus(..), Lesson)
 import Locales
-import Page
 import Math
+import Page
 import Players exposing (Player, Players)
 import Random
 import Reason
@@ -2994,34 +2994,34 @@ viewMenu model =
                 ]
 
              else
-             Array.map
-                (\unit ->
-                    let
-                        cleared =
-                            Array.range unit.first (unit.first + unit.count - 1)
-                                |> Array.keepIf (isCleared player course)
-                                |> Array.length
-                    in
-                    Html.button
-                        ([ Attr.classList
-                            [ { name = "unit", on = True }
-                            , { name = "chosen", on = Maybe.map (\h -> h.value.id) here == Just unit.id }
-                            , { name = "done", on = cleared == unit.count }
-                            ]
-                         ]
-                            ++ (when choiceAt course (unitStart player course unit) is
-                                    Just chosen ->
-                                        [ Html.Events.onClick (PickUnit chosen) ]
+                Array.map
+                    (\unit ->
+                        let
+                            cleared =
+                                Array.range unit.first (unit.first + unit.count - 1)
+                                    |> Array.keepIf (isCleared player course)
+                                    |> Array.length
+                        in
+                        Html.button
+                            ([ Attr.classList
+                                [ { name = "unit", on = True }
+                                , { name = "chosen", on = Maybe.map (\h -> h.value.id) here == Just unit.id }
+                                , { name = "done", on = cleared == unit.count }
+                                ]
+                             ]
+                                ++ (when choiceAt course (unitStart player course unit) is
+                                        Just chosen ->
+                                            [ Html.Events.onClick (PickUnit chosen) ]
 
-                                    Nothing ->
-                                        meant Reason.Absent []
-                               )
-                        )
-                        [ Html.text (unitName model unit.id)
-                        , Html.span [ Attr.class "count" ] [ Html.text (String.fromInt cleared ++ "/" ++ String.fromInt unit.count) ]
-                        ]
-                )
-                (Lesson.units course)
+                                        Nothing ->
+                                            meant Reason.Absent []
+                                   )
+                            )
+                            [ Html.text (unitName model unit.id)
+                            , Html.span [ Attr.class "count" ] [ Html.text (String.fromInt cleared ++ "/" ++ String.fromInt unit.count) ]
+                            ]
+                    )
+                    (Lesson.units course)
             )
         , Html.section [ Attr.class "unit-lessons", Attr.id "unit-lessons" ]
             [ if waitsForBook model course then

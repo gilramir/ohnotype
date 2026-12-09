@@ -2,9 +2,9 @@ module Test.Lesson exposing (suites)
 
 import Courses
 import Expect
+import Kana
 import Keyboard.Layout exposing (Layout)
 import Keyboard.Layout.UsQwerty as UsQwerty
-import Kana
 import Lesson exposing (Course)
 import Set
 import Test exposing (Suite)

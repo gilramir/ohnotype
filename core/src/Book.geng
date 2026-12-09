@@ -52,8 +52,7 @@ type alias Unit =
 
 {-| A book's units, in order. -}
 type alias Book =
-    { units : Array Unit
-    }
+    { units : Array Unit }
 
 
 {-| A book, from its JSON. -}
