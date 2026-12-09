@@ -1,0 +1,26 @@
+module Page exposing (reveal)
+
+{-| The page around the game's screens.
+
+@docs reveal
+
+-}
+
+import Task exposing (Task)
+
+
+{-| Scroll the element with this `id` into view, once it is drawn: just far
+enough to show all of it, or its top if it is taller than the window, and
+not at all if it shows already. Smoothly, unless the player's system asks
+for less motion.
+-}
+reveal : String -> Task x {}
+reveal elementId =
+    revealExtern elementId
+
+
+-- EXTERNS
+
+
+@extern(js, "Page", "reveal")
+revealExtern : String -> Task x {}

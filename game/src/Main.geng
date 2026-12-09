@@ -27,6 +27,7 @@ import Keys
 import Lesson exposing (Course, Focus(..), Lesson)
 import Locale
 import Locales
+import Page
 import Math
 import Players exposing (Player, Players)
 import Random
@@ -392,6 +393,7 @@ type Msg
     | PickLanguage String
     | PickCourse Course
     | Select Choice
+    | PickUnit Choice
     | Start Choice
     | Started { choice : Choice, seed : Random.Seed }
     | Resume
@@ -1476,6 +1478,17 @@ react msg model =
 
         Select choice ->
             remember choice model
+
+        -- a unit's button: its lessons, which are under the units, brought
+        -- into view, as with a long list of units they may be off the screen
+        PickUnit choice ->
+            let
+                kept =
+                    remember choice model
+            in
+            { model = kept.model
+            , command = Command.batch [ kept.command, Command.perform (Page.reveal "unit-lessons" |> Task.map (\_ -> Played)) ]
+            }
 
         Start which ->
             if waitsForBook model which.course then
@@ -2983,7 +2996,7 @@ viewMenu model =
                          ]
                             ++ (when choiceAt course (unitStart player course unit) is
                                     Just chosen ->
-                                        [ Html.Events.onClick (Select chosen) ]
+                                        [ Html.Events.onClick (PickUnit chosen) ]
 
                                     Nothing ->
                                         meant Reason.Absent []
@@ -2995,7 +3008,7 @@ viewMenu model =
                 )
                 (Lesson.units course)
             )
-        , Html.section [ Attr.class "unit-lessons" ]
+        , Html.section [ Attr.class "unit-lessons", Attr.id "unit-lessons" ]
             [ if waitsForBook model course then
                 Html.text ""
 

@@ -9,7 +9,7 @@ geng = "0.6.0 <= v < 0.7.0"
 runtime = "browser"
 
 [modules]
-exposed = ["DebugLog", "Fetch", "Keys", "Locale", "Sound", "Storage"]
+exposed = ["DebugLog", "Fetch", "Keys", "Locale", "Page", "Sound", "Storage"]
 
 [dependencies]
 "github.com/gilramir/ohnotype-core" = "0.1.0 <= v < 0.2.0"
