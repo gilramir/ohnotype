@@ -262,9 +262,10 @@ with every word shot.
 
 The browser program (`game/`) feeds it animation frames and keystrokes and
 draws it in HTML, with the ship and enemies as SVG images. It reads keydowns
-through `web/`'s `Keys`, not `Browser.Events`, so that it can call
-`preventDefault` (Space, `/` and Backspace keep their browser meanings
-otherwise), read AltGr, and drop a held key's repeats.
+through `web/`'s `Keys`, which is `Browser.Events.preventDefaultOn` with the
+game's rules in its decoder: it prevents the default of the keys that type
+(Space, `/` and Backspace keep their browser meanings otherwise), reads AltGr
+(`Html.Events.modifierState`), and sets a held key's repeats aside.
 
 A course reads the keyboard in one of two ways (`Lesson.Reading`). One that
 teaches a keyboard (English on US QWERTY, 두벌식, Kedmanee) reads each key's

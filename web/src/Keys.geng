@@ -1,19 +1,20 @@
-module Keys exposing (focus, onBlur, onKeyDown)
+module Keys exposing (focus, onBlur, onKeyDown, releaseLists)
 
 {-| The keyboard as the game reads it, for `Command.listen`.
 
-Browser.Events' `onKeyDown` cannot do three things the game needs, so this
-listens itself:
+`onKeyDown` is `Browser.Events.preventDefaultOn` on the document, with the
+game's rules in its decoder:
 
-  - It reads `getModifierState("AltGraph")`, a method no decoder can call,
-    since AltGr is a level of its own on many keyboards.
-  - It calls `preventDefault` on the keys that type, so Space does not scroll
+  - It reads AltGr (`Html.Events.modifierState "AltGraph"`), a level of its
+    own on many keyboards.
+  - It prevents the default of the keys that type, so Space does not scroll
     the page, `/` and `'` do not open Firefox's find bar, and Backspace does
     not go back. A chord with Control, Alt or Meta is left alone, so the
-    browser's shortcuts still work; AltGr, which Windows reports as Control and
-    Alt, is not a chord.
-  - It drops the keydowns of a key held down (`repeat`), which would
-    otherwise come as a stream of misses.
+    browser's shortcuts still work; AltGr, which Windows reports as Control
+    and Alt, is not a chord.
+  - A held key's repeats are prevented too, but come as the `repeated`
+    message, which the game ignores: otherwise they would come as a stream
+    of misses.
 
 While a text field has the focus (a player typing their name) the field
 keeps its keys: only Enter and Escape come through, and not while an input
@@ -24,33 +25,110 @@ Every other keydown comes through, modifiers among them, with both its place
 nothing, is `Keyboard.Layout.fromKeyDown`'s job, or `fromCharacter`'s for a
 course read by characters.
 
-@docs onKeyDown, onBlur, focus
+@docs onKeyDown, onBlur, releaseLists, focus
 
 -}
 
+import Browser.Events exposing (Target(..))
 import Command exposing (Listener)
 import Extern exposing (Handle)
+import Html.Events exposing (Decoder)
 import Keyboard.Layout exposing (KeyDown)
 import Source exposing (Source)
 import Task exposing (Task)
 
 
-{-| Every keydown in the document, held keys' repeats left out. -}
-onKeyDown : (KeyDown -> msg) -> Source msg -> Task x Listener
-onKeyDown tagger source =
-    onKeyDownExtern
-        (\code key shift altGraph ctrl alt meta ->
-            tagger { code = code, key = key, shift = shift, altGraph = altGraph, ctrl = ctrl, alt = alt, meta = meta }
+{-| Every keydown in the document: a held key's repeats as `repeated`, the
+rest by the tagger.
+-}
+onKeyDown : (KeyDown -> msg) -> msg -> Source msg -> Task x Listener
+onKeyDown tagger repeated =
+    Browser.Events.preventDefaultOn Document "keydown" (keyDown tagger repeated)
+
+
+keyDown : (KeyDown -> msg) -> msg -> Decoder { message : msg, preventDefault : Bool }
+keyDown tagger repeated =
+    Html.Events.succeed
+        (\code key shift ctrl alt meta altGraph repeat composing tag ->
+            { down = { code = code, key = key, shift = shift, altGraph = altGraph, ctrl = ctrl, alt = alt, meta = meta }
+            , repeat = repeat
+            , composing = composing
+            , inField = tag == "INPUT" || tag == "TEXTAREA" || tag == "SELECT"
+            }
         )
-        source
-        |> Task.map remover
+        |> with (Html.Events.field "code" Html.Events.string)
+        |> with (Html.Events.field "key" Html.Events.string)
+        |> with (flag "shiftKey")
+        |> with (flag "ctrlKey")
+        |> with (flag "altKey")
+        |> with (flag "metaKey")
+        |> with (Html.Events.oneOf [ Html.Events.modifierState "AltGraph", Html.Events.succeed False ])
+        |> with (flag "repeat")
+        |> with (flag "isComposing")
+        |> with (Html.Events.oneOf [ Html.Events.at [ "target", "tagName" ] Html.Events.string, Html.Events.succeed "" ])
+        |> Html.Events.andThen
+            (\e ->
+                if e.inField && (e.composing || not (answersField e.down.code)) then
+                    Html.Events.fail "the field keeps its keys"
+
+                else
+                    let
+                        chord =
+                            not e.down.altGraph && (e.down.ctrl || e.down.alt || e.down.meta)
+                    in
+                    Html.Events.succeed
+                        { message =
+                            if e.repeat then
+                                repeated
+
+                            else
+                                tagger e.down
+                        , preventDefault = types e.down.code && not chord
+                        }
+            )
+
+
+with : Decoder a -> Decoder (a -> b) -> Decoder b
+with decoder function =
+    Html.Events.map2 (\f a -> f a) function decoder
+
+
+{-| A boolean property of the event, `False` when the event has none. -}
+flag : String -> Decoder Bool
+flag name =
+    Html.Events.oneOf [ Html.Events.field name Html.Events.bool, Html.Events.succeed False ]
+
+
+{-| Enter and Escape, the keys a text field lets through. -}
+answersField : String -> Bool
+answersField code =
+    code == "Enter" || code == "NumpadEnter" || code == "Escape"
+
+
+{-| The keys that type something, whose browser default (scrolling, find as
+you type, going back) must not happen while the game reads them.
+-}
+types : String -> Bool
+types code =
+    (String.startsWith "Key" code && String.count code == 4)
+        || (String.startsWith "Digit" code && String.count code == 6)
+        || Array.member code
+            [ "Space", "Backquote", "Minus", "Equal", "BracketLeft", "BracketRight", "Backslash", "Semicolon", "Quote", "Comma", "Period", "Slash", "IntlBackslash", "IntlRo", "IntlYen", "Backspace" ]
 
 
 {-| The window losing focus, after which no keydown comes until it is back. -}
 onBlur : msg -> Source msg -> Task x Listener
-onBlur msg source =
-    onBlurExtern msg source
-        |> Task.map remover
+onBlur msg =
+    Browser.Events.on Window "blur" (Html.Events.succeed msg)
+
+
+{-| A list (`<select>`), once chosen from, gives the keys back to the game:
+it loses the focus, so the next keys are the game's. Sends no message.
+-}
+releaseLists : Source msg -> Task x Listener
+releaseLists source =
+    releaseListsExtern
+        |> Task.map (\handle -> Command.listener (removeExtern handle))
 
 
 {-| Give the focus to the element with this `id`, once it is drawn: a text
@@ -61,20 +139,11 @@ focus elementId =
     focusExtern elementId
 
 
-remover : Handle -> Listener
-remover handle =
-    Command.listener (removeExtern handle)
-
-
 -- EXTERNS
 
 
-@extern(js, "Keys", "onKeyDown")
-onKeyDownExtern : (String -> String -> Bool -> Bool -> Bool -> Bool -> Bool -> msg) -> Source msg -> Task x Handle
-
-
-@extern(js, "Keys", "onBlur")
-onBlurExtern : msg -> Source msg -> Task x Handle
+@extern(js, "Keys", "releaseLists")
+releaseListsExtern : Task x Handle
 
 
 @extern(js, "Keys", "remove")

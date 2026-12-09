@@ -466,8 +466,9 @@ init =
         }
     , command =
         Command.batch
-            [ Command.listen (Keys.onKeyDown KeyPressed) Listening
+            [ Command.listen (Keys.onKeyDown KeyPressed Played) Listening
             , Command.listen (Keys.onBlur Blurred) Listening
+            , Command.listen Keys.releaseLists Listening
             , Command.listen (Browser.Events.onAnimationFrame Frame) Listening
             , Command.perform (Browser.languages |> Task.map Preferred)
             , Command.perform
