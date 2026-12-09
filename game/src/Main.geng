@@ -3022,20 +3022,17 @@ viewMenu model =
             ]
         , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.menuHelp") ]
         , Html.footer [ Attr.class "credits" ]
-            [ Html.p []
+            [ Html.p [] (withLinks model "ui.creditsSource" [])
+
+            -- where to find more, and where to write, as one paragraph
+            , Html.p []
                 (withLinks model
                     "ui.creditsMore"
                     [ { placeholder = "{{hangil}}", text = "Hangil.app", href = "https://hangil.app/" } ]
-                )
-            , Html.p []
-                (withLinks model
-                    "ui.creditsSource"
-                    []
-                )
-            , Html.p []
-                (withLinks model
-                    "ui.creditsContact"
-                    [ { placeholder = "{{email}}", text = "info@hangil.app", href = "mailto:info@hangil.app" } ]
+                    ++ [ Html.text (sentenceGap (t model "ui.creditsMore")) ]
+                    ++ withLinks model
+                        "ui.creditsContact"
+                        [ { placeholder = "{{email}}", text = "info@hangil.app", href = "mailto:info@hangil.app" } ]
                 )
             , Html.p []
                 (withLinks model
@@ -3052,7 +3049,6 @@ viewMenu model =
                     "ui.creditsIrodori"
                     [ { placeholder = "{{irodori}}", text = "irodori.jpf.go.jp", href = "https://www.irodori.jpf.go.jp/" } ]
                 )
-
             , viewDebug model
             ]
         , if model.keyboardShown then
@@ -3584,6 +3580,18 @@ viewRound model round overlay =
             Html.text ""
         , Html.p [ Attr.class "help" ] [ Html.text (t model "ui.playHelp") ]
         ]
+
+
+{-| The space between two sentences run together: none after a full stop
+that has its own (Chinese and Japanese 。), a space after any other.
+-}
+sentenceGap : String -> String
+sentenceGap sentence =
+    if String.endsWith "。" sentence then
+        ""
+
+    else
+        " "
 
 
 {-| Whether a link tells the site it opens that it came from the game: only
