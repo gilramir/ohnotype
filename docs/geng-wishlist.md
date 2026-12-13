@@ -72,6 +72,5 @@ package rather than here. Geng is being changed elsewhere for now (December
 13. **A license for a package that is not published.** `geng.toml` must
     have `license`, and it must be an OSI-approved SPDX identifier, so a
     private application's packages cannot say they are proprietary
-    (`UNLICENSED` is refused, and so is leaving it out). *Meanwhile:*
-    `core/` and `web/` keep `license = "ISC"`, though the game's code is no
-    longer published and the repository has no `LICENSE`.
+    (`UNLICENSED` is refused, and so is leaving it out). Oh No! Type! is
+    under ISC again (`LICENSE`), so this no longer bites here.

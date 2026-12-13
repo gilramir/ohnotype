@@ -450,8 +450,8 @@ copy, it shows the text to copy by hand. Turned off, the log is forgotten.
 
 ## License
 
-The game's own code is not published. What it ships that others made keeps
-its own terms: the fonts in `site/fonts`, under the SIL Open
+The game is under the ISC License (`LICENSE`). What it ships that others
+made keeps its own terms: the fonts in `site/fonts`, under the SIL Open
 Font License (their `*-OFL.txt`), the HSK word list in `data/zh`, from
 SayMei (`data/zh/README.md`), and Irodori's word list in `data/ja`, the
 Japan Foundation's (`data/ja/README.md`), whose terms allow use for
