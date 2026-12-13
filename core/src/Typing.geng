@@ -584,16 +584,19 @@ dedupe items =
 {-| The fewest keystrokes the word takes. -}
 strokeCount : Target -> Int
 strokeCount t =
-    Array.foldl
-        (\u n ->
-            n
-                + (Array.map (\s -> Array.length s.keystrokes) u.spellings
-                    |> Array.minimum
-                    |> Maybe.withDefault 0
-                  )
-        )
-        0
-        t.units
+    -- the shortest spelling's keystrokes of each unit, counted together: a
+    -- length, so it cannot run past Int as a sum could
+    t.units
+        |> Array.map
+            (\u ->
+                u.spellings
+                    |> Array.sortBy (\s -> Array.length s.keystrokes)
+                    |> Array.first
+                    |> Maybe.map .keystrokes
+                    |> Maybe.withDefault []
+            )
+        |> Array.flatten
+        |> Array.length
 
 
 {-| The keystrokes the word can start with, the usual one first. One of

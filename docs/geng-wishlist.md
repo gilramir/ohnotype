@@ -48,7 +48,7 @@ package rather than here. Geng is being changed elsewhere for now (December
 9. **Refinement errors in a path package.** A refinement the checker cannot
    prove in `core/`, a package taken by path from the same repository, is
    reported as "in … a dependency, and this project cannot fix it. Its
-   author can". Here the author is this project: `geng checks` already
+   author can". Here the author is this project: `geng report proofs` already
    counts such packages as our own code, and `geng make` could say the same.
 
 10. **A refined record matched out of a variant loses its rule.** The guide

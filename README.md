@@ -32,7 +32,7 @@ its compiler built and its devbox's Node 22):
 make site                       # build the game into build/site, a static directory
 make serve                      # … and serve it to the LAN on port 8000 (PORT=…), IPv4 and IPv6
 make browser-test               # play rounds in Chromium and Firefox (Playwright from geng-lang)
-make checks                     # what the compiler proves; fails on a new fallback (geng help checks)
+make checks                     # what the compiler proves; fails on a new fallback (geng report proofs --help)
 make test                       # build and run the core's tests (geng test)
 make books                      # write the word books again from data/ (Python 3, standard library)
 make test ARGS="--verbose 'Typing*'"  # one suite, a line per test
@@ -294,7 +294,7 @@ use `Array.getProven`, with no default.
 Every other fallback (a `Nothing` or `Err` branch, a `withDefault`) that can
 run is marked `meant` with one of the reasons in `Reason`: a part that is
 absent, a character the layout cannot type, nothing left to choose, and so
-on. `make checks` runs `geng checks` against `checks-baseline.tsv`, which is
+on. `make checks` runs `geng report proofs` against `checks-baseline.tsv`, which is
 empty, so a new fallback that is neither proved nor marked fails it.
 
 A first keystroke picks a word only for the moment: until its second, a key
