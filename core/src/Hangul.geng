@@ -218,7 +218,7 @@ typingStages c =
                         splitJamo syllable.medial
 
                     firstVowel =
-                        Array.get 0 vowelParts |> Maybe.withDefault (meant Reason.Table syllable.medial)
+                        Array.getProven 0 vowelParts
 
                     finalParts =
                         when syllable.final is

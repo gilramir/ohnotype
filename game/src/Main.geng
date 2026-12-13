@@ -388,6 +388,7 @@ type alias Round =
     { course : Course
     , lesson : Int where 0 <= lesson && lesson < Array.length course.lessons
     , game : Game
+    , backspaceAt : Float
     }
 
 
@@ -1335,7 +1336,7 @@ typingEvents before after =
 
 
 {-| Enemies that came or went between two models: sent, shot, or come to a
-shield or the ship.
+shield or the ship; and a word let go.
 -}
 enemyEvents : Model -> Model -> Array String
 enemyEvents before after =
@@ -1366,8 +1367,19 @@ enemyEvents before after =
                                 )
                                     ++ describe e
                             )
+
+                -- a word let go with Backspace: no longer locked, still on the screen
+                letGo =
+                    when { b = was.game.locked, a = now.game.locked } is
+                        { b = Just id, a = Nothing } ->
+                            now.game.enemies
+                                |> Array.keepIf (\e -> e.id == id)
+                                |> Array.map (\e -> "let go: " ++ describe e)
+
+                        _ ->
+                            []
             in
-            came ++ went
+            came ++ letGo ++ went
 
         _ ->
             []
@@ -1865,7 +1877,16 @@ pressed event model =
                 { model = { model | screen = Paused round }, command = Command.none }
 
             else if event.code == "Backspace" then
-                { model = { model | screen = InPlay (withGame round (Game.release round.game)) }, command = Command.none }
+                -- the word let go, if one was picked; the ⌫ on the
+                -- on-screen keyboard lights either way
+                { model = { model | screen = InPlay { round | game = Game.release round.game, backspaceAt = round.game.clock } }
+                , command =
+                    if model.sound && round.game.locked /= Nothing then
+                        Command.perform (Sound.play Sound.Release |> Task.map (\_ -> Played))
+
+                    else
+                        Command.none
+                }
 
             else
                 when round.course.reads is
@@ -2699,7 +2720,7 @@ startRound choice seed model =
                 , seed = seed
                 }
     in
-    remember choice { model | screen = InPlay { course = course, lesson = choice.lesson, game = game } }
+    remember choice { model | screen = InPlay { course = course, lesson = choice.lesson, game = game, backspaceAt = -1000 } }
 
 
 {-| A lesson chosen, kept as the player's, to come back to. -}
@@ -3234,7 +3255,9 @@ viewDebug model =
                     , Html.p []
                         (withLinks model
                             "ui.debugHelp"
-                            [ { placeholder = "{{email}}", text = "info@hangil.app", href = "mailto:info@hangil.app" } ]
+                            [ { placeholder = "{{github}}", text = "GitHub", href = "https://github.com/gilramir/ohnotype/issues" }
+                            , { placeholder = "{{email}}", text = "info@hangil.app", href = "mailto:info@hangil.app" }
+                            ]
                         )
                     ]
                         ++ (when model.debug.copied is
@@ -3689,7 +3712,7 @@ viewRound model round overlay =
                 )
             ]
         , if showsKeys then
-            viewOnScreen course lesson game
+            viewOnScreen course lesson game (game.clock - round.backspaceAt < backspaceGlow)
 
           else
             Html.text ""
@@ -3980,6 +4003,19 @@ viewEnemy shows game enemy =
         look =
             lookOf enemy
 
+        -- let go with Backspace a moment ago: its lock fades out (.released)
+        justReleased =
+            Array.any
+                (\effect ->
+                    when effect.effect is
+                        Released r ->
+                            r.id == enemy.id && game.clock - effect.at < releaseFade
+
+                        _ ->
+                            False
+                )
+                game.effects
+
         -- where words overlap, the locked one is drawn on top, then the
         -- nearer: the one the player reads next (.enemy's z-index, under
         -- the effects and overlays)
@@ -3995,6 +4031,7 @@ viewEnemy shows game enemy =
          , Attr.classList
             [ { name = "enemy", on = True }
             , { name = "locked", on = isLocked }
+            , { name = "released", on = justReleased }
             , { name = "keen", on = enemy.emphasis >= 0.5 }
             ]
          ]
@@ -4107,6 +4144,12 @@ withoutExample meaning =
             meaning
 
 
+{-| How long a word let go takes to fade, in milliseconds. -}
+releaseFade : Float
+releaseFade =
+    300
+
+
 viewEffect : Game -> Game.Shown -> Maybe (Html Msg)
 viewEffect game shown =
     let
@@ -4145,6 +4188,29 @@ viewEffect game shown =
 
         ShieldDown _ ->
             Nothing
+
+        -- what had been typed of a word let go fades where it was shown,
+        -- unless another word has been picked since
+        Released r ->
+            if age > releaseFade || game.locked /= Nothing then
+                Nothing
+
+            else
+                let
+                    typed =
+                        Typing.view r.progress
+                in
+                Just
+                    (Html.div
+                        ([ Attr.class "typed released"
+                         , Attr.style "opacity" (String.fromFloat (1 - age / releaseFade))
+                         ]
+                            ++ at { middle | dy = 19 }
+                        )
+                        [ Html.span [] [ Html.text typed.committed ]
+                        , Html.span [ Attr.class "composing" ] [ Html.text typed.composing ]
+                        ]
+                    )
 
         ShipDown ->
             Just
@@ -4273,14 +4339,23 @@ printedKey layout key =
         { top = shifted, bottom = base }
 
 
+{-| How long the ⌫ on the on-screen keyboard stays lit after Backspace, in
+milliseconds of the round's clock.
+-}
+backspaceGlow : Float
+backspaceGlow =
+    250
+
+
 {-| The on-screen keyboard under the board. It lights the key to press next
 in the word being typed, and the Shift key to hold with it, on the other
 hand as touch typists do; with no word begun, it marks faintly the keys that
 begin the words on the screen. The lesson's new keys are outlined, as in the
-keyboard's picture.
+keyboard's picture. The ⌫ lights for a moment when Backspace is pressed
+(`backspaceLit`), whether or not there was a word to let go.
 -}
-viewOnScreen : Course -> Lesson -> Game -> Html Msg
-viewOnScreen course lesson game =
+viewOnScreen : Course -> Lesson -> Game -> Bool -> Html Msg
+viewOnScreen course lesson game backspaceLit =
     let
         layout =
             layoutOf course
@@ -4353,7 +4428,7 @@ viewOnScreen course lesson game =
             Html.div [ Attr.class "oskrow" ] keys
     in
     Html.div [ Attr.class "osk", Attr.lang (languageOf course), Attr.attribute "aria-hidden" "true" ]
-        [ row (Array.map keycap Key.numberRow ++ [ modifier "backspace" "⌫" False ])
+        [ row (Array.map keycap Key.numberRow ++ [ modifier "backspace" "⌫" backspaceLit ])
         , row ([ modifier "tab" "⇥" False ] ++ Array.map keycap Key.topRow)
         , row ([ modifier "caps" "⇪" False ] ++ Array.map keycap Key.homeRow ++ [ modifier "enter" "⏎" False ])
         , row ([ modifier "shift-left" "⇧" (shiftSide == Just "left") ] ++ Array.map keycap Key.bottomRow ++ [ modifier "shift-right" "⇧" (shiftSide == Just "right") ])

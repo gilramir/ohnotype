@@ -36,7 +36,7 @@ its compiler built and its devbox's Node 22):
 make site                       # build the game into build/site, a static directory
 make serve                      # … and serve it to the LAN on port 8000 (PORT=…), IPv4 and IPv6
 make browser-test               # play rounds in Chromium and Firefox (Playwright from geng-lang)
-make checks                     # what the compiler proves; fails on a new fallback (geng help checks)
+make checks                     # what the compiler proves; fails on a new fallback (geng report proofs --help)
 make test                       # build and run every member's tests: core's (geng test at the root)
 make books                      # write the word books again from data/ (Python 3, standard library)
 make test ARGS="--verbose 'Typing*'"  # one suite, a line per test
@@ -299,7 +299,7 @@ use `Array.getProven`, with no default.
 Every other fallback (a `Nothing` or `Err` branch, a `withDefault`) that can
 run is marked `meant` with one of the reasons in `Reason`: a part that is
 absent, a character the layout cannot type, nothing left to choose, and so
-on. `make checks` runs `geng checks` against `checks-baseline.tsv`, which is
+on. `make checks` runs `geng report proofs` against `checks-baseline.tsv`, which is
 empty, so a new fallback that is neither proved nor marked fails it.
 
 A first keystroke picks a word only for the moment: until its second, a key
@@ -307,6 +307,9 @@ that does not go on with it but starts another word on the screen moves to
 that one, the first back to its start, with no miss. A player hunting for one
 word who touched another's first key by chance is not held to it; after the
 second keystroke the word is theirs until it is shot or let go with Backspace.
+Letting go is seen and heard: what had been typed fades under the ship, the
+enemy's gold outline fades, and a soft blip falls away. The on-screen ⌫ lights
+for a moment on every Backspace, so a press with no word to let go still lands.
 
 ## How to play, shown
 
@@ -447,13 +450,13 @@ text and all), enemies sent, shot or getting through, rounds, screens and
 settings. Frames are left out, and so are the names players type. Copy the
 log or save it as a file (`DebugLog` in `web/`), headed with the time, the
 page, the browser, its languages and the window's size, and the page says to
-email it to info@hangil.app. Where the browser will not
+send it as a GitHub issue or to info@hangil.app. Where the browser will not
 copy, it shows the text to copy by hand. Turned off, the log is forgotten.
 
 ## License
 
-The game's own code is not published. What it ships that others made keeps
-its own terms: the fonts in `site/fonts`, under the SIL Open
+The game is under the ISC License (`LICENSE`). What it ships that others
+made keeps its own terms: the fonts in `site/fonts`, under the SIL Open
 Font License (their `*-OFL.txt`), the HSK word list in `data/zh`, from
 SayMei (`data/zh/README.md`), and Irodori's word list in `data/ja`, the
 Japan Foundation's (`data/ja/README.md`), whose terms allow use for

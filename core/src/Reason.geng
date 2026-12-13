@@ -1,7 +1,7 @@
 module Reason exposing (Reason(..))
 
 {-| Why a fallback runs: each `meant` in the program names one of these, and
-`geng checks` shows it beside the fallback (`geng help checks`).
+`geng report proofs` shows it beside the fallback (`geng report proofs --help`).
 
 @docs Reason
 

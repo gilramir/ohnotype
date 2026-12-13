@@ -112,6 +112,29 @@ suites =
                 , stroke = Array.first released.enemies |> Maybe.map (\e -> e.progress.stroke) |> Maybe.withDefault -1
                 , unit = Array.first released.enemies |> Maybe.map (\e -> e.progress.unit) |> Maybe.withDefault -1
                 }
+        , check "release leaves an effect only when a word was picked" <| \_ ->
+            let
+                game =
+                    run 1000 (newGame [ "cat" ] 1)
+
+                releasedCount g =
+                    Array.length
+                        (Array.keepIf
+                            (\shown ->
+                                when shown.effect is
+                                    Game.Released _ ->
+                                        True
+
+                                    _ ->
+                                        False
+                            )
+                            g.effects
+                        )
+            in
+            Expect.equal [ 0, 1 ]
+                [ releasedCount (Game.release game)
+                , releasedCount (Game.release (typeText "ca" game).game)
+                ]
         , check "no two enemies on the screen start with the same keystroke" <| \_ ->
             let
                 watch remaining game clashes =
