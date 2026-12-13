@@ -577,6 +577,18 @@ button:focus-visible {
   color: var(--good);
 }
 
+/* A word let go with Backspace: its gold lock fades out (releaseFade in Main is the same 300ms). */
+.enemy.released .word {
+  animation: unlock 300ms ease-out;
+}
+
+@keyframes unlock {
+  from {
+    border-color: var(--accent);
+    box-shadow: 0 0 1.2cqmin #ffd23f66;
+  }
+}
+
 .word .current {
   color: var(--accent);
   text-decoration: underline;

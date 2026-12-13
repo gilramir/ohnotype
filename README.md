@@ -302,6 +302,9 @@ that does not go on with it but starts another word on the screen moves to
 that one, the first back to its start, with no miss. A player hunting for one
 word who touched another's first key by chance is not held to it; after the
 second keystroke the word is theirs until it is shot or let go with Backspace.
+Letting go is seen and heard: what had been typed fades under the ship, the
+enemy's gold outline fades, and a soft blip falls away. The on-screen ⌫ lights
+for a moment on every Backspace, so a press with no word to let go still lands.
 
 ## How to play, shown
 

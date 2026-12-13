@@ -16,6 +16,7 @@ type Sound
     = Key
     | Miss
     | Shot
+    | Release
     | ShieldLost
     | ShipLost
     | Won
@@ -34,6 +35,9 @@ play sound =
 
             Shot ->
                 "shot"
+
+            Release ->
+                "release"
 
             ShieldLost ->
                 "shield"

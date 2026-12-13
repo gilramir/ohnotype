@@ -164,6 +164,10 @@ var SOUNDS = {
   shot: function (c) {
     pop(c, laser(c) * 0.8);
   },
+  // a word let go: a soft blip falling away, quieter than a miss
+  release: function (c) {
+    tone(c, "sine", 700, 350, 0.12, 0.05);
+  },
   shield: function (c) {
     crash(c);
   },

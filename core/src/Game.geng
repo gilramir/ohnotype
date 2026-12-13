@@ -90,13 +90,15 @@ type alias Enemy =
 
 
 {-| Something to draw for a moment: a shot at an enemy, an enemy blowing up,
-a shield breaking, the ship hit.
+a shield breaking, the ship hit, a word let go (with how far it had been
+typed, to fade out).
 -}
 type Effect
     = Laser { lane : Int, distance : Float }
     | Explosion { lane : Int, distance : Float }
     | ShieldDown Int
     | ShipDown
+    | Released { id : Int, progress : Typing.Progress }
 
 
 {-| An effect and when it happened, on the round's clock. -}
@@ -636,10 +638,24 @@ stray game =
 
 
 {-| Let go of the enemy picked, its word back to the start, so the next
-keystroke can pick another.
+keystroke can pick another. With none picked, nothing changes.
 -}
 release : Game -> Game
 release game =
+    when game.locked |> Maybe.andThen (\id -> Array.findFirst (\e -> e.id == id) game.enemies) is
+        Just found ->
+            let
+                released =
+                    releaseLocked game
+            in
+            { released | effects = Array.pushLast { effect = Released { id = found.value.id, progress = found.value.progress }, at = game.clock } released.effects }
+
+        Nothing ->
+            meant Reason.Absent { game | locked = Nothing }
+
+
+releaseLocked : Game -> Game
+releaseLocked game =
     { game
         | locked = Nothing
         , enemies =
