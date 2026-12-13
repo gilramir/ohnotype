@@ -1291,7 +1291,7 @@ typingEvents before after =
 
 
 {-| Enemies that came or went between two models: sent, shot, or come to a
-shield or the ship.
+shield or the ship; and a word let go.
 -}
 enemyEvents : Model -> Model -> Array String
 enemyEvents before after =
@@ -1322,8 +1322,19 @@ enemyEvents before after =
                                 )
                                     ++ describe e
                             )
+
+                -- a word let go with Backspace: no longer locked, still on the screen
+                letGo =
+                    when { b = was.game.locked, a = now.game.locked } is
+                        { b = Just id, a = Nothing } ->
+                            now.game.enemies
+                                |> Array.keepIf (\e -> e.id == id)
+                                |> Array.map (\e -> "let go: " ++ describe e)
+
+                        _ ->
+                            []
             in
-            came ++ went
+            came ++ letGo ++ went
 
         _ ->
             []
