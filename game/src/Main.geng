@@ -3211,7 +3211,9 @@ viewDebug model =
                     , Html.p []
                         (withLinks model
                             "ui.debugHelp"
-                            [ { placeholder = "{{email}}", text = "info@hangil.app", href = "mailto:info@hangil.app" } ]
+                            [ { placeholder = "{{github}}", text = "GitHub", href = "https://github.com/gilramir/ohnotype/issues" }
+                            , { placeholder = "{{email}}", text = "info@hangil.app", href = "mailto:info@hangil.app" }
+                            ]
                         )
                     ]
                         ++ (when model.debug.copied is

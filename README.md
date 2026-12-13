@@ -445,7 +445,7 @@ text and all), enemies sent, shot or getting through, rounds, screens and
 settings. Frames are left out, and so are the names players type. Copy the
 log or save it as a file (`DebugLog` in `web/`), headed with the time, the
 page, the browser, its languages and the window's size, and the page says to
-email it to info@hangil.app. Where the browser will not
+send it as a GitHub issue or to info@hangil.app. Where the browser will not
 copy, it shows the text to copy by hand. Turned off, the log is forgotten.
 
 ## License
