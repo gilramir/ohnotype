@@ -3,7 +3,7 @@
     "tagline": "Tippe das Wort auf jedem Feind, bevor er dein Schiff erreicht.",
     "course": "Kurs",
     "keyboardNote": "Das Spiel liest die Tasten selbst, nicht das, was die Tastatureinstellungen deines Computers daraus machen. Du musst also nichts einrichten: Jede Taste tippt, was die Tastatur des Kurses sagt.",
-    "playHelp": "Tippe das Wort auf einem Feind, um ihn abzuschießen. Die Rücktaste lässt ein Wort los, Escape hält an.",
+    "playHelp": "Tippe das Wort auf einem Feind, um ihn abzuschießen. Die Rücktaste bricht das angefangene Wort ab, dann kannst du ein anderes wählen. Escape hält an.",
     "toGo": "noch {{n}}",
     "accuracy": "Genauigkeit",
     "speed": "Spiel&geschwindigkeit: {{speed}}",

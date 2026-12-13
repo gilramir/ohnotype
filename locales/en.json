@@ -4,7 +4,7 @@
     "tagline": "Type the word on each enemy before it reaches your ship.",
     "course": "Course",
     "keyboardNote": "The game reads the keys themselves, not what your computer's keyboard settings make of them, so there is nothing to set up: each key types what the course's keyboard says.",
-    "playHelp": "Type the word on an enemy to shoot it. Backspace lets go of a word, Escape pauses.",
+    "playHelp": "Type the word on an enemy to shoot it. Backspace cancels the word you’re typing, so you can pick another. Escape pauses.",
     "toGo": "{{n}} to go",
     "accuracy": "Accuracy",
     "speed": "Game s&peed: {{speed}}",

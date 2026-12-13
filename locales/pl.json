@@ -3,7 +3,7 @@
     "tagline": "Wpisz słowo z każdego wroga, zanim dotrze do twojego statku.",
     "course": "Kurs",
     "keyboardNote": "Gra odczytuje same klawisze, a nie to, co robią z nimi ustawienia klawiatury w twoim komputerze, więc nie trzeba niczego ustawiać: każdy klawisz pisze to, co mówi klawiatura kursu.",
-    "playHelp": "Wpisz słowo z wroga, aby go zestrzelić. Backspace puszcza słowo, Escape wstrzymuje grę.",
+    "playHelp": "Wpisz słowo z wroga, aby go zestrzelić. Backspace anuluje zaczęte słowo, żeby wybrać inne. Escape wstrzymuje grę.",
     "toGo": "zostało: {{n}}",
     "accuracy": "Dokładność",
     "speed": "&Prędkość gry: {{speed}}",

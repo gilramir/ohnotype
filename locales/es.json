@@ -3,7 +3,7 @@
     "tagline": "Escribe la palabra de cada enemigo antes de que llegue a tu nave.",
     "course": "Curso",
     "keyboardNote": "El juego lee las teclas mismas, no lo que la configuración de teclado de tu ordenador hace con ellas, así que no hay nada que configurar: cada tecla escribe lo que dice el teclado del curso.",
-    "playHelp": "Escribe la palabra de un enemigo para derribarlo. Retroceso suelta una palabra, Escape hace una pausa.",
+    "playHelp": "Escribe la palabra de un enemigo para derribarlo. Retroceso cancela la palabra que estás escribiendo, para elegir otra. Escape hace una pausa.",
     "toGo": "faltan {{n}}",
     "accuracy": "Precisión",
     "speed": "&Velocidad del juego: {{speed}}",

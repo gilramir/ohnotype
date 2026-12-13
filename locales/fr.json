@@ -3,7 +3,7 @@
     "tagline": "Tape le mot de chaque ennemi avant qu’il atteigne ton vaisseau.",
     "course": "Cours",
     "keyboardNote": "Le jeu lit les touches elles-mêmes, et non ce qu’en font les réglages de clavier de ton ordinateur : il n’y a rien à configurer, chaque touche tape ce que dit le clavier du cours.",
-    "playHelp": "Tape le mot d’un ennemi pour l’abattre. Retour arrière lâche un mot, Échap met en pause.",
+    "playHelp": "Tape le mot d’un ennemi pour l’abattre. Retour arrière annule le mot en cours, pour en choisir un autre. Échap met en pause.",
     "toGo": "encore {{n}}",
     "accuracy": "Précision",
     "speed": "&Vitesse du jeu : {{speed}}",

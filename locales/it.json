@@ -3,7 +3,7 @@
     "tagline": "Digita la parola di ogni nemico prima che raggiunga la tua nave.",
     "course": "Corso",
     "keyboardNote": "Il gioco legge i tasti stessi, non quello che ne fanno le impostazioni della tastiera del tuo computer: non c’è niente da configurare, ogni tasto scrive quello che dice la tastiera del corso.",
-    "playHelp": "Digita la parola di un nemico per abbatterlo. Backspace lascia una parola, Esc mette in pausa.",
+    "playHelp": "Digita la parola di un nemico per abbatterlo. Backspace annulla la parola che stai digitando, così puoi sceglierne un’altra. Esc mette in pausa.",
     "toGo": "ne mancano {{n}}",
     "accuracy": "Precisione",
     "speed": "&Velocità del gioco: {{speed}}",
