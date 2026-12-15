@@ -1,7 +1,7 @@
 # Geng is not installed system-wide yet: run it from a checkout of geng-lang.
 GENG_LANG ?= $(HOME)/prj/geng-lang
 NODE      ?= $(GENG_LANG)/.devbox/nix/profile/default/bin/node
-COMPILER  := $(GENG_LANG)/vendor/gren-lang/compiler
+COMPILER  := $(GENG_LANG)/compiler
 GENG      := GENG_BIN=$(COMPILER)/geng GENG_STD=$(GENG_LANG)/std $(NODE) $(COMPILER)/app
 
 BUILD := build
