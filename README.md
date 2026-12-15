@@ -22,7 +22,7 @@ It is one Geng workspace: `geng.toml` at the root lists the members `core`,
 | `web/` | a browser package: keydowns as the game reads them, and sound (JavaScript externs) |
 | `game/` | the browser program: menu, play screen, results |
 | `site/` | the static files around it: page, styles, SVG sprites, and the word books (`site/books/*.json`) |
-| `locales/` | the game's text, one i18next JSON file per language, for gren-i18next |
+| `locales/` | the game's text, one i18next JSON file per language, for geng-i18next |
 | `data/` | word lists the word books are made from: `data/zh`, the HSK list (see `data/zh/README.md`); `data/ja`, Irodori's (see `data/ja/README.md`) |
 | `docs/` | notes, among them what the game would like from Geng (`geng-wishlist.md`) |
 | `tools/` | `embed-locales.py` builds the translations into the game; `zh-vocabulary.py` and `ja-irodori.py` write the word books from the lists in `data/`; `embed-books.py` puts the books in a module for the tests; `browser-play.js` plays it in real browsers |

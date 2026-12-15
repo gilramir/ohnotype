@@ -5,4 +5,4 @@ source-directories = ["src", "../build/gen"]
 [dependencies]
 "github.com/gilramir/ohnotype-core" = "workspace"
 "github.com/gilramir/ohnotype-web" = "workspace"
-"github.com/gilramir/gren-i18next" = "1.0.0 <= v < 2.0.0"
+"github.com/gilramir/geng-i18next" = "0.1.0 <= v < 1.0.0"
