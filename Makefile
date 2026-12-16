@@ -9,7 +9,8 @@ BUILD := build
 .PHONY: test books site serve browser-test checks clean dist
 
 # Every member's tests, from the workspace's root: core's are in core/tests/.
-test: core/tests/BookFiles.geng
+# The game's import the locales, which build/gen/ holds.
+test: core/tests/BookFiles.geng $(BUILD)/gen/Locales.geng
 	PATH=$(dir $(NODE)):$$PATH $(GENG) test $(ARGS)
 
 # The word books, which the game loads when a course needs one: Chinese from
