@@ -286,7 +286,10 @@ turned off, a sandboxed frame) or a save does not fit, the menu says that
 progress will not be kept, and the debug log has the browser's reason.
 
 The translations are built into `game.js` (`tools/embed-locales.py`), as the
-browser package has no HTTP yet.
+browser package has no HTTP yet. `locales/trdesk.json` is not a language: it
+is the context that the translator's desk (i18n-trdesk) shows beside each
+key, the screens each button is on and a note for the keys that need one,
+and the build reads its screens too.
 
 ## What the compiler proves
 
@@ -334,7 +337,8 @@ found by its place (P is ㅔ on 두벌식, ย on Kedmanee). Languages written i
 Latin letters mark a letter of their own words, as their programs do
 (`&Weiter`, `&Rejouer`, `&Seguir`, `&Dalej`), so their keys are their own. Where letters type and the keys are not shown, the
 parenthesised key is left out with the underline. `tools/embed-locales.py`
-refuses a translation in which two buttons on one screen share a letter. The menu also takes a language's
+refuses a translation in which two buttons on one screen share a letter; the
+screens are listed in `locales/trdesk.json`. The menu also takes a language's
 number (pressed again, the language's next course), ← and → for a unit, ↑
 and ↓ for a lesson, and Enter to start it.
 

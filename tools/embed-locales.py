@@ -9,8 +9,13 @@ string, for I18Next.translationsDecoder.
 
 It also checks the buttons' keys. A button's label marks its key with `&`
 ("&Play again" is P; "&&" is an `&` of its own), and the buttons on one
-screen, listed in SCREENS, must each have one key and no two the same, in
-every language. A translation that breaks that is refused, naming the screen.
+screen, listed under "screens" in locales/trdesk.json, must each have one key
+and no two the same, in every language. A translation that breaks that is
+refused, naming the screen.
+
+locales/trdesk.json is not a language: it is the context the translator's
+desk (i18n-trdesk) shows beside each key, its screens and
+notes, and it is read here for the screens, so they are listed once.
 """
 
 import itertools
@@ -23,20 +28,8 @@ def geng_string(text):
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t") + '"'
 
 
-# The buttons each screen shows together, by translation key: what
-# game/src/Main.geng puts in its actions for each screen. A button that shows
-# one of several labels (sound on or off) is a list of them, and every
-# choice of them is checked.
-SCREENS = {
-    "paused": ["ui.goOn", "ui.openSettings", "ui.menu", "ui.keyboard"],
-    "shield down": ["ui.goOn", "ui.menu", "ui.keyboard"],
-    "results": ["ui.again", "ui.next", "ui.againSlower", "ui.menu", "ui.keyboard"],
-    "keyboard": ["ui.close"],
-    "players": ["ui.newPlayer", "ui.rename", "ui.delete", "ui.close"],
-    "players, with no name": ["ui.nameThis", "ui.close"],
-    "delete player": ["ui.delete", "ui.keep"],
-    "menu": [["ui.thaiLooped", "ui.thaiLoopless"], "ui.keys", "ui.meanings", ["ui.pinyin", "ui.readings"], "ui.sound", "ui.music", "ui.speed", "ui.textSize", "ui.seeKeyboard"],
-}
+# The context file in the locales directory, which is not a language.
+CONTEXT = "trdesk.json"
 
 
 def lookup(translations, key):
@@ -67,9 +60,13 @@ def merged(base, over):
     return out
 
 
-def check_keys(language, translations):
+def check_keys(screens, language, translations):
+    """The buttons each screen shows together, by translation key, are what
+    game/src/Main.geng puts in its actions for each screen. A button that
+    shows one of several labels (sound on or off) is a list of them, and
+    every choice of them is checked."""
     problems = []
-    for screen, buttons in SCREENS.items():
+    for screen, buttons in screens.items():
         choices = [b if isinstance(b, list) else [b] for b in buttons]
         for labels in set(itertools.product(*choices)):
             problems.extend(check_screen(language, translations, screen, labels))
@@ -98,10 +95,13 @@ def main():
     source, output = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     entries, problems = [], []
     english = json.loads((source / "en.json").read_text(encoding="utf-8"))
+    screens = json.loads((source / CONTEXT).read_text(encoding="utf-8"))["screens"]
     for path in sorted(source.glob("*.json")):
+        if path.name == CONTEXT:
+            continue
         translations = json.loads(path.read_text(encoding="utf-8"))
         # the game shows English for what a translation does not have yet
-        problems.extend(check_keys(path.stem, merged(english, translations)))
+        problems.extend(check_keys(screens, path.stem, merged(english, translations)))
         text = json.dumps(translations, ensure_ascii=False)
         entries.append("{ language = %s, json = %s }" % (geng_string(path.stem), geng_string(text)))
     if problems:

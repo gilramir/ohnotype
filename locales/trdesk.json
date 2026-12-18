@@ -1,0 +1,91 @@
+{
+  "screens": {
+    "paused": [
+      "ui.goOn",
+      "ui.openSettings",
+      "ui.menu",
+      "ui.keyboard"
+    ],
+    "shield down": [
+      "ui.goOn",
+      "ui.menu",
+      "ui.keyboard"
+    ],
+    "results": [
+      "ui.again",
+      "ui.next",
+      "ui.againSlower",
+      "ui.menu",
+      "ui.keyboard"
+    ],
+    "keyboard": [
+      "ui.close"
+    ],
+    "players": [
+      "ui.newPlayer",
+      "ui.rename",
+      "ui.delete",
+      "ui.close"
+    ],
+    "players, with no name": [
+      "ui.nameThis",
+      "ui.close"
+    ],
+    "delete player": [
+      "ui.delete",
+      "ui.keep"
+    ],
+    "menu": [
+      [
+        "ui.thaiLooped",
+        "ui.thaiLoopless"
+      ],
+      "ui.keys",
+      "ui.meanings",
+      [
+        "ui.pinyin",
+        "ui.readings"
+      ],
+      "ui.sound",
+      "ui.music",
+      "ui.speed",
+      "ui.textSize",
+      "ui.seeKeyboard"
+    ]
+  },
+  "notes": {
+    "ui.title": "The game's name. “Oh No” sounds like 언어, “language” in Korean (ui.creditsSource says so).",
+    "ui.languageName": "This language's own name, written in it (한국어 for Korean): the display-language menu lists each language by it.",
+    "ui.creditsMore": "{{hangil}} becomes a link reading “Hangil.app”.",
+    "ui.creditsContact": "{{email}} becomes the address info@hangil.app, as a link.",
+    "ui.creditsMasterType": "{{mastertype}} becomes a link reading “MasterType”, the name of the 1981 game.",
+    "ui.creditsWords": "{{saymei}} becomes a link reading “SayMei”.",
+    "ui.creditsTip": "{{tip}} becomes a link whose words are ui.tipLink.",
+    "ui.tipLink": "The words of the link that {{tip}} in ui.creditsTip becomes.",
+    "ui.markOn": "A symbol beside a setting that is on; most languages keep it as it is.",
+    "ui.markOff": "A symbol beside a setting that is off; most languages keep it as it is.",
+    "units.hsk1-people": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk1-words": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk1-around": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk1-doing": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk2": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk3-1": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk3-2": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk4-1": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk4-2": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk4-3": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk4-4": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk5-1": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk5-2": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk5-3": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk5-4": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk5-5": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk5-6": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk6-1": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk6-2": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk6-3": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk6-4": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk6-5": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with.",
+    "units.hsk6-6": "A unit of the Chinese course. HSK is China's Chinese proficiency test, by level; a range such as a–l is the pinyin its words start with."
+  }
+}
