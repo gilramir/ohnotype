@@ -1,6 +1,3 @@
 [workspace]
 members = ["core", "web", "game"]
 geng = "0.1.0 <= v"
-
-[sources]
-"github.com/gilramir/geng-i18next" = { path = "../geng-lang/vendor/gilramir/geng-i18next" }
