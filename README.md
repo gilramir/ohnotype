@@ -29,13 +29,16 @@ It is one Geng workspace: `geng.toml` at the root lists the members `core`,
 
 ## Building
 
-Geng is run from a checkout of `geng-lang` (default `~/prj/geng-lang`, with
-its compiler built and its devbox's Node 22):
+Building needs [Geng](https://geng-lang.org) 0.1.0 or later, with its
+`bin/` on `PATH`, and the Node.js 22 or later it runs on. Working on Geng
+too, the Makefile takes a `geng-lang` checkout with its compiler built
+instead, and its devbox's Node: the one `GENG_LANG` names, or `../geng-lang`
+beside this repository.
 
 ```sh
 make site                       # build the game into build/site, a static directory
 make serve                      # … and serve it to the LAN on port 8000 (PORT=…), IPv4 and IPv6
-make browser-test               # play rounds in Chromium and Firefox (Playwright from geng-lang)
+make browser-test               # play rounds in Chromium and Firefox (Playwright from a geng-lang checkout)
 make checks                     # what the compiler proves; fails on a new fallback (geng report proofs --help)
 make test                       # build and run every member's tests: core's (geng test at the root)
 make books                      # write the word books again from data/ (Python 3, standard library)

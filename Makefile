@@ -1,8 +1,22 @@
-# Geng is not installed system-wide yet: run it from a checkout of geng-lang.
-GENG_LANG ?= $(HOME)/prj/geng-lang
+# Which Geng: the geng-lang checkout GENG_LANG names, or else ../geng-lang
+# beside this repository when its compiler is built, each on its devbox's
+# Node; otherwise the installed `geng` on PATH (Geng 0.1.0 or later), on the
+# node on PATH.
+ifeq ($(origin GENG_LANG),undefined)
+  ifneq ($(wildcard ../geng-lang/compiler/geng),)
+    GENG_LANG := $(abspath ../geng-lang)
+  endif
+endif
+ifdef GENG_LANG
 NODE      ?= $(GENG_LANG)/.devbox/nix/profile/default/bin/node
 COMPILER  := $(GENG_LANG)/compiler
 GENG      := GENG_BIN=$(COMPILER)/geng GENG_STD=$(GENG_LANG)/std $(NODE) $(COMPILER)/app
+NODE_DIR  := $(dir $(NODE)):
+else
+NODE      ?= node
+GENG      := geng
+NODE_DIR  :=
+endif
 
 BUILD := build
 
@@ -11,7 +25,7 @@ BUILD := build
 # Every member's tests, from the workspace's root: core's are in core/tests/.
 # The game's import the locales, which build/gen/ holds.
 test: core/tests/BookFiles.geng $(BUILD)/gen/Locales.geng
-	PATH=$(dir $(NODE)):$$PATH $(GENG) test $(ARGS)
+	PATH=$(NODE_DIR)$$PATH $(GENG) test $(ARGS)
 
 # The word books, which the game loads when a course needs one: Chinese from
 # the HSK list in data/zh (tools/zh-vocabulary.py), Japanese from Irodori's
