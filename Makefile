@@ -10,7 +10,7 @@ endif
 ifdef GENG_LANG
 NODE      ?= $(GENG_LANG)/.devbox/nix/profile/default/bin/node
 COMPILER  := $(GENG_LANG)/compiler
-GENG      := GENG_BIN=$(COMPILER)/geng GENG_STD=$(GENG_LANG)/std $(NODE) $(COMPILER)/app
+GENG      := GENG_BIN=$(COMPILER)/geng GENG_STD=$(GENG_LANG)/std PATH="$(dir $(NODE)):$$PATH" $(COMPILER)/app
 NODE_DIR  := $(dir $(NODE)):
 else
 NODE      ?= node
