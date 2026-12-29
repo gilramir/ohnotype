@@ -3,10 +3,12 @@
 # Node; otherwise the installed `geng` on PATH (Geng 0.1.0 or later), on the
 # node on PATH.
 ifeq ($(origin GENG_LANG),undefined)
-  ifneq ($(wildcard ../geng-lang/compiler/geng),)
+  ifneq ($(wildcard ../geng-lang/compiler/app),)
     GENG_LANG := $(abspath ../geng-lang)
   endif
 endif
+# GENG_BIN is the backend, which only a checkout from before the compiler was
+# one native program has, and only its app reads.
 ifdef GENG_LANG
 NODE      ?= $(GENG_LANG)/.devbox/nix/profile/default/bin/node
 COMPILER  := $(GENG_LANG)/compiler
